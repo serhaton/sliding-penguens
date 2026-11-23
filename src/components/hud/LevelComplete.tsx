@@ -6,7 +6,7 @@
  * Kartın kendisi sakin: yalnızca yumuşakça belirir, zıplamaz ya da kaymaz
  * (gözü yoruyordu). Hareket yalnızca yıldızlarda ve coin sayacında.
  */
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/ui/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
@@ -130,7 +130,7 @@ export function LevelComplete({
         <View style={styles.share}>
           <PressableScale accessibilityLabel={t('level.share')} hitSlop={12} disabled={sharing} onPress={share}>
             <View style={[styles.shareCircle, { backgroundColor: colors.surfaceSunken }]}>
-              <SymbolView name="square.and.arrow.up" size={s(18)} weight="bold" tintColor={colors.text} />
+              <Icon name="square.and.arrow.up" size={s(18)} weight="bold" tintColor={colors.text} />
             </View>
           </PressableScale>
         </View>
@@ -138,7 +138,7 @@ export function LevelComplete({
         <View style={styles.stars}>
           {[1, 2, 3].map((n) => (
             <View key={n} style={n === 2 && styles.middleStar}>
-              <SymbolView name="star.fill" size={s(56)} tintColor={colors.surfaceSunken} />
+              <Icon name="star.fill" size={s(56)} tintColor={colors.surfaceSunken} />
               {n <= stars && (
                 <Animated.View
                   entering={ZoomIn.delay(FIRST_STAR_MS + (n - 1) * STAR_DELAY_MS)
@@ -147,7 +147,7 @@ export function LevelComplete({
                     .stiffness(180)}
                   style={StyleSheet.absoluteFill}
                 >
-                  <SymbolView name="star.fill" size={s(56)} tintColor={colors.coin} />
+                  <Icon name="star.fill" size={s(56)} tintColor={colors.coin} />
                 </Animated.View>
               )}
             </View>
@@ -160,7 +160,7 @@ export function LevelComplete({
 
         {note && (
           <View style={[styles.note, { backgroundColor: colors.surfaceSunken }]}>
-            <SymbolView name="flame.fill" size={s(18)} weight="bold" tintColor={colors.accent} />
+            <Icon name="flame.fill" size={s(18)} weight="bold" tintColor={colors.accent} />
             <AppText variant="label">{note}</AppText>
           </View>
         )}
@@ -182,7 +182,7 @@ export function LevelComplete({
                 onPress={watchAndDouble}
                 style={[styles.double, { backgroundColor: colors.accent }, double === 'busy' && styles.busy]}
               >
-                <SymbolView name="play.rectangle.fill" size={s(20)} weight="bold" tintColor={colors.onAccent} />
+                <Icon name="play.rectangle.fill" size={s(20)} weight="bold" tintColor={colors.onAccent} />
                 <AppText variant="label" color={colors.onAccent}>
                   {t('level.double')}
                 </AppText>

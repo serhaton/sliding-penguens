@@ -8,7 +8,7 @@
  * oynayarak öğrenir. Geri dönünce bu ekranı görür.
  */
 import { router } from 'expo-router';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -168,7 +168,7 @@ function NavTile({
   label,
   onPress,
 }: {
-  icon: SFSymbol;
+  icon: IconName;
   /** İkonun yerine çizilecek içerik (profil kartında oyuncunun pengueni). */
   art?: ReactNode;
   label: string;
@@ -181,7 +181,7 @@ function NavTile({
       onPress={onPress}
       style={[styles.tile, shadows.soft(colors.shadow), { backgroundColor: colors.surface }]}
     >
-      {art ?? <SymbolView name={icon} size={s(30)} weight="bold" tintColor={colors.primary} />}
+      {art ?? <Icon name={icon} size={s(30)} weight="bold" tintColor={colors.primary} />}
       <AppText variant="label">{label}</AppText>
     </PressableScale>
   );

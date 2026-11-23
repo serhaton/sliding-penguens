@@ -8,8 +8,9 @@
  *   await ads.afterLevel(number)    // gerekiyorsa araya giren reklam
  *
  * Sıra: önce Google'ın rıza formu (yalnızca gereken bölgelerde çıkar), sonra
- * iOS izleme izni, sonra SDK başlatılır ve reklamlar önceden yüklenir. İzin
- * verilmese de reklam gösterilir; yalnızca kişiselleştirilmez.
+ * iOS izleme izni (Android'de böyle bir soru yoktur), sonra SDK başlatılır ve
+ * reklamlar önceden yüklenir. İzin verilmese de reklam gösterilir; yalnızca
+ * kişiselleştirilmez.
  *
  * Reklam hazır değilse ona bağlı buton hiç görünmez: kimseye izlemediği
  * reklamın ödülü verilmez, kimse boş bir reklam ekranında bekletilmez.
@@ -17,7 +18,7 @@
  * Geliştirme sürümünde Google'ın test birimleri kullanılır. Yerel modülü
  * olmayan eski bir geliştirme derlemesinde kısa bir bekleme reklamı taklit eder.
  */
-import { TurboModuleRegistry } from 'react-native';
+import { Platform, TurboModuleRegistry } from 'react-native';
 import { create } from 'zustand';
 
 import { hasNoAds } from '@/data/products';
@@ -63,7 +64,7 @@ const testAds = __DEV__ || process.env.EXPO_PUBLIC_TEST_ADS === '1';
 const units = () => (testAds ? adsConfig.testUnits : adsConfig.units);
 
 function loadRewarded(): void {
-  if (!gma) return;
+  if (!gma || !units().rewarded) return;
   const { RewardedAd, RewardedAdEventType, AdEventType } = gma;
   const ad = RewardedAd.createForAdRequest(units().rewarded);
   ad.addAdEventListener(RewardedAdEventType.LOADED, () => {
@@ -77,7 +78,7 @@ function loadRewarded(): void {
 }
 
 function loadInterstitial(): void {
-  if (!gma) return;
+  if (!gma || !units().interstitial) return;
   const { InterstitialAd, AdEventType } = gma;
   const ad = InterstitialAd.createForAdRequest(units().interstitial);
   ad.addAdEventListener(AdEventType.LOADED, () => {
@@ -110,9 +111,11 @@ async function prepare(): Promise<void> {
         consent?.privacyOptionsRequirementStatus === lib.AdsConsentPrivacyOptionsRequirementStatus.REQUIRED,
     });
     // 2) iOS izleme izni. Reddedilirse reklamlar kişiselleştirilmeden gösterilir.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const tracking = require('expo-tracking-transparency') as typeof import('expo-tracking-transparency');
-    await tracking.requestTrackingPermissionsAsync().catch(() => undefined);
+    if (Platform.OS === 'ios') {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const tracking = require('expo-tracking-transparency') as typeof import('expo-tracking-transparency');
+      await tracking.requestTrackingPermissionsAsync().catch(() => undefined);
+    }
     // 3) SDK. Oyun 4+ derecelendirmeli: yalnızca genel izleyiciye uygun reklam istenir.
     await lib
       .default()

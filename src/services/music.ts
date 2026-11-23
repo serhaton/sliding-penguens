@@ -18,12 +18,12 @@
  * Ses düzeyi dosyaların içindedir (bkz. scripts/generate-placeholder-sounds.mjs).
  */
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { useSettings } from '@/store/settings';
 
 import native from '../../modules/game-center/src/PenguinGameCenterModule';
-import { configureAudio } from './audio';
+import { configureAudio, lastSoundTime } from './audio';
 
 const TRACKS = {
   home: require('../../assets/sounds/music-home.wav'),
@@ -56,13 +56,38 @@ const RELEASE_MS = 250;
 let started = false;
 let held = false;
 
+/**
+ * Android "müzik çalıyor mu" sorusunda kendi seslerimizi ayırmaz: fon müziğimiz,
+ * bir ses efektimiz ya da az önce kapanan reklam çalarken de "evet" der.
+ *  - Kendi parçamız çalıyorken hiç sorulmaz: o an çalabildiğimize göre başka
+ *    bir uygulamanın üstüne binmiyoruz demektir.
+ *  - Az önce kendi sesimiz ya da reklam çaldıysa "evet" yanıtına güvenilmez;
+ *    kısa aralıklarla yeniden bakılır (bkz. apply).
+ */
+const OWN_SOUND_MS = 3000;
+const RECHECK_MS = 800;
+/** Bu ana kadar "başka ses çalıyor" yanıtı bizim sesimiz olabilir (ms). */
+let unsureUntil = 0;
+let recheck: ReturnType<typeof setTimeout> | null = null;
+
 /** Başka bir uygulama ses çalıyor mu? Bilinemiyorsa "hayır" sayılır. */
 function otherAudioPlaying(): boolean {
   try {
+    if (Platform.OS === 'android' && current && players.get(current)?.playing) return false;
     return native?.isOtherAudioPlaying?.() ?? false;
   } catch {
     return false;
   }
+}
+
+/** Android: "başka ses çalıyor" yanıtı kendi sesimiz olabilirse biraz sonra yeniden bakılır. */
+function recheckSoon(): void {
+  if (Platform.OS !== 'android' || recheck) return;
+  if (Date.now() > Math.max(unsureUntil, lastSoundTime() + OWN_SOUND_MS)) return;
+  recheck = setTimeout(() => {
+    recheck = null;
+    apply();
+  }, RECHECK_MS);
 }
 
 function playerFor(track: MusicTrack): AudioPlayer {
@@ -87,10 +112,13 @@ function playerFor(track: MusicTrack): AudioPlayer {
 function apply(): void {
   try {
     const wanted = level ?? HOME;
-    const should =
-      started && !held && AppState.currentState === 'active' && useSettings.getState().music && !otherAudioPlaying();
+    const allowed = started && !held && AppState.currentState === 'active' && useSettings.getState().music;
+    const should = allowed && !otherAudioPlaying();
     if (current && (!should || current !== wanted)) players.get(current)?.pause();
-    if (!should) return;
+    if (!should) {
+      if (allowed) recheckSoon();
+      return;
+    }
     current = wanted;
     playerFor(wanted).play();
   } catch {
@@ -136,6 +164,8 @@ export const music = {
   /** Reklam gibi kendi sesi olan bir şey gösterilirken müziği susturur. */
   hold(on: boolean): void {
     held = on;
+    // Reklamın sesi kapanır kapanmaz Android hâlâ "müzik çalıyor" diyebilir.
+    if (!on) unsureUntil = Date.now() + OWN_SOUND_MS;
     apply();
   },
 };

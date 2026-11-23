@@ -1,5 +1,5 @@
 /**
- * Paylaşım servisi: ekrandaki bir görünümü (sonuç kartı) PNG'ye çevirir ve iOS
+ * Paylaşım servisi: ekrandaki bir görünümü (sonuç kartı) PNG'ye çevirir ve sistemin
  * paylaşım menüsünü açar. Ekranlar view-shot ve expo-sharing'i doğrudan çağırmaz.
  */
 import * as Sharing from 'expo-sharing';

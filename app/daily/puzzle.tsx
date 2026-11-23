@@ -4,7 +4,7 @@
  * bulmaca yerine "bugünkünü oynadın" diyen üzgün penguen çıkar.
  */
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/ui/Icon';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -50,7 +50,7 @@ export default function DailyScreen() {
             {t('daily.tomorrow')}
           </AppText>
           <View style={[styles.streak, { backgroundColor: colors.surface }]}>
-            <SymbolView name="flame.fill" size={s(18)} weight="bold" tintColor={colors.accent} />
+            <Icon name="flame.fill" size={s(18)} weight="bold" tintColor={colors.accent} />
             <AppText variant="label">{t('daily.streak', { n: streak })}</AppText>
           </View>
         </View>

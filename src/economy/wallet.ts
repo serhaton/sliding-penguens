@@ -5,26 +5,42 @@
  *   await wallet().recordLevelResult('7', 3); // işlem
  *
  * Cüzdan ilk kullanıldığında kurulur. Cihaz kimliği ve yerel veri senkron
- * okunduğu için bakiye, iCloud beklenmeden hemen hazırdır; `startWallet()`
- * uygulama açılışında iCloud'la eşitlemeyi başlatır.
+ * okunduğu için bakiye, bulut beklenmeden hemen hazırdır; `startWallet()`
+ * uygulama açılışında bulutla eşitlemeyi başlatır.
+ *
+ * Bulut deposu iOS'ta iCloud anahtar-değer deposu, Android'de Google Play
+ * Games kayıtlı oyunlarıdır. Kütüphaneler yalnızca kendi platformunda yüklenir.
  */
 import { useSyncExternalStore } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { getDeviceId } from '@/services/deviceId';
-import { icloudStore } from '@/services/icloudKVS';
 
 import { ICloudKVSWalletBackend } from './backends/ICloudKVSWalletBackend';
 import { createMmkvLocalStore } from './backends/MmkvLocalStore';
+import { PlayGamesWalletBackend } from './backends/PlayGamesWalletBackend';
 import { WalletService, type WalletSnapshot } from './WalletService';
 
+type CloudBackend = ICloudKVSWalletBackend | PlayGamesWalletBackend;
+
 let instance: WalletService | null = null;
-let backend: ICloudKVSWalletBackend | null = null;
+let backend: CloudBackend | null = null;
 let started = false;
+
+function createBackend(): CloudBackend {
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  if (Platform.OS === 'android') {
+    const { playGamesStore } = require('@/services/playGamesCloud') as typeof import('@/services/playGamesCloud');
+    return new PlayGamesWalletBackend(playGamesStore);
+  }
+  const { icloudStore } = require('@/services/icloudKVS') as typeof import('@/services/icloudKVS');
+  return new ICloudKVSWalletBackend(icloudStore);
+  /* eslint-enable @typescript-eslint/no-require-imports */
+}
 
 export function wallet(): WalletService {
   if (!instance) {
-    backend = new ICloudKVSWalletBackend(icloudStore);
+    backend = createBackend();
     instance = new WalletService({
       deviceId: getDeviceId(),
       backend,
@@ -35,10 +51,10 @@ export function wallet(): WalletService {
 }
 
 /**
- * Uygulama açılışında bir kez çağrılır (kök yerleşimden). iCloud'la eşitler,
+ * Uygulama açılışında bir kez çağrılır (kök yerleşimden). Bulutla eşitler,
  * değişiklik bildirimlerini dinler ve uygulama her öne geldiğinde yeniden
- * eşitler: iCloud bildirimi yalnızca uygulama çalışırken gelir, arka plandayken
- * olan değişiklikler böyle yakalanır.
+ * eşitler: iCloud bildirimi yalnızca uygulama çalışırken gelir, Play Games hiç
+ * bildirmez; arka plandayken olan değişiklikler böyle yakalanır.
  */
 export function startWallet(): void {
   if (started) return;

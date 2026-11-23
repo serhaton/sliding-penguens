@@ -1,0 +1,185 @@
+package expo.modules.penguingamecenter
+
+import android.app.Activity
+import android.content.Context
+import android.media.AudioManager
+import com.google.android.gms.games.PlayGames
+import com.google.android.gms.games.SnapshotsClient
+import com.google.android.gms.games.snapshot.SnapshotMetadataChange
+import com.google.android.gms.tasks.Task
+import com.google.android.gms.tasks.Tasks
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+import java.util.concurrent.TimeUnit
+
+/**
+ * iOS'taki Game Center modülünün Android karşılığı: Google Play Games.
+ * JavaScript tarafı aynı adla (`PenguinGameCenter`) ve aynı çağrılarla kullanır.
+ *
+ *  - Giriş, liderlik tablosuna skor, başarım, Play Games ekranları.
+ *  - Kayıtlı oyunlar (Saved Games): iOS'taki iCloud anahtar-değer deposunun
+ *    yerini tutar. Her anahtar ayrı bir kayıttır; değer düz metindir.
+ *
+ * Oyuncu giriş yapmamışsa ya da Play Games proje kimliği tanımlı değilse bütün
+ * çağrılar sessizce `false` (ya da boş) döner. Çağrılar arka plan iş parçacığında
+ * çalışır, bu yüzden Play Games yanıtı burada beklenebilir.
+ */
+class PenguinGameCenterModule : Module() {
+  private var signedIn = false
+
+  private val context: Context?
+    get() = appContext.reactContext
+
+  private val configured: Boolean
+    get() = context?.let { PlayGamesConfig.isConfigured(it) } ?: false
+
+  /** Play Games istemcileri bir Activity ister; yoksa (arka plan) çağrı yapılmaz. */
+  private val activity: Activity?
+    get() = if (configured) appContext.currentActivity else null
+
+  private fun <T> await(task: Task<T>, seconds: Long = TIMEOUT_SECONDS): T =
+    Tasks.await(task, seconds, TimeUnit.SECONDS)
+
+  private fun signIn(interactive: Boolean): Map<String, Any?> {
+    val current = activity ?: return mapOf("authenticated" to false)
+    return try {
+      val client = PlayGames.getGamesSignInClient(current)
+      var authenticated = await(client.isAuthenticated()).isAuthenticated()
+      // Sessiz giriş olmadıysa pencere yalnızca oyuncu istediğinde açılır.
+      // Oyuncu pencerede oyalanabilir: bu bekleme daha uzundur.
+      if (!authenticated && interactive) {
+        authenticated = await(client.signIn(), SIGN_IN_TIMEOUT_SECONDS).isAuthenticated()
+      }
+      signedIn = authenticated
+      if (!authenticated) return mapOf("authenticated" to false)
+      val alias = try {
+        await(PlayGames.getPlayersClient(current).getCurrentPlayer()).getDisplayName()
+      } catch (_: Exception) {
+        null
+      }
+      mapOf("authenticated" to true, "alias" to alias)
+    } catch (_: Exception) {
+      signedIn = false
+      mapOf("authenticated" to false)
+    }
+  }
+
+  override fun definition() = ModuleDefinition {
+    Name("PenguinGameCenter")
+
+    // Play Games proje kimliği bu derlemeye yazılmış mı?
+    Function("isConfigured") { configured }
+
+    Function("isAuthenticated") { signedIn }
+
+    // Başka bir uygulama ses çalıyor mu (müzik, podcast)? Android bunu kendi
+    // sesimizden ayırmaz: çağıran, kendi müziği çalarken sormamalıdır.
+    Function("isOtherAudioPlaying") {
+      val manager = context?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+      manager?.isMusicActive ?: false
+    }
+
+    // Sessiz giriş: oyuncu Play Games'e girmişse tamamlanır, pencere açmaz.
+    AsyncFunction<Map<String, Any?>>("authenticate") { signIn(interactive = false) }
+
+    // Oyuncunun isteğiyle giriş: gerekirse Play Games giriş penceresi açılır.
+    AsyncFunction<Map<String, Any?>>("signInInteractive") { signIn(interactive = true) }
+
+    AsyncFunction("submitScore") { leaderboardId: String, score: Double ->
+      val current = activity
+      if (current == null || !signedIn) return@AsyncFunction false
+      try {
+        await(PlayGames.getLeaderboardsClient(current).submitScoreImmediate(leaderboardId, score.toLong()))
+        true
+      } catch (_: Exception) {
+        false
+      }
+    }
+
+    // Başarım: Play Games'te kilit açılır (yüzde kullanılmaz). Sistemin bandı görünür.
+    AsyncFunction("reportAchievement") { achievementId: String, _: Double ->
+      val current = activity
+      if (current == null || !signedIn) return@AsyncFunction false
+      try {
+        await(PlayGames.getAchievementsClient(current).unlockImmediate(achievementId))
+        true
+      } catch (_: Exception) {
+        false
+      }
+    }
+
+    // Play Games ekranı: 'leaderboards' | 'achievements' | 'leaderboard' (tek tablo).
+    AsyncFunction("show") { kind: String, leaderboardId: String? ->
+      val current = activity
+      if (current == null || !signedIn) return@AsyncFunction false
+      try {
+        val intent = when {
+          kind == "leaderboard" && leaderboardId != null ->
+            await(PlayGames.getLeaderboardsClient(current).getLeaderboardIntent(leaderboardId))
+          kind == "achievements" -> await(PlayGames.getAchievementsClient(current).getAchievementsIntent())
+          else -> await(PlayGames.getLeaderboardsClient(current).getAllLeaderboardsIntent())
+        }
+        current.runOnUiThread {
+          try {
+            current.startActivityForResult(intent, REQUEST_DASHBOARD)
+          } catch (_: Exception) {
+            // Ekran açılamadı: oyun etkilenmez.
+          }
+        }
+        true
+      } catch (_: Exception) {
+        false
+      }
+    }
+
+    // Kayıtlı oyunlar: verilen önekle başlayan bütün kayıtlar (ad → metin).
+    // Okunamazsa hata fırlatır; çağıran eldeki veriyi korur.
+    AsyncFunction("cloudReadAll") { prefix: String ->
+      val current = activity
+      if (current == null || !signedIn) throw IllegalStateException("Play Games kullanılamıyor")
+      val client = PlayGames.getSnapshotsClient(current)
+      val names = mutableListOf<String>()
+      val buffer = await(client.load(true)).get()
+      if (buffer != null) {
+        try {
+          for (metadata in buffer) {
+            val name = metadata.getUniqueName()
+            if (name.startsWith(prefix)) names.add(name)
+          }
+        } finally {
+          buffer.release()
+        }
+      }
+      val out = mutableMapOf<String, String>()
+      for (name in names) {
+        val opened = await(client.open(name, false, SnapshotsClient.RESOLUTION_POLICY_MOST_RECENTLY_MODIFIED))
+        val snapshot = (if (opened.isConflict()) null else opened.getData()) ?: continue
+        try {
+          out[name] = String(snapshot.getSnapshotContents().readFully(), Charsets.UTF_8)
+        } finally {
+          await(client.discardAndClose(snapshot))
+        }
+      }
+      out
+    }
+
+    // Kayıtlı oyunlar: tek kaydı yazar (yoksa oluşturur). Yazılamazsa hata fırlatır.
+    AsyncFunction("cloudWrite") { name: String, value: String ->
+      val current = activity
+      if (current == null || !signedIn) throw IllegalStateException("Play Games kullanılamıyor")
+      val client = PlayGames.getSnapshotsClient(current)
+      val opened = await(client.open(name, true, SnapshotsClient.RESOLUTION_POLICY_MOST_RECENTLY_MODIFIED))
+      val snapshot = (if (opened.isConflict()) null else opened.getData())
+        ?: throw IllegalStateException("Kayıt açılamadı")
+      snapshot.getSnapshotContents().writeBytes(value.toByteArray(Charsets.UTF_8))
+      await(client.commitAndClose(snapshot, SnapshotMetadataChange.EMPTY_CHANGE))
+      true
+    }
+  }
+
+  private companion object {
+    const val TIMEOUT_SECONDS = 20L
+    const val SIGN_IN_TIMEOUT_SECONDS = 180L
+    const val REQUEST_DASHBOARD = 9041
+  }
+}

@@ -6,7 +6,7 @@
  * Yüz yüze oyunda üstteki şerit ters çevrilir (`flipped`): karşıda oturan
  * oyuncu kendi şeridini düz görür.
  */
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/ui/Icon';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeOut, ZoomIn } from 'react-native-reanimated';
@@ -102,7 +102,7 @@ export function PlayerBar({
               {name}
             </AppText>
             {Array.from({ length: wins }, (_, i) => (
-              <SymbolView key={i} name="trophy.fill" size={s(14)} tintColor={colors.coin} />
+              <Icon key={i} name="trophy.fill" size={s(14)} tintColor={colors.coin} />
             ))}
           </View>
           <AppText variant="caption" color={active ? tone.dark : colors.textMuted} numberOfLines={1}>

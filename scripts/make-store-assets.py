@@ -7,6 +7,7 @@ Girdi: scripts/store-shots.py'nin simülatörden aldığı ham ekran görüntül
   docs/1.0/appstore/screenshots/<dil>/<boyut>/NN-ad.png   App Store'a yüklenecek başlıklı görseller
   docs/1.0/assets/shots/<dil>/NN-ad.jpg                   site için küçük kopyalar
   assets/icon.png, assets/splash-icon.png                 uygulama ikonu ve açılış görseli
+  assets/android-icon-foreground.png                      Android uyarlanabilir ikonu
   docs/1.0/assets/icon.png, docs/1.0/assets/og-<dil>.png  site ikonu ve paylaşım görseli
 
   python3 scripts/make-store-assets.py <telefon-klasörü> [<ipad-klasörü>]
@@ -184,7 +185,42 @@ def icons(scene_path):
     badge = big.convert('RGBA')
     badge.putalpha(mask)
     save(badge.resize((1024, 1024), Image.LANCZOS), os.path.join(ROOT, 'assets', 'splash-icon.png'))
+    save(adaptive_icon(icon), os.path.join(ROOT, 'assets', 'android-icon-foreground.png'))
     return icon
+
+
+def adaptive_icon(icon):
+    """
+    Android uyarlanabilir ikonu (ön katman, 1024×1024).
+
+    Android ikonu 108 birimlik bir karede ister ve yalnızca ortadaki 72 birimi
+    gösterir; onu da cihaza göre daire ya da yuvarlak kare biçiminde keser.
+    İkon ortadaki 72 birime sığdırılır; çevresi, ikonun kenar pikselleri
+    uzatılarak doldurulur (gökyüzü ve kar kesintisiz devam eder), böylece ikon
+    ekranda kayarken kenardan boşluk görünmez.
+    """
+    size = 1024
+    inner = round(size * 72 / 108)
+    pad = (size - inner) // 2
+    art = icon.convert('RGB').resize((inner, inner), Image.LANCZOS)
+    canvas = Image.new('RGB', (size, size))
+    end = pad + inner
+    rest = size - end
+    # Kenarlar: en dıştaki piksel sırası boşluğa doğru uzatılır.
+    canvas.paste(art.crop((0, 0, inner, 1)).resize((inner, pad)), (pad, 0))
+    canvas.paste(art.crop((0, inner - 1, inner, inner)).resize((inner, rest)), (pad, end))
+    canvas.paste(art.crop((0, 0, 1, inner)).resize((pad, inner)), (0, pad))
+    canvas.paste(art.crop((inner - 1, 0, inner, inner)).resize((rest, inner)), (end, pad))
+    # Köşeler: köşe pikselinin rengi.
+    for box, pixel in (
+        ((0, 0, pad, pad), (0, 0)),
+        ((end, 0, size, pad), (inner - 1, 0)),
+        ((0, end, pad, size), (0, inner - 1)),
+        ((end, end, size, size), (inner - 1, inner - 1)),
+    ):
+        canvas.paste(art.getpixel(pixel), box)
+    canvas.paste(art, (pad, pad))
+    return canvas
 
 
 def social(icon):

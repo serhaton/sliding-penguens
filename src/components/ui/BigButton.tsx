@@ -4,7 +4,7 @@
  * Altındaki koyu şerit butona hafif bir kalınlık verir; oyun butonu hissi
  * yaratır ama düz ve temiz kalır. Bir ekranda en fazla iki tane kullan.
  */
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { Icon, type IconName } from './Icon';
 import { StyleSheet, View } from 'react-native';
 
 import { radii, s, shadows, spacing, useTheme } from '@/theme';
@@ -16,7 +16,7 @@ export interface BigButtonProps extends Omit<PressableScaleProps, 'children' | '
   title: string;
   /** Başlığın altında küçük ikinci satır (ör. "Bölüm 12"). */
   subtitle?: string;
-  icon?: SymbolViewProps['name'];
+  icon?: IconName;
   /** primary: ana eylem (mavi). accent: ikinci eylem (turuncu). */
   tone?: 'primary' | 'accent';
   /** large: ekranın tek ana eylemi. medium: ikinci buton. */
@@ -54,7 +54,7 @@ export function BigButton({
         ]}
       >
         {icon && (
-          <SymbolView name={icon} size={large ? s(26) : s(22)} weight="heavy" tintColor={text} />
+          <Icon name={icon} size={large ? s(26) : s(22)} weight="heavy" tintColor={text} />
         )}
         <View style={styles.texts}>
           {/* Dar yerde (iPad sol bölmesi, uzun çeviri) taşmak yerine küçülür. */}

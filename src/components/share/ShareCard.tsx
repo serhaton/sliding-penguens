@@ -5,7 +5,7 @@
  * Kart her zaman gündüz renkleriyle çizilir: paylaşılan görsel, oyuncunun
  * temasından bağımsız olarak aynı ve aydınlık görünsün.
  */
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/ui/Icon';
 import { StyleSheet, View } from 'react-native';
 
 import { Penguin } from '@/components/penguin';
@@ -62,7 +62,7 @@ export function ShareCard({ cardRef, title, stars, headline, caption, character 
           {stars !== undefined && (
             <View style={styles.stars}>
               {[1, 2, 3].map((n) => (
-                <SymbolView
+                <Icon
                   key={n}
                   name="star.fill"
                   size={n === 2 ? 44 : 36}

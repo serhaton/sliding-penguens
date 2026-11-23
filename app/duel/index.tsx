@@ -4,7 +4,7 @@
  *   2. Bilgisayara karşı — zorluk seçimiyle.
  */
 import { router } from 'expo-router';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -60,7 +60,7 @@ export default function DuelLobbyScreen() {
           onPress={() => router.push({ pathname: '/duel/play', params: { mode: 'local', rival } })}
         >
           <Card icon="person.2.fill" tint={colors.accent} title={t('duel.local')} hint={t('duel.localHint')}>
-            <SymbolView name="chevron.right" size={s(20)} weight="bold" tintColor={colors.textMuted} />
+            <Icon name="chevron.right" size={s(20)} weight="bold" tintColor={colors.textMuted} />
           </Card>
         </PressableScale>
 
@@ -98,7 +98,7 @@ function Card({
   hint,
   children,
 }: {
-  icon: SymbolViewProps['name'];
+  icon: IconName;
   tint: string;
   title: string;
   hint?: string;
@@ -111,7 +111,7 @@ function Card({
     <View style={[styles.card, shadows.soft(colors.shadow), { backgroundColor: colors.surface }]}>
       <View style={styles.cardRow}>
         <View style={[styles.cardIcon, { backgroundColor: tint }]}>
-          <SymbolView name={icon} size={s(26)} weight="bold" tintColor={colors.onPrimary} />
+          <Icon name={icon} size={s(26)} weight="bold" tintColor={colors.onPrimary} />
         </View>
         <View style={styles.cardTexts}>
           <AppText variant="heading">{title}</AppText>

@@ -1,35 +1,59 @@
 /**
- * Game Center: giriş, liderlik tabloları, başarımlar. Yalnızca skor ve başarım
- * gösterimi içindir; coin ve ilerleme burada saklanmaz (onlar iCloud'da).
+ * Oyun servisi: giriş, liderlik tabloları, başarımlar. iOS'ta Game Center,
+ * Android'de Google Play Games. Yalnızca skor ve başarım gösterimi içindir;
+ * coin ve ilerleme burada saklanmaz (onlar bulut yedeğinde).
+ *
+ * Çağıranlar her iki platformda Game Center kimliklerini kullanır (`sp_ach_…`,
+ * `sp_lb_…`); Android'de bunlar Play Games kimliklerine çevrilir
+ * (bkz. playGames.config.ts).
  *
  * Oyuncu giriş yapmadıysa ya da yerel modül bu derlemede yoksa bütün çağrılar
- * sessizce hiçbir şey yapmaz: oyun Game Center'sız da eksiksiz çalışır.
+ * sessizce hiçbir şey yapmaz: oyun bu servis olmadan da eksiksiz çalışır.
  */
+import { Platform } from 'react-native';
 import { create } from 'zustand';
 
 import native from '../../modules/game-center/src/PenguinGameCenterModule';
+import { playGamesIds } from './playGames.config';
 
 export interface GameCenterState {
-  /** Yerel modül bu derlemede var mı? */
+  /** Yerel modül bu derlemede var mı (Android'de: Play Games kimliği de tanımlı mı)? */
   available: boolean;
   signedIn: boolean;
-  /** Oyuncunun Game Center takma adı. */
+  /** Oyuncunun takma adı. */
   alias: string | null;
 }
 
-export const useGameCenter = create<GameCenterState>(() => ({ available: native !== null, signedIn: false, alias: null }));
+function isAvailable(): boolean {
+  if (!native) return false;
+  try {
+    return native.isConfigured?.() ?? true;
+  } catch {
+    return false;
+  }
+}
+
+export const useGameCenter = create<GameCenterState>(() => ({ available: isAvailable(), signedIn: false, alias: null }));
+
+/** Mağazadaki kimlik: iOS'ta olduğu gibi, Android'de Play Games karşılığı (yoksa `null`). */
+function platformId(id: string): string | null {
+  if (Platform.OS !== 'android') return id;
+  return playGamesIds[id] || null;
+}
 
 let signing: Promise<boolean> | null = null;
 
 export const gameCenter = {
   /**
-   * Giriş yapar. Oyuncu cihazda Game Center'a girmişse sessizce tamamlanır;
-   * girmemişse sistemin giriş penceresi açılabilir. Asla hata fırlatmaz.
+   * Giriş yapar. Oyuncu cihazda servise girmişse sessizce tamamlanır.
+   * Girmemişse: iOS'ta sistemin giriş penceresi açılabilir; Android'de pencere
+   * yalnızca `interactive` verildiğinde (oyuncu bir butona dokunduğunda) açılır.
+   * Asla hata fırlatmaz.
    */
-  signIn(): Promise<boolean> {
-    if (!native) return Promise.resolve(false);
-    signing ??= native
-      .authenticate()
+  signIn(interactive = false): Promise<boolean> {
+    if (!native || !useGameCenter.getState().available) return Promise.resolve(false);
+    const module = native;
+    signing ??= (interactive && module.signInInteractive ? module.signInInteractive() : module.authenticate())
       .then((result) => {
         useGameCenter.setState({ signedIn: result.authenticated, alias: result.alias ?? null });
         return result.authenticated;
@@ -42,20 +66,26 @@ export const gameCenter = {
   },
 
   submitScore(leaderboardId: string, score: number): Promise<boolean> {
-    if (!native || !useGameCenter.getState().signedIn) return Promise.resolve(false);
-    return native.submitScore(leaderboardId, Math.max(0, Math.floor(score))).catch(() => false);
+    const id = platformId(leaderboardId);
+    if (!native || !id || !useGameCenter.getState().signedIn) return Promise.resolve(false);
+    return native.submitScore(id, Math.max(0, Math.floor(score))).catch(() => false);
   },
 
   /** Başarımı tamamlanmış olarak bildirir (tekrar bildirmek zararsızdır). */
   reportAchievement(achievementId: string): Promise<boolean> {
-    if (!native || !useGameCenter.getState().signedIn) return Promise.resolve(false);
-    return native.reportAchievement(achievementId, 100).catch(() => false);
+    const id = platformId(achievementId);
+    if (!native || !id || !useGameCenter.getState().signedIn) return Promise.resolve(false);
+    return native.reportAchievement(id, 100).catch(() => false);
   },
 
-  /** Game Center ekranını açar. Giriş yapılmadıysa önce giriş denenir. */
+  /** Liderlik tabloları ya da başarımlar ekranını açar. Giriş yapılmadıysa önce giriş denenir. */
   async show(kind: 'leaderboards' | 'achievements'): Promise<boolean> {
     if (!native) return false;
-    if (!useGameCenter.getState().signedIn && !(await gameCenter.signIn())) return false;
+    if (!useGameCenter.getState().signedIn) {
+      // Sessiz giriş sürüyorsa önce onun bitmesi beklenir, sonra pencereyle denenir.
+      if (signing) await signing;
+      if (!useGameCenter.getState().signedIn && !(await gameCenter.signIn(true))) return false;
+    }
     return native.show(kind, null).catch(() => false);
   },
 };

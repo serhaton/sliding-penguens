@@ -5,7 +5,7 @@
  * Tek kart, iki buton; dışına dokununca kapanır. Coin yetmiyorsa coin butonu
  * soluk ve kapalıdır; video hazır değilse video butonu hiç görünmez.
  */
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/ui/Icon';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
@@ -65,7 +65,7 @@ export function OfferSheet({ offer, videoReady, onPay, onClose }: OfferSheetProp
         ]}
       >
         <View style={styles.heading}>
-          <SymbolView
+          <Icon
             name={hint ? 'lightbulb.fill' : 'arrow.uturn.backward'}
             size={s(26)}
             weight="bold"
@@ -101,7 +101,7 @@ export function OfferSheet({ offer, videoReady, onPay, onClose }: OfferSheetProp
               onPress={() => pay('video')}
               style={[styles.option, { backgroundColor: colors.accent }, busy && styles.off]}
             >
-              <SymbolView name="play.rectangle.fill" size={s(24)} weight="bold" tintColor={colors.onAccent} />
+              <Icon name="play.rectangle.fill" size={s(24)} weight="bold" tintColor={colors.onAccent} />
               <AppText variant="label" color={colors.onAccent}>
                 {t('offer.video')}
               </AppText>

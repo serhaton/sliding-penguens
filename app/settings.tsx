@@ -4,13 +4,14 @@
  * gereken bölgelerde reklam tercihleri).
  */
 import { router, useLocalSearchParams } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/ui/Icon';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Linking, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Linking, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { AppText, IconButton, PressableScale, Screen, Segmented } from '@/components/ui';
 import { useWallet } from '@/economy/wallet';
 import { useTranslation } from '@/i18n';
+import { serviceText } from '@/i18n/platform';
 import { showAdPrivacyOptions, useAdPrivacyOptions } from '@/services/ads';
 import { gameCenter, useGameCenter } from '@/services/gameCenter';
 import { haptics } from '@/services/haptics';
@@ -58,6 +59,8 @@ function ToggleRow({
           onToggle();
         }}
         trackColor={{ true: colors.primary, false: colors.surfaceSunken }}
+        // Android'in varsayılan düğmesi yeşile çalar; iOS'taki gibi beyaz olsun.
+        thumbColor={Platform.OS === 'android' ? '#FFFFFF' : undefined}
       />
     </View>
   );
@@ -157,10 +160,10 @@ export default function SettingsScreen() {
         <Card>
           <View style={styles.toggleRow}>
             <View style={styles.toggleTexts}>
-              <AppText>{t('icloud.title')}</AppText>
+              <AppText>{t(serviceText.cloudTitle)}</AppText>
               {!cloud.cloudAvailable && (
                 <AppText variant="caption" muted>
-                  {t('icloud.offHint')}
+                  {t(serviceText.cloudOffHint)}
                 </AppText>
               )}
             </View>
@@ -173,24 +176,24 @@ export default function SettingsScreen() {
         {/* Game Center: giriş durumu; dokununca giriş yapılır ya da liderlik tabloları açılır. */}
         <Card>
           <PressableScale
-            accessibilityLabel={t('gamecenter.title')}
+            accessibilityLabel={t(serviceText.gamesTitle)}
             disabled={!gc.available}
             onPress={() => void gameCenter.show('leaderboards').then((opened) => setGcFailed(!opened))}
             style={styles.toggleRow}
           >
             <View style={styles.toggleTexts}>
-              <AppText>{t('gamecenter.title')}</AppText>
+              <AppText>{t(serviceText.gamesTitle)}</AppText>
               <AppText variant="caption" muted>
                 {!gc.available
                   ? t('gamecenter.unavailable')
                   : gc.signedIn
                     ? t('gamecenter.signedIn', { name: gc.alias ?? '' })
                     : gcFailed
-                      ? t('gamecenter.failed')
+                      ? t(serviceText.gamesFailed)
                       : t('gamecenter.signedOut')}
               </AppText>
             </View>
-            <SymbolView
+            <Icon
               name={gc.signedIn ? 'checkmark.circle.fill' : 'gamecontroller.fill'}
               size={s(22)}
               weight="bold"
@@ -209,7 +212,7 @@ export default function SettingsScreen() {
             style={styles.linkRow}
           >
             <AppText>{t('settings.privacy')}</AppText>
-            <SymbolView name="arrow.up.right" size={s(16)} weight="bold" tintColor={colors.textMuted} />
+            <Icon name="arrow.up.right" size={s(16)} weight="bold" tintColor={colors.textMuted} />
           </PressableScale>
           {adPrivacyOptions && (
             <PressableScale
@@ -219,7 +222,7 @@ export default function SettingsScreen() {
               style={styles.linkRow}
             >
               <AppText>{t('settings.adChoices')}</AppText>
-              <SymbolView name="chevron.right" size={s(16)} weight="bold" tintColor={colors.textMuted} />
+              <Icon name="chevron.right" size={s(16)} weight="bold" tintColor={colors.textMuted} />
             </PressableScale>
           )}
         </Card>
@@ -236,7 +239,7 @@ export default function SettingsScreen() {
               style={styles.linkRow}
             >
               <AppText>{t('dev.characters')}</AppText>
-              <SymbolView name="chevron.right" size={s(16)} weight="bold" tintColor={colors.textMuted} />
+              <Icon name="chevron.right" size={s(16)} weight="bold" tintColor={colors.textMuted} />
             </PressableScale>
             <PressableScale
               pressScale={0.98}
@@ -244,7 +247,7 @@ export default function SettingsScreen() {
               style={styles.linkRow}
             >
               <AppText>{t('dev.levels')}</AppText>
-              <SymbolView name="chevron.right" size={s(16)} weight="bold" tintColor={colors.textMuted} />
+              <Icon name="chevron.right" size={s(16)} weight="bold" tintColor={colors.textMuted} />
             </PressableScale>
             <PressableScale
               pressScale={0.98}
@@ -252,7 +255,7 @@ export default function SettingsScreen() {
               style={styles.linkRow}
             >
               <AppText>{t('dev.wallet')}</AppText>
-              <SymbolView name="chevron.right" size={s(16)} weight="bold" tintColor={colors.textMuted} />
+              <Icon name="chevron.right" size={s(16)} weight="bold" tintColor={colors.textMuted} />
             </PressableScale>
             <PressableScale
               pressScale={0.98}

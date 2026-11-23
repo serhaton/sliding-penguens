@@ -1,4 +1,9 @@
 {
-  "CFBundleDisplayName": "Pengolo",
-  "NSUserTrackingUsageDescription": "Bu izin, gördüğün reklamların sana daha uygun olmasını sağlar. Oyun her iki durumda da aynı çalışır."
+  "ios": {
+    "CFBundleDisplayName": "Pengolo",
+    "NSUserTrackingUsageDescription": "Bu izin, gördüğün reklamların sana daha uygun olmasını sağlar. Oyun her iki durumda da aynı çalışır."
+  },
+  "android": {
+    "app_name": "Pengolo"
+  }
 }

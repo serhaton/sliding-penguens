@@ -2,21 +2,29 @@
  * Renk dışındaki tasarım belirteçleri: yazı ölçeği, 8 pt boşluk ızgarası,
  * köşe yarıçapları, gölgeler ve animasyon süreleri.
  */
-import type { TextStyle, ViewStyle } from 'react-native';
+import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 
 import { isTablet, s } from './device';
 
 /**
  * Tek yazı tipi ailesi: Nunito. Dosyalar derleme sırasında uygulamaya gömülür
  * (app.json → expo-font eklentisi), bu yüzden açılışta yükleme beklemesi olmaz.
- * iOS'ta aile adı dosyanın PostScript adıdır.
+ * iOS'ta aile adı dosyanın PostScript adıdır, Android'de dosyanın adı.
  */
-export const fonts = {
-  semiBold: 'Nunito-SemiBold',
-  bold: 'Nunito-Bold',
-  extraBold: 'Nunito-ExtraBold',
-  black: 'Nunito-Black',
-} as const;
+export const fonts =
+  Platform.OS === 'android'
+    ? ({
+        semiBold: 'Nunito_600SemiBold',
+        bold: 'Nunito_700Bold',
+        extraBold: 'Nunito_800ExtraBold',
+        black: 'Nunito_900Black',
+      } as const)
+    : ({
+        semiBold: 'Nunito-SemiBold',
+        bold: 'Nunito-Bold',
+        extraBold: 'Nunito-ExtraBold',
+        black: 'Nunito-Black',
+      } as const);
 
 /** Net bir boyut ölçeği. "Az yazı, büyük yazı": gövde metni bile 17 pt. */
 export const typography = {
@@ -64,20 +72,24 @@ export const readableWidth = s(560);
 /** Ekran kenar boşluğu: iPad'de daha ferah. */
 export const screenPadding = isTablet ? s(40) : 24;
 
+/**
+ * Gölge. iOS'ta `shadow*` özellikleri; Android onları çizmediği için aynı
+ * gölge `boxShadow` ile verilir (bulanıklık CSS ölçüsüyle, yani yarıçapın iki katı).
+ */
+function shadow(color: string, opacity: number, radius: number, height: number): ViewStyle {
+  if (Platform.OS !== 'android') {
+    return { shadowColor: color, shadowOpacity: opacity, shadowRadius: radius, shadowOffset: { width: 0, height } };
+  }
+  // Tema renkleri #RRGGBB biçimindedir; saydamlık iki haneli ek olarak yazılır.
+  const alpha = Math.round(opacity * 255).toString(16).padStart(2, '0');
+  const tinted = /^#[0-9a-f]{6}$/i.test(color) ? `${color}${alpha}` : `rgba(0, 0, 0, ${opacity})`;
+  return { boxShadow: [{ offsetX: 0, offsetY: height, blurRadius: radius * 2, color: tinted }] };
+}
+
 /** Çok hafif gölgeler. Renk temadan gelir, bu yüzden fonksiyon. */
 export const shadows = {
-  soft: (color: string): ViewStyle => ({
-    shadowColor: color,
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-  }),
-  lifted: (color: string): ViewStyle => ({
-    shadowColor: color,
-    shadowOpacity: 0.14,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-  }),
+  soft: (color: string): ViewStyle => shadow(color, 0.08, 12, 4),
+  lifted: (color: string): ViewStyle => shadow(color, 0.14, 18, 8),
 } as const;
 
 /** Animasyon süreleri (ms) ve yay ayarları. */

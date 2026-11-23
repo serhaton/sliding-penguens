@@ -7,10 +7,10 @@
  *   await restore();
  *
  * Kurallar:
- *  - Coinler cüzdana App Store işlem kimliğiyle yazılır: aynı işlem ikinci kez
+ *  - Coinler cüzdana mağazanın işlem kimliğiyle yazılır: aynı işlem ikinci kez
  *    gelirse (yarım kalan alım, geri yükleme, başka cihaz) coin tekrar verilmez.
  *  - Kalıcı ürünler (reklamsız, paketler) cüzdanda değil burada, "sahip olunan
- *    ürünler" listesinde durur. Liste her açılışta App Store'dan yenilenir:
+ *    ürünler" listesinde durur. Liste her açılışta mağazadan yenilenir:
  *    ürün iade edildiyse listeden düşer, yeni cihazda kendiliğinden geri gelir.
  */
 import { create } from 'zustand';
@@ -64,13 +64,18 @@ async function deliver(purchase: StorePurchase): Promise<void> {
   }
 }
 
-/** Sahipliği App Store'dan yeniler; okunamazsa eldeki liste korunur. */
+/** Sahipliği mağazadan yeniler; okunamazsa eldeki liste korunur. */
 async function refreshEntitlements(): Promise<boolean> {
   const owned = await backend?.owned();
   if (!owned) return false;
   // Coinli paketler: işlem bu cihazda hiç işlenmediyse (yeni cihaz) coinleri de gelir.
   for (const purchase of owned) await deliver(purchase);
-  const ids = owned.map((p) => productForStoreId(p.productId)?.id).filter((id): id is ProductId => !!id);
+  // Yalnızca kalıcı ürünler sahipliktir (Android, tüketilmemiş coin paketini de listeleyebilir).
+  const ids = owned
+    .map((p) => productForStoreId(p.productId))
+    .filter((product) => product?.kind === 'permanent')
+    .map((product) => product?.id)
+    .filter((id): id is ProductId => !!id);
   useStore.setState({ entitlements: [...new Set(ids)] });
   return true;
 }

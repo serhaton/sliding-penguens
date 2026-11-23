@@ -278,6 +278,12 @@ export const en: Translations = {
   'gamecenter.failed': 'Couldn’t open Game Center. Sign in to Game Center in the device Settings and try again.',
   'gamecenter.leaderboards': 'Leaderboards',
   'gamecenter.achievements': 'Game Center achievements',
+  // Android: iCloud and Game Center rows are named after Google Play Games
+  'playgames.cloudTitle': 'Cloud backup',
+  'playgames.cloudOffHint': "Sign in to Play Games to back up your coins.",
+  'playgames.title': 'Play Games',
+  'playgames.failed': "Couldn’t open Play Games. Check that Google Play Games is set up on this device and try again.",
+  'playgames.achievements': 'Play Games achievements',
   'common.back': 'Back',
   'common.close': 'Close',
 };

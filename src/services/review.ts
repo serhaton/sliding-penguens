@@ -1,9 +1,9 @@
 /**
- * App Store puanlama isteği (Apple'ın kendi penceresi).
+ * Mağaza puanlama isteği (iOS'ta Apple'ın, Android'de Google Play'in kendi penceresi).
  *
  * Ne zaman sorulacağı game/reviewPolicy.ts'te; burada yalnızca pencere açılır
- * ve kaç kez sorulduğu cihazda tutulur. Pencereyi gösterip göstermemeye Apple
- * karar verir; TestFlight sürümünde hiç çıkmaz.
+ * ve kaç kez sorulduğu cihazda tutulur. Pencereyi gösterip göstermemeye mağaza
+ * karar verir; TestFlight sürümünde ve Play'in dahili test kanalında çıkmayabilir.
  */
 import * as StoreReview from 'expo-store-review';
 

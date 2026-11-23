@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.serhatonal.pengolo'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.penguingamecenter"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // Play Games Services v2: giriş, liderlik tabloları, başarımlar, kayıtlı oyunlar.
+  implementation "com.google.android.gms:play-services-games-v2:21.0.0"
+}

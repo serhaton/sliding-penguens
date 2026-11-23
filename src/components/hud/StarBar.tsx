@@ -1,5 +1,5 @@
 /** Üç yıldızlık gösterge: kazanılanlar altın, diğerleri soluk. */
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/ui/Icon';
 import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme';
@@ -9,7 +9,7 @@ export function StarBar({ stars, size = 18 }: { stars: number; size?: number }) 
   return (
     <View style={styles.row} accessibilityLabel={`${stars} / 3`}>
       {[1, 2, 3].map((n) => (
-        <SymbolView
+        <Icon
           key={n}
           name="star.fill"
           size={size}

@@ -5,7 +5,7 @@
  * Kartlar bugünkü durumu gösterir: bekleyen şey vurgulu, bitmiş olan soluk.
  */
 import { router } from 'expo-router';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { StyleSheet, View } from 'react-native';
 
 import { CoinCounter } from '@/components/hud/CoinCounter';
@@ -56,7 +56,7 @@ export default function DailyHubScreen() {
         />
         {daily.streak > 0 && (
           <View style={[styles.streak, { backgroundColor: colors.surface }]}>
-            <SymbolView name="flame.fill" size={s(18)} weight="bold" tintColor={colors.accent} />
+            <Icon name="flame.fill" size={s(18)} weight="bold" tintColor={colors.accent} />
             <AppText variant="label">{t('daily.streak', { n: daily.streak })}</AppText>
           </View>
         )}
@@ -93,7 +93,7 @@ function DailyCard({
   waiting,
   onPress,
 }: {
-  icon: SymbolViewProps['name'];
+  icon: IconName;
   tint: string;
   title: string;
   hint: string;
@@ -109,7 +109,7 @@ function DailyCard({
       style={[styles.card, shadows.soft(colors.shadow), { backgroundColor: colors.surface }]}
     >
       <View style={[styles.cardIcon, { backgroundColor: waiting ? tint : colors.surfaceSunken }]}>
-        <SymbolView name={icon} size={s(28)} weight="bold" tintColor={waiting ? colors.onPrimary : colors.textMuted} />
+        <Icon name={icon} size={s(28)} weight="bold" tintColor={waiting ? colors.onPrimary : colors.textMuted} />
       </View>
       <View style={styles.cardTexts}>
         <AppText variant="heading">{title}</AppText>
@@ -118,7 +118,7 @@ function DailyCard({
         </AppText>
       </View>
       {waiting && <View style={[styles.dot, { backgroundColor: colors.accent }]} />}
-      <SymbolView name="chevron.right" size={s(20)} weight="bold" tintColor={colors.textMuted} />
+      <Icon name="chevron.right" size={s(20)} weight="bold" tintColor={colors.textMuted} />
     </PressableScale>
   );
 }

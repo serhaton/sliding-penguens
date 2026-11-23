@@ -1,12 +1,12 @@
 /**
- * Mağaza arka ucu: App Store ile konuşan ince katman. Ekranlar ve oyun kodu
+ * Mağaza arka ucu: App Store ya da Google Play ile konuşan ince katman. Ekranlar ve oyun kodu
  * satın alma kütüphanesini doğrudan çağırmaz; yalnızca services/store'u kullanır.
  */
 
 /** Tamamlanmış bir satın alım. `productId` mağaza kimliğidir (önekli). */
 export interface StorePurchase {
   productId: string;
-  /** App Store işlem kimliği: coinlerin iki kez verilmesini bu engeller. */
+  /** Mağazanın işlem kimliği: coinlerin iki kez verilmesini bu engeller. */
   transactionId: string;
 }
 

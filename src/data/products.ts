@@ -1,19 +1,25 @@
 /**
- * Gerçek parayla satılan ürünler (App Store). Fiyatlar burada tutulmaz: App
- * Store Connect'te belirlenir ve mağazadan oyuncunun para birimiyle okunur.
- * `devPrice` yalnızca geliştirme sürümünde, mağaza bağlanamadığında gösterilir.
+ * Gerçek parayla satılan ürünler (App Store ve Google Play). Fiyatlar burada
+ * tutulmaz: mağazanın panelinde belirlenir ve mağazadan oyuncunun para
+ * birimiyle okunur. `devPrice` yalnızca geliştirme sürümünde, mağaza
+ * bağlanamadığında gösterilir.
  *
  * Yeni bir ürün eklemek için: buraya bir satır, coin miktarını
- * economy.config.ts'e (coinPacks), aynı kimlikle App Store Connect'e ürün.
+ * economy.config.ts'e (coinPacks), aynı kimlikle iki mağazaya ürün.
  *
- * App Store Connect'teki ürün kimliği = STORE_PREFIX + id
- * (ör. com.serhatonal.pengoloGame.coins.small).
+ * Mağazadaki ürün kimliği = STORE_PREFIX + id
+ *  - App Store Connect: com.serhatonal.pengoloGame.coins.small
+ *  - Play Console:      coins.small
+ * Play'de önek yok: ürün kimlikleri orada uygulamaya özeldir ve büyük harf
+ * kabul edilmez (paket adındaki "pengoloGame" kullanılamaz).
  */
+import { Platform } from 'react-native';
+
 import { cosmetics } from '@/data/cosmetics';
 import { economy } from '@/economy/economy.config';
 import type { TranslationKey } from '@/i18n';
 
-export const STORE_PREFIX = 'com.serhatonal.pengoloGame.';
+export const STORE_PREFIX = Platform.OS === 'android' ? '' : 'com.serhatonal.pengoloGame.';
 
 export type ProductId = keyof typeof economy.coinPacks | 'noads';
 
@@ -94,7 +100,7 @@ export function getProduct(id: string): Product | undefined {
 
 /** Mağaza kimliğinden (önekli) ürünü bulur. */
 export function productForStoreId(id: string): Product | undefined {
-  return id.startsWith(STORE_PREFIX) ? getProduct(id.slice(STORE_PREFIX.length)) : getProduct(id);
+  return STORE_PREFIX && id.startsWith(STORE_PREFIX) ? getProduct(id.slice(STORE_PREFIX.length)) : getProduct(id);
 }
 
 /** Ürünle birlikte gelen (coinle alınamayan) kostümler. */

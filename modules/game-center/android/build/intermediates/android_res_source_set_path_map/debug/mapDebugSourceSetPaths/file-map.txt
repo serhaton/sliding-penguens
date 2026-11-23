@@ -1,0 +1,9 @@
+expo.modules.penguingamecenter.game-center-pngs-0 /Users/serhatonal/Codes/games/sliding-penguens/modules/game-center/android/build/generated/res/pngs/debug
+expo.modules.penguingamecenter.game-center-updated_navigation_xml-1 /Users/serhatonal/Codes/games/sliding-penguens/modules/game-center/android/build/generated/updated_navigation_xml/debug
+expo.modules.penguingamecenter.game-center-mergeDebugResources-2 /Users/serhatonal/Codes/games/sliding-penguens/modules/game-center/android/build/intermediates/incremental/debug/mergeDebugResources/merged.dir
+expo.modules.penguingamecenter.game-center-mergeDebugResources-3 /Users/serhatonal/Codes/games/sliding-penguens/modules/game-center/android/build/intermediates/incremental/debug/mergeDebugResources/stripped.dir
+expo.modules.penguingamecenter.game-center-debug-4 /Users/serhatonal/Codes/games/sliding-penguens/modules/game-center/android/build/intermediates/merged_res/debug/mergeDebugResources
+expo.modules.penguingamecenter.game-center-debug-5 /Users/serhatonal/Codes/games/sliding-penguens/modules/game-center/android/build/intermediates/packaged_res/debug/packageDebugResources
+expo.modules.penguingamecenter.game-center-debug-6 /Users/serhatonal/Codes/games/sliding-penguens/modules/game-center/android/src/debug/res
+expo.modules.penguingamecenter.game-center-main-7 /Users/serhatonal/Codes/games/sliding-penguens/modules/game-center/android/src/main/res
+gradleHome-0 /Users/serhatonal/.gradle

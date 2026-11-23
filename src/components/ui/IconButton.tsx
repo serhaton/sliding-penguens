@@ -2,7 +2,7 @@
  * Yuvarlak ikon buton (köşe ikonları, geri, bölüm ekranındaki alt butonlar).
  * İkonlar iOS'un yerleşik SF Symbols setinden gelir: harici görsel yok.
  */
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { Icon, type IconName } from './Icon';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -12,7 +12,7 @@ import { AppText } from './AppText';
 import { PressableScale, type PressableScaleProps } from './PressableScale';
 
 export interface IconButtonProps extends Omit<PressableScaleProps, 'children' | 'style'> {
-  icon: SymbolViewProps['name'];
+  icon: IconName;
   /** İkonun yerine çizilecek içerik (ör. oyuncunun penguen portresi); verilirse `icon` çizilmez. */
   children?: ReactNode;
   /** Ekran okuyucu için zorunlu: ikonun yazısı yok. */
@@ -53,7 +53,7 @@ export function IconButton({
         ]}
       >
         {children ?? (
-          <SymbolView
+          <Icon
             name={icon}
             size={size * 0.46}
             weight="bold"

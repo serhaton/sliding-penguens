@@ -3,13 +3,14 @@
     "name": "Pengolo",
     "slug": "pengolo",
     "scheme": "pengolo",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#E4F1FB",
     "platforms": [
-      "ios"
+      "ios",
+      "android"
     ],
     "locales": {
       "tr": "./locales/tr.json",
@@ -17,7 +18,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.serhatonal.pengoloGame",
-      "buildNumber": "2",
+      "buildNumber": "4",
       "supportsTablet": true,
       "requireFullScreen": true,
       "infoPlist": {
@@ -29,6 +30,22 @@
       "entitlements": {
         "com.apple.developer.game-center": true
       }
+    },
+    "android": {
+      "package": "com.serhatonal.pengoloGame",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundColor": "#4FA8FF"
+      },
+      "allowBackup": false,
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -42,6 +59,16 @@
               "node_modules/@expo-google-fonts/nunito/700Bold/Nunito_700Bold.ttf",
               "node_modules/@expo-google-fonts/nunito/800ExtraBold/Nunito_800ExtraBold.ttf",
               "node_modules/@expo-google-fonts/nunito/900Black/Nunito_900Black.ttf"
+            ]
+          },
+          "android": {
+            "fonts": [
+              "node_modules/@expo-google-fonts/nunito/600SemiBold/Nunito_600SemiBold.ttf",
+              "node_modules/@expo-google-fonts/nunito/700Bold/Nunito_700Bold.ttf",
+              "node_modules/@expo-google-fonts/nunito/800ExtraBold/Nunito_800ExtraBold.ttf",
+              "node_modules/@expo-google-fonts/nunito/900Black/Nunito_900Black.ttf",
+              "node_modules/@expo-google-fonts/material-symbols/700Bold/MaterialSymbols_700Bold.ttf",
+              "node_modules/@expo-google-fonts/material-symbols/700Bold_Filled/MaterialSymbols_700Bold_Filled.ttf"
             ]
           }
         }
@@ -81,11 +108,27 @@
           "pass": 2
         }
       ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "# AdMob, WorkManager'in eski bir surumunu getirir; R8 onun veritabani sinifinin kurucusunu siler ve uygulama acilista coker.\n-keep class * extends androidx.room.RoomDatabase { <init>(); }"
+          }
+        }
+      ],
+      "./plugins/withAndroidGameCategory",
+      [
+        "./plugins/withPlayGames",
+        {
+          "projectId": ""
+        }
+      ],
       "expo-iap",
       [
         "react-native-google-mobile-ads",
         {
           "iosAppId": "ca-app-pub-4475107857161348~1452749598",
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
           "delayAppMeasurementInit": true,
           "userTrackingUsageDescription": "This lets the ads you see be more relevant. The game works the same either way.",
           "skAdNetworkItems": [

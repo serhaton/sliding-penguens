@@ -11,7 +11,7 @@
  * butonu mağazaya götürür.
  */
 import { router, useLocalSearchParams } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/ui/Icon';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -29,6 +29,7 @@ import { useProgress } from '@/game/progress';
 import { useOwnedCosmetics } from '@/game/useAvatar';
 import { useDaily } from '@/game/useDaily';
 import { useTranslation } from '@/i18n';
+import { serviceText } from '@/i18n/platform';
 import { gameCenter, useGameCenter } from '@/services/gameCenter';
 import { haptics } from '@/services/haptics';
 import { isTablet, penguinColors, radii, s, shadows, spacing, useTheme } from '@/theme';
@@ -169,24 +170,24 @@ export default function ProfileScreen() {
         onPress={() => void openGameCenter('leaderboards')}
         style={[styles.link, { backgroundColor: colors.surface }]}
       >
-        <SymbolView name="list.number" size={s(18)} weight="bold" tintColor={colors.primary} />
+        <Icon name="list.number" size={s(18)} weight="bold" tintColor={colors.primary} />
         <AppText variant="label" numberOfLines={1} style={styles.linkText}>
           {t('gamecenter.leaderboards')}
         </AppText>
       </PressableScale>
       <PressableScale
-        accessibilityLabel={t('gamecenter.achievements')}
+        accessibilityLabel={t(serviceText.gamesAchievements)}
         onPress={() => void openGameCenter('achievements')}
         style={[styles.link, { backgroundColor: colors.surface }]}
       >
-        <SymbolView name="rosette" size={s(18)} weight="bold" tintColor={colors.primary} />
+        <Icon name="rosette" size={s(18)} weight="bold" tintColor={colors.primary} />
         <AppText variant="label" numberOfLines={1} style={styles.linkText}>
-          {t('gamecenter.achievements')}
+          {t(serviceText.gamesAchievements)}
         </AppText>
       </PressableScale>
       {gcFailed && (
         <AppText variant="caption" muted center>
-          {t('gamecenter.failed')}
+          {t(serviceText.gamesFailed)}
         </AppText>
       )}
     </View>
@@ -348,7 +349,7 @@ export default function ProfileScreen() {
                       const done = state.achievements.includes(id);
                       return (
                         <View key={id} style={[styles.achievement, !done && styles.pending]} accessible>
-                          <SymbolView
+                          <Icon
                             name={done ? 'trophy.fill' : 'trophy'}
                             size={s(18)}
                             weight="bold"
@@ -440,9 +441,9 @@ function Chip({
           </AppText>
         </View>
       ) : owned ? (
-        <SymbolView name="checkmark.circle.fill" size={s(16)} tintColor={colors.primary} />
+        <Icon name="checkmark.circle.fill" size={s(16)} tintColor={colors.primary} />
       ) : locked ? (
-        <SymbolView name="gift.fill" size={s(16)} tintColor={colors.accent} />
+        <Icon name="gift.fill" size={s(16)} tintColor={colors.accent} />
       ) : null}
     </PressableScale>
   );
@@ -461,7 +462,7 @@ function Stat({
 }) {
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`}>
-      <SymbolView name={icon} size={s(22)} weight="bold" tintColor={tint} />
+      <Icon name={icon} size={s(22)} weight="bold" tintColor={tint} />
       {isTablet ? (
         // iPad'de dar sol bölme: ikon, ad ve değer tek satırda.
         <>

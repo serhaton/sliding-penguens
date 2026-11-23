@@ -9,7 +9,7 @@
  *
  * Kart sakin: yalnızca yumuşakça belirir (bölüm sonu kartıyla aynı dil).
  */
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/ui/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -145,7 +145,7 @@ function ResultCard({
         <View style={styles.share}>
           <PressableScale accessibilityLabel={t('level.share')} hitSlop={12} disabled={sharing} onPress={onShare}>
             <View style={[styles.shareCircle, { backgroundColor: colors.surfaceSunken }]}>
-              <SymbolView name="square.and.arrow.up" size={s(18)} weight="bold" tintColor={colors.text} />
+              <Icon name="square.and.arrow.up" size={s(18)} weight="bold" tintColor={colors.text} />
             </View>
           </PressableScale>
         </View>

@@ -1,9 +1,15 @@
 /**
- * Cihaz kimliği: iCloud'da bu cihazın yazdığı anahtarı (`dev.v1.<deviceId>`)
- * belirler.
+ * Cihaz kimliği: bulut yedeğinde bu cihazın yazdığı anahtarı
+ * (`dev.v1.<deviceId>`) belirler.
  *
- * Keychain'de saklanır, bu yüzden uygulama silinip yeniden yüklenince aynı
- * kimlik geri gelir ve cihaz kendi eski verisinin üstüne devam eder.
+ * iOS'ta Keychain'de saklanır, bu yüzden uygulama silinip yeniden yüklenince
+ * aynı kimlik geri gelir ve cihaz kendi eski verisinin üstüne devam eder.
+ *
+ * Android'de kimlik uygulamayla birlikte silinir: yeniden yüklenince yeni bir
+ * kimlik üretilir, eski anahtar bulutta durur ve birleştirmeye "başka cihaz"
+ * olarak katılır, yani veri kaybolmaz. Bunun doğru çalışması için Android'in
+ * otomatik yedeği kapalıdır (app.json → android.allowBackup): açık olsaydı
+ * yerel cüzdan belgesi yeni kimlikle geri gelir ve sayaçlar iki kez sayılırdı.
  *
  * "Yalnızca bu cihaz" erişimiyle saklanır: kimlik, yedekten başka bir cihaza
  * TAŞINMAZ. Taşınsaydı iki cihaz aynı iCloud anahtarına yazar, sonuncu kazanır

@@ -9,7 +9,7 @@
  * Mantıksal durum hemen değişir; burada gösterilen, ona doğru oynayan görüntüdür.
  */
 import { Canvas, Group, RoundedRect } from '@shopify/react-native-skia';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/ui/Icon';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, type GestureResponderEvent } from 'react-native';
 import Animated, {
@@ -595,7 +595,7 @@ function TapHand({ left, top, size }: { left: number; top: number; size: number 
   }));
   return (
     <Animated.View pointerEvents="none" style={[styles.hand, { left, top }, style]}>
-      <SymbolView name="hand.point.up.left.fill" size={size} tintColor="#1B2A4A" />
+      <Icon name="hand.point.up.left.fill" size={size} tintColor="#1B2A4A" />
     </Animated.View>
   );
 }

@@ -3,7 +3,7 @@
  * adı ve coin ödülü). Sırada birden fazla varsa art arda gösterilir.
  * Dokunuşları engellemez.
  */
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/ui/Icon';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
@@ -45,7 +45,7 @@ export function AchievementToast() {
         accessibilityLiveRegion="polite"
         style={[styles.card, shadows.lifted(colors.shadow), { backgroundColor: colors.surface }]}
       >
-        <SymbolView name="trophy.fill" size={s(26)} weight="bold" tintColor={colors.coin} />
+        <Icon name="trophy.fill" size={s(26)} weight="bold" tintColor={colors.coin} />
         <View style={styles.texts}>
           <AppText variant="caption" muted>
             {t('achievement.unlocked')}

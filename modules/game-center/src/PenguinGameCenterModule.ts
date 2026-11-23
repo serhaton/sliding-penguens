@@ -1,13 +1,14 @@
 /**
- * Yerel Game Center modülünün JavaScript yüzü. Modül bu derlemede yoksa
- * (eski geliştirme derlemesi) `null` döner; çağıran buna göre davranır.
+ * Yerel oyun servisi modülünün JavaScript yüzü: iOS'ta Game Center, Android'de
+ * Google Play Games (aynı ad, aynı çağrılar). Modül bu derlemede yoksa (eski
+ * geliştirme derlemesi) `null` döner; çağıran buna göre davranır.
  * Ekranlar burayı değil, services/gameCenter.ts'i kullanır.
  */
 import { requireOptionalNativeModule } from 'expo';
 
 export interface GameCenterNative {
   isAuthenticated(): boolean;
-  authenticate(): Promise<{ authenticated: boolean; alias?: string }>;
+  authenticate(): Promise<{ authenticated: boolean; alias?: string | null }>;
   submitScore(leaderboardId: string, score: number): Promise<boolean>;
   reportAchievement(achievementId: string, percent: number): Promise<boolean>;
   show(kind: 'leaderboards' | 'achievements' | 'leaderboard', leaderboardId: string | null): Promise<boolean>;
@@ -17,6 +18,17 @@ export interface GameCenterNative {
    * derlemelerde bulunmayabilir.
    */
   isOtherAudioPlaying?(): boolean;
+
+  // --- Yalnızca Android (Google Play Games) ---
+
+  /** Play Games proje kimliği bu derlemeye yazılmış mı (app.json → withPlayGames)? */
+  isConfigured?(): boolean;
+  /** Oyuncunun isteğiyle giriş: gerekirse Play Games giriş penceresi açılır. */
+  signInInteractive?(): Promise<{ authenticated: boolean; alias?: string | null }>;
+  /** Kayıtlı oyunlar: önekle başlayan bütün kayıtlar (ad → metin). Okunamazsa hata fırlatır. */
+  cloudReadAll?(prefix: string): Promise<Record<string, string>>;
+  /** Kayıtlı oyunlar: tek kaydı yazar. Yazılamazsa hata fırlatır. */
+  cloudWrite?(name: string, value: string): Promise<boolean>;
 }
 
 export default requireOptionalNativeModule<GameCenterNative>('PenguinGameCenter');

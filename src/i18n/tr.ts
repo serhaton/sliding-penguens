@@ -281,6 +281,12 @@ export const tr = {
   'gamecenter.failed': 'Game Center açılamadı. Cihazın Ayarlar bölümünden Game Center’a giriş yapıp yeniden dene.',
   'gamecenter.leaderboards': 'Liderlik tabloları',
   'gamecenter.achievements': 'Game Center başarıları',
+  // Android: iCloud ve Game Center satırları Google Play Games adıyla görünür
+  'playgames.cloudTitle': 'Bulut yedekleme',
+  'playgames.cloudOffHint': "Coinlerinin yedeklenmesi için Play Games’e giriş yap.",
+  'playgames.title': 'Play Games',
+  'playgames.failed': "Play Games açılamadı. Cihazda Google Play Games’in kurulu olduğunu kontrol edip yeniden dene.",
+  'playgames.achievements': 'Play Games başarıları',
   'common.back': 'Geri',
   'common.close': 'Kapat',
 } as const;

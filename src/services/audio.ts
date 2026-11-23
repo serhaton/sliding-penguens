@@ -41,6 +41,13 @@ const tickPlayers: AudioPlayer[] = [];
 let tickNext = 0;
 let tickAt = 0;
 let configured = false;
+/** En son ses efektinin çalındığı an (ms). */
+let lastSoundAt = 0;
+
+/** En son ses efekti ne zaman çalındı? (Fon müziği, Android'de kendi sesimizi ayırt etmek için sorar.) */
+export function lastSoundTime(): number {
+  return lastSoundAt;
+}
 
 /** Ses oturumunu bir kez kurar (efektler ve fon sesi aynı ayarı kullanır). */
 export function configureAudio(): void {
@@ -70,6 +77,7 @@ export const audio = {
     const now = Date.now();
     if (now - tickAt < TICK_GAP_MS) return;
     tickAt = now;
+    lastSoundAt = now;
     try {
       configure();
       let player = tickPlayers[tickNext];
@@ -98,6 +106,7 @@ export const audio = {
 
   play(name: SoundName): void {
     if (!useSettings.getState().sfx) return;
+    lastSoundAt = Date.now();
     try {
       configure();
       const player = playerFor(name);

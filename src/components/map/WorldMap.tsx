@@ -25,7 +25,7 @@ import {
   Skia,
   vec,
 } from '@shopify/react-native-skia';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/ui/Icon';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -296,7 +296,7 @@ export function WorldMap({ progress, character = 'piti', costume, onOpenLevel, s
                 ]}
               >
                 {locked ? (
-                  <SymbolView name="lock.fill" size={20} weight="bold" tintColor={colors.textMuted} />
+                  <Icon name="lock.fill" size={20} weight="bold" tintColor={colors.textMuted} />
                 ) : (
                   <AppText variant="heading" color={status === 'done' ? colors.onPrimary : tone.dark}>
                     {node.number}
@@ -308,7 +308,7 @@ export function WorldMap({ progress, character = 'piti', costume, onOpenLevel, s
             {status === 'done' && (
               <View style={styles.stars} pointerEvents="none">
                 {[1, 2, 3].map((n) => (
-                  <SymbolView
+                  <Icon
                     key={n}
                     name="star.fill"
                     size={14}
@@ -369,7 +369,7 @@ export function WorldMap({ progress, character = 'piti', costume, onOpenLevel, s
           >
             <View style={[styles.sign, shadows.lifted(colors.shadow), { backgroundColor: colors.surface }]}>
               <View style={[styles.signLock, { backgroundColor: penguinColors[episode.color].main }]}>
-                <SymbolView name="lock.fill" size={18} weight="bold" tintColor={colors.onPrimary} />
+                <Icon name="lock.fill" size={18} weight="bold" tintColor={colors.onPrimary} />
               </View>
               <AppText variant="caption" muted>
                 {t('map.episode', { n: episode.id })}

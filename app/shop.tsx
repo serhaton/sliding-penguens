@@ -8,7 +8,7 @@
  * ulaşılamıyorsa satın alma butonları kapalıdır.
  */
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/ui/Icon';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -161,7 +161,7 @@ export default function ShopScreen() {
             true,
             isTablet,
           )}
-          {card(noAds, <SymbolView name="sparkles" size={s(44)} weight="bold" tintColor={colors.primary} />, true, isTablet)}
+          {card(noAds, <Icon name="sparkles" size={s(44)} weight="bold" tintColor={colors.primary} />, true, isTablet)}
         </Section>
 
         {/* Günün vitrini: coinle alınan kostümler; dokununca gardıropta denenir. */}
@@ -205,7 +205,7 @@ export default function ShopScreen() {
             onPress={() => router.push('/profile')}
             style={[styles.link, { backgroundColor: colors.surface }]}
           >
-            <SymbolView name="tshirt.fill" size={s(20)} weight="bold" tintColor={colors.primary} />
+            <Icon name="tshirt.fill" size={s(20)} weight="bold" tintColor={colors.primary} />
             <AppText variant="label">{t('profile.wardrobe')}</AppText>
           </PressableScale>
 
@@ -215,7 +215,7 @@ export default function ShopScreen() {
             onPress={restoreAll}
             style={[styles.link, { backgroundColor: colors.surface }, busy === 'restore' && styles.off]}
           >
-            <SymbolView name="arrow.clockwise" size={s(18)} weight="bold" tintColor={colors.text} />
+            <Icon name="arrow.clockwise" size={s(18)} weight="bold" tintColor={colors.text} />
             <AppText variant="label">{t('shop.restore')}</AppText>
           </PressableScale>
         </View>
@@ -304,7 +304,7 @@ function ProductCard({
     <View style={[styles.buy, { backgroundColor: owned ? colors.surfaceSunken : colors.primary }, busy && styles.off]}>
       {owned ? (
         <>
-          <SymbolView name="checkmark.circle.fill" size={s(16)} tintColor={colors.primary} />
+          <Icon name="checkmark.circle.fill" size={s(16)} tintColor={colors.primary} />
           <AppText variant="label">{t('shop.owned')}</AppText>
         </>
       ) : (

@@ -46,3 +46,6 @@ store-previews/
 
 # Yerel App Store derlemesi (arşiv ve IPA)
 /build/
+
+# Yerel modüllerin Gradle derleme çıktıları
+/modules/*/android/build/

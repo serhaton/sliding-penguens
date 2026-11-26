@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 
 import { startWallet } from '@/economy/wallet';
 import { AchievementToast } from '@/components/hud/AchievementToast';
@@ -50,6 +51,14 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bgBottom }}>
+      {/*
+        Oyunun animasyonları sistemin "animasyonları kapat / hareketi azalt"
+        ayarından bağımsız oynar. O ayar açıkken Reanimated giriş animasyonlarını
+        atlıyor ama görünümü opaklık 0'da bırakıyor: bölüm sonu kartı, teklif
+        penceresi vb. açılıyor ama görünmüyordu (Android'de animasyon ölçeği 0).
+        İlk sırada durmalı: etkisi diğer bileşenlerin animasyonlarından önce çalışsın.
+      */}
+      <ReducedMotionConfig mode={ReduceMotion.Never} />
       <StatusBar style={isNight ? 'light' : 'dark'} />
       <Stack
         screenOptions={{

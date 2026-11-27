@@ -33,7 +33,7 @@
     },
     "android": {
       "package": "com.serhatonal.pengoloGame",
-      "versionCode": 3,
+      "versionCode": 5,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#4FA8FF"
@@ -129,7 +129,7 @@
         "react-native-google-mobile-ads",
         {
           "iosAppId": "ca-app-pub-4475107857161348~1452749598",
-          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "androidAppId": "ca-app-pub-4475107857161348~2969569724",
           "delayAppMeasurementInit": true,
           "userTrackingUsageDescription": "This lets the ads you see be more relevant. The game works the same either way.",
           "skAdNetworkItems": [

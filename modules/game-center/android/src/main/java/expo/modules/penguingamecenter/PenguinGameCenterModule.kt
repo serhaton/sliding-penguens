@@ -3,6 +3,7 @@ package expo.modules.penguingamecenter
 import android.app.Activity
 import android.content.Context
 import android.media.AudioManager
+import android.util.Log
 import com.google.android.gms.games.PlayGames
 import com.google.android.gms.games.SnapshotsClient
 import com.google.android.gms.games.snapshot.SnapshotMetadataChange
@@ -40,6 +41,15 @@ class PenguinGameCenterModule : Module() {
   private fun <T> await(task: Task<T>, seconds: Long = TIMEOUT_SECONDS): T =
     Tasks.await(task, seconds, TimeUnit.SECONDS)
 
+  /** Hata JavaScript'e iletilir; nedenini cihaz kaydında (logcat) görmek için önce yazılır. */
+  private fun <T> logged(label: String, block: () -> T): T =
+    try {
+      block()
+    } catch (e: Exception) {
+      Log.w(TAG, "$label failed", e)
+      throw e
+    }
+
   private fun signIn(interactive: Boolean): Map<String, Any?> {
     val current = activity ?: return mapOf("authenticated" to false)
     return try {
@@ -54,11 +64,13 @@ class PenguinGameCenterModule : Module() {
       if (!authenticated) return mapOf("authenticated" to false)
       val alias = try {
         await(PlayGames.getPlayersClient(current).getCurrentPlayer()).getDisplayName()
-      } catch (_: Exception) {
+      } catch (e: Exception) {
+        Log.w(TAG, "alias failed", e)
         null
       }
       mapOf("authenticated" to true, "alias" to alias)
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+      Log.w(TAG, "signIn failed", e)
       signedIn = false
       mapOf("authenticated" to false)
     }
@@ -91,7 +103,8 @@ class PenguinGameCenterModule : Module() {
       try {
         await(PlayGames.getLeaderboardsClient(current).submitScoreImmediate(leaderboardId, score.toLong()))
         true
-      } catch (_: Exception) {
+      } catch (e: Exception) {
+        Log.w(TAG, "submitScore failed", e)
         false
       }
     }
@@ -103,7 +116,8 @@ class PenguinGameCenterModule : Module() {
       try {
         await(PlayGames.getAchievementsClient(current).unlockImmediate(achievementId))
         true
-      } catch (_: Exception) {
+      } catch (e: Exception) {
+        Log.w(TAG, "reportAchievement failed", e)
         false
       }
     }
@@ -122,19 +136,21 @@ class PenguinGameCenterModule : Module() {
         current.runOnUiThread {
           try {
             current.startActivityForResult(intent, REQUEST_DASHBOARD)
-          } catch (_: Exception) {
+          } catch (e: Exception) {
+            Log.w(TAG, "show.startActivity failed", e)
             // Ekran açılamadı: oyun etkilenmez.
           }
         }
         true
-      } catch (_: Exception) {
+      } catch (e: Exception) {
+        Log.w(TAG, "show failed", e)
         false
       }
     }
 
     // Kayıtlı oyunlar: verilen önekle başlayan bütün kayıtlar (ad → metin).
     // Okunamazsa hata fırlatır; çağıran eldeki veriyi korur.
-    AsyncFunction("cloudReadAll") { prefix: String ->
+    AsyncFunction("cloudReadAll") { prefix: String -> logged("cloudReadAll") {
       val current = activity
       if (current == null || !signedIn) throw IllegalStateException("Play Games kullanılamıyor")
       val client = PlayGames.getSnapshotsClient(current)
@@ -161,10 +177,10 @@ class PenguinGameCenterModule : Module() {
         }
       }
       out
-    }
+    } }
 
     // Kayıtlı oyunlar: tek kaydı yazar (yoksa oluşturur). Yazılamazsa hata fırlatır.
-    AsyncFunction("cloudWrite") { name: String, value: String ->
+    AsyncFunction("cloudWrite") { name: String, value: String -> logged("cloudWrite") {
       val current = activity
       if (current == null || !signedIn) throw IllegalStateException("Play Games kullanılamıyor")
       val client = PlayGames.getSnapshotsClient(current)
@@ -174,12 +190,13 @@ class PenguinGameCenterModule : Module() {
       snapshot.getSnapshotContents().writeBytes(value.toByteArray(Charsets.UTF_8))
       await(client.commitAndClose(snapshot, SnapshotMetadataChange.EMPTY_CHANGE))
       true
-    }
+    } }
   }
 
   private companion object {
     const val TIMEOUT_SECONDS = 20L
     const val SIGN_IN_TIMEOUT_SECONDS = 180L
     const val REQUEST_DASHBOARD = 9041
+    const val TAG = "PenguinPlayGames"
   }
 }

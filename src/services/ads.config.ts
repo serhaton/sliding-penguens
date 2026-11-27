@@ -25,10 +25,9 @@ const UNITS: Record<'ios' | 'android', AdUnits> = {
     rewarded: 'ca-app-pub-4475107857161348/5702326651',
     interstitial: 'ca-app-pub-4475107857161348/7346580814',
   },
-  // TODO(android): AdMob'da Android uygulaması açılınca iki birimin kimliği buraya yazılır.
   android: {
-    rewarded: '',
-    interstitial: '',
+    rewarded: 'ca-app-pub-4475107857161348/9234101883',
+    interstitial: 'ca-app-pub-4475107857161348/2205659104',
   },
 };
 

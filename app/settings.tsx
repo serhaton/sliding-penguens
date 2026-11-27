@@ -187,7 +187,9 @@ export default function SettingsScreen() {
                 {!gc.available
                   ? t('gamecenter.unavailable')
                   : gc.signedIn
-                    ? t('gamecenter.signedIn', { name: gc.alias ?? '' })
+                    ? gc.alias
+                      ? t('gamecenter.signedIn', { name: gc.alias })
+                      : t('gamecenter.signedInNoName')
                     : gcFailed
                       ? t(serviceText.gamesFailed)
                       : t('gamecenter.signedOut')}

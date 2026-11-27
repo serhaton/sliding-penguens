@@ -308,8 +308,8 @@ function ProductCard({
           <AppText variant="label">{t('shop.owned')}</AppText>
         </>
       ) : (
-        <AppText variant="label" color={colors.onPrimary}>
-          {price ?? '—'}
+        <AppText variant="label" color={colors.onPrimary} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+          {price ? compactPrice(price) : '—'}
         </AppText>
       )}
     </View>
@@ -352,6 +352,15 @@ function ProductCard({
       {!wide && button}
     </PressableScale>
   );
+}
+
+/**
+ * Mağazanın verdiği fiyatı dar butona sığacak hale getirir: kuruşsuz fiyatlarda
+ * sondaki ",00" / ".00" atılır ("₺179,00" → "₺179", "TRY 179.00" → "TRY 179").
+ * Play, Türkiye gibi ülkelerde fiyatları kuruşsuz yuvarlıyor ama sıfırları yazıyor.
+ */
+function compactPrice(price: string): string {
+  return price.replace(/[.,]00(?=\D*$)/, '');
 }
 
 const styles = StyleSheet.create({

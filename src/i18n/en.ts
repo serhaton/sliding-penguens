@@ -273,6 +273,7 @@ export const en: Translations = {
   'achievement.collector-5': 'Collector: 5 outfits',
   'gamecenter.title': 'Game Center',
   'gamecenter.signedIn': 'Signed in as {name}',
+  'gamecenter.signedInNoName': 'Signed in',
   'gamecenter.signedOut': 'Not signed in. Tap to sign in.',
   'gamecenter.unavailable': 'Not available in this build',
   'gamecenter.failed': 'Couldn’t open Game Center. Sign in to Game Center in the device Settings and try again.',

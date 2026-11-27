@@ -33,7 +33,7 @@
     },
     "android": {
       "package": "com.serhatonal.pengoloGame",
-      "versionCode": 1,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#4FA8FF"
@@ -117,10 +117,11 @@
         }
       ],
       "./plugins/withAndroidGameCategory",
+      "./plugins/withReleaseSigning",
       [
         "./plugins/withPlayGames",
         {
-          "projectId": ""
+          "projectId": "438692253393"
         }
       ],
       "expo-iap",

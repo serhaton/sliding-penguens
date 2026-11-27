@@ -276,6 +276,7 @@ export const tr = {
   'achievement.collector-5': 'Koleksiyoncu: 5 kostüm',
   'gamecenter.title': 'Game Center',
   'gamecenter.signedIn': '{name} olarak girildi',
+  'gamecenter.signedInNoName': 'Giriş yapıldı',
   'gamecenter.signedOut': 'Giriş yapılmadı. Dokun ve gir.',
   'gamecenter.unavailable': 'Bu sürümde kullanılamıyor',
   'gamecenter.failed': 'Game Center açılamadı. Cihazın Ayarlar bölümünden Game Center’a giriş yapıp yeniden dene.',

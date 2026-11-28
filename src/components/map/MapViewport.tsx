@@ -5,13 +5,14 @@
  *    sonra `focus` noktasına (oyuncunun kaldığı bölüm) yumuşakça yakınlaşır.
  *  - Sonra oyuncu serbesttir: kaydırır, iki parmakla yakınlaştırıp uzaklaştırır.
  *    Köşedeki iki düğme hareket bilmeyi gerektirmez: biri kıtanın tamamını
- *    gösterir, diğeri yeniden `focus` noktasına döner.
+ *    gösterir, diğeri yeniden `focus` noktasına döner. Eksik yıldızlı bölüm
+ *    varsa üçüncü bir düğme sırayla onlara uçar (`stops`).
  *
  * Kamera (öteleme + ölçek) UI iş parçacığındaki paylaşılan değerlerde durur;
  * hareket sırasında React yeniden çizimi olmaz. Sınır hesabı saf fonksiyonlarda
  * (layout.ts).
  */
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
 import Animated, {
@@ -59,6 +60,14 @@ export interface MapViewportProps {
   focusLabel: string;
   /** "Tüm kıtayı göster" düğmesinin ekran okuyucu etiketi. */
   overviewLabel: string;
+  /**
+   * Sırayla gezilecek duraklar (3 yıldızı eksik bölümler). Verilirse yıldızlı
+   * bir düğme görünür: her basışta sıradaki durağa uçar, rozeti kaç durak
+   * kaldığını söyler. `onStop` varılan durağın sırasını bildirir.
+   */
+  stops?: readonly MapPoint[];
+  stopsLabel?: string;
+  onStop?: (index: number) => void;
   /** Yalnızca geliştirme: açılışta yakınlaşma; uzak görünümde kal. */
   stayFar?: boolean;
   /**
@@ -78,7 +87,7 @@ export interface MapViewportProps {
   children: ReactNode;
 }
 
-export function MapViewport({ contentSize, inset = 0, focus, focusLabel, overviewLabel, stayFar = false, backdrop, pin, pinSize = 0, pinLift = 0, children }: MapViewportProps) {
+export function MapViewport({ contentSize, inset = 0, focus, focusLabel, overviewLabel, stops, stopsLabel = '', onStop, stayFar = false, backdrop, pin, pinSize = 0, pinLift = 0, children }: MapViewportProps) {
   const { colors } = useTheme();
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
 
@@ -99,6 +108,21 @@ export function MapViewport({ contentSize, inset = 0, focus, focusLabel, overvie
     y.set(withTiming(camera.y, timing));
     scale.set(withTiming(camera.scale, timing));
   }, [focus, contentSize, viewport, x, y, scale]);
+
+  /** Sıradaki durak: her basışta bir ilerler, sona gelince başa döner. */
+  const nextStop = useRef(0);
+  const flyToNextStop = useCallback(() => {
+    if (!stops?.length) return;
+    const index = nextStop.current % stops.length;
+    nextStop.current = index + 1;
+    const camera = focusCamera(stops[index]!, contentSize, viewport, FOCUS_SCALE);
+    const timing = { duration: ZOOM_MS, easing: ZOOM_EASING };
+    touched.set(true);
+    x.set(withTiming(camera.x, timing));
+    y.set(withTiming(camera.y, timing));
+    scale.set(withTiming(camera.scale, timing));
+    onStop?.(index);
+  }, [stops, contentSize, viewport, x, y, scale, touched, onStop]);
 
   const flyToOverview = useCallback(() => {
     const camera = overviewCamera(contentSize, viewport, inset);
@@ -229,6 +253,15 @@ export function MapViewport({ contentSize, inset = 0, focus, focusLabel, overvie
         </Animated.View>
       )}
       <View style={styles.buttons}>
+        {!!stops?.length && (
+          <IconButton
+            icon="star.fill"
+            label={stopsLabel}
+            badge={stops.length}
+            tint={colors.coin}
+            onPress={flyToNextStop}
+          />
+        )}
         <IconButton icon="globe" label={overviewLabel} onPress={flyToOverview} />
         <IconButton icon="location.fill" label={focusLabel} tint={colors.primary} onPress={flyToFocus} />
       </View>

@@ -144,7 +144,7 @@ export function useLevelSession(level: LevelDef): LevelSession {
     setSignal((s) => ({ id: s.id + 1, kind: 'reset', appear: true }));
   }, [betweenWaves, state.moveCount, level, wave]);
 
-  // Geri al ve baştan başla yalnızca içinde bulunulan dalgayı etkiler.
+  // Geri al yalnızca içinde bulunulan dalgayı etkiler.
   const undo = useCallback(() => {
     if (!canUndo(history) || undosLeft <= 0 || waveDone) return;
     setHistory(undoHistory(history));
@@ -154,13 +154,19 @@ export function useLevelSession(level: LevelDef): LevelSession {
     setSignal((s) => ({ id: s.id + 1, kind: 'reset' }));
   }, [history, undosLeft, waveDone]);
 
+  // Baştan başla bölümü ilk dalgadan yeniden açar. Yalnızca o anki dalga
+  // sıfırlansaydı önceki dalgaların hamleleri sayaçta kalır, ilk dalgadaki bir
+  // hata 3 yıldızı kalıcı olarak kapatırdı (bölüm sonundaki "Tekrar oyna" da).
   const restart = useCallback(() => {
-    setHistory(restartHistory(history));
+    if (wave === 0) setHistory(restartHistory(history));
+    else setHistory(createHistory(createGame(stageLevel(level, 0))));
+    setWave(0);
+    setEarlierMoves(0);
     setUndosLeft(economy.freeUndosPerLevel);
     setHintPenguinId(null);
     setDeadEnd(false);
-    setSignal((s) => ({ id: s.id + 1, kind: 'reset' }));
-  }, [history]);
+    setSignal((s) => ({ id: s.id + 1, kind: 'reset', appear: wave > 0 }));
+  }, [history, level, wave]);
 
   const buyUndos = useCallback(
     (count: number) => {

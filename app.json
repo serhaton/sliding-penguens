@@ -18,7 +18,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.serhatonal.pengoloGame",
-      "buildNumber": "5",
+      "buildNumber": "8",
       "supportsTablet": true,
       "requireFullScreen": true,
       "infoPlist": {
@@ -33,7 +33,7 @@
     },
     "android": {
       "package": "com.serhatonal.pengoloGame",
-      "versionCode": 5,
+      "versionCode": 8,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#4FA8FF"

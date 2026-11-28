@@ -1,12 +1,14 @@
 /**
  * Açılış animasyonu: sistemin açılış görseli kapanınca aynı zeminde aynı logo
  * durur, altına oyunun adı harf harf, her harfte bir yıldız sesiyle gelir. Ad
- * kısa bir süre ekranda kalır, sonra perde solarak ana ekrana açılır.
+ * kısa bir süre ekranda kalır, sonra perde solarak ana ekrana açılır. En altta
+ * küçük harflerle sürüm numarası yazar.
  *
  * Dokununca hemen kapanır. Tanıtım görüntüsü alınırken (sessiz mod) hiç görünmez.
  */
 import { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   runOnJS,
   useAnimatedStyle,
@@ -18,6 +20,7 @@ import Animated, {
 
 import { wordmarkColors } from '@/components/ui';
 import { useTranslation } from '@/i18n';
+import { appVersion } from '@/services/appVersion';
 import { audio } from '@/services/audio';
 import { devFlags } from '@/services/devFlags';
 import { fonts, s, useTheme } from '@/theme';
@@ -34,7 +37,8 @@ const RISE = s(24);
 
 export function IntroSplash() {
   const { t } = useTranslation();
-  const { isNight } = useTheme();
+  const { isNight, colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [visible, setVisible] = useState(() => !devFlags.quiet);
   const curtain = useSharedValue(1);
   const letters = [...t('app.name')];
@@ -73,6 +77,12 @@ export function IntroSplash() {
             <Letter key={index} letter={letter} index={index} />
           ))}
         </View>
+        <Text
+          allowFontScaling={false}
+          style={[styles.version, { color: colors.textMuted, bottom: Math.max(insets.bottom, s(12)) + s(8) }]}
+        >
+          {t('settings.version', { v: appVersion })}
+        </Text>
       </Pressable>
     </Animated.View>
   );
@@ -104,6 +114,7 @@ const styles = StyleSheet.create({
   logo: { width: LOGO, height: LOGO },
   // Ad logonun altında durur ama logoyu ortadan kaydırmaz.
   word: { position: 'absolute', top: '50%', marginTop: LOGO / 2 + s(20), flexDirection: 'row' },
+  version: { position: 'absolute', fontFamily: fonts.bold, fontSize: s(13) },
   letter: {
     fontFamily: fonts.black,
     fontSize: s(54),

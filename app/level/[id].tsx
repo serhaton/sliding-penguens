@@ -49,6 +49,7 @@ export default function LevelRoute() {
       level={level}
       title={t('level.title', { n: number })}
       tutorial={number === 1}
+      starsTip={t('level.starsTip')}
       // İlerleme ve coinler cüzdana yazılır (aynı bölüm tekrar coin vermez).
       rewardFor={(stars) => wallet().previewLevelReward(level.id, stars)}
       onWin={(stars, { undoUsed }) => {

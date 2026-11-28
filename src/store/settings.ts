@@ -31,6 +31,8 @@ export interface SettingsState {
   seenIntros: string[];
   /** İlk açılış karşılaması yapıldı (uygulama doğrudan 1. bölümle açıldı). */
   firstRunDone: boolean;
+  /** Ekranları anlatan tanıtım izlendi ya da atlandı (Ayarlar'dan tekrar açılabilir). */
+  tourDone: boolean;
   /** İlk açılış zamanı (ms): başlangıç paketi teklifinin süresi buradan sayılır. 0 = henüz bilinmiyor. */
   firstRunAt: number;
   /**
@@ -50,6 +52,7 @@ export interface SettingsState {
   /** Bütün tanıtımları yeniden gösterilecek hâle getirir (geliştirici aracı). */
   resetIntros: () => void;
   markFirstRunDone: () => void;
+  markTourDone: () => void;
   /** İlk açılış zamanını bir kez kaydeder. */
   stampFirstRun: (now: number) => void;
   countDuelMatch: () => void;
@@ -68,6 +71,7 @@ export const useSettings = create<SettingsState>()(
       largeSymbols: false,
       seenIntros: [],
       firstRunDone: false,
+      tourDone: false,
       firstRunAt: 0,
       counters: { noUndoWins: 0, duelBlocks: 0, hardCpuWins: 0 },
       duelMatches: 0,
@@ -79,6 +83,7 @@ export const useSettings = create<SettingsState>()(
         set((s) => (s.seenIntros.includes(mechanic) ? s : { seenIntros: [...s.seenIntros, mechanic] })),
       resetIntros: () => set({ seenIntros: [] }),
       markFirstRunDone: () => set({ firstRunDone: true }),
+      markTourDone: () => set({ tourDone: true }),
       stampFirstRun: (now) => set((s) => (s.firstRunAt > 0 ? s : { firstRunAt: now })),
       countDuelMatch: () => set((s) => ({ duelMatches: s.duelMatches + 1 })),
       bump: (counter) => set((s) => ({ counters: { ...s.counters, [counter]: s.counters[counter] + 1 } })),
@@ -87,7 +92,7 @@ export const useSettings = create<SettingsState>()(
       name: 'settings.v1',
       storage: createJSONStorage(() => zustandKvStorage),
       // Yalnızca veriyi sakla; fonksiyonlar her açılışta yeniden kurulur.
-      partialize: ({ language, theme, music, sfx, haptics, largeSymbols, seenIntros, firstRunDone, firstRunAt, counters, duelMatches }) => ({
+      partialize: ({ language, theme, music, sfx, haptics, largeSymbols, seenIntros, firstRunDone, tourDone, firstRunAt, counters, duelMatches }) => ({
         language,
         theme,
         music,
@@ -96,6 +101,7 @@ export const useSettings = create<SettingsState>()(
         largeSymbols,
         seenIntros,
         firstRunDone,
+        tourDone,
         firstRunAt,
         counters,
         duelMatches,

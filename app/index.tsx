@@ -4,8 +4,9 @@
  * "Oyna" kaldığın bölümü açar; alttaki harita ikonu bütün yolu gösterir.
  * Başlığın üstündeki penguen dokununca zıplar.
  *
- * İlk açılışta menü gösterilmez: oyuncu doğrudan 1. bölüme düşer, oynamayı
- * oynayarak öğrenir. Geri dönünce bu ekranı görür.
+ * İlk açılışta önce ekranları anlatan kısa tanıtım oynar (atlanabilir; Ayarlar'dan
+ * tekrar izlenir), ardından menü gösterilmeden doğrudan 1. bölüm açılır: oyuncu
+ * oynamayı oynayarak öğrenir. Geri dönünce bu ekranı görür.
  */
 import { router } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -44,19 +45,30 @@ export default function HomeScreen() {
   const progress = useProgress();
   const firstRunDone = useSettings((s) => s.firstRunDone);
   const markFirstRunDone = useSettings((s) => s.markFirstRunDone);
+  const tourDone = useSettings((s) => s.tourDone);
 
-    const play = () => router.push({ pathname: '/level/[id]', params: { id: progress.currentId } });
+  // Harita düğmesinde toplanan yıldızlar görünür: eksikler oradan tamamlanır.
+  const starCount = `${progress.totalStars} / ${progress.maxStars}`;
+  const mapLabel = `${t('home.map')}, ${t('map.stars', { n: progress.totalStars, max: progress.maxStars })}`;
+
+  const play = () => router.push({ pathname: '/level/[id]', params: { id: progress.currentId } });
 
   // İlk açılış: doğrudan 1. bölüm. Bir kez yapılır; ilerlemesi olan oyuncuya
   // (ör. iCloud'dan geri yüklenen) hiç yapılmaz.
+  // Ondan da önce tanıtım: izlenince ya da atlanınca buraya dönülür ve sıra
+  // 1. bölüme gelir. Güncellemeyle gelen eski oyuncu da tanıtımı bir kez görür.
   useEffect(() => {
+    if (!tourDone) {
+      router.push('/intro');
+      return;
+    }
     if (firstRunDone) return;
     markFirstRunDone();
     if (progress.fresh) router.push({ pathname: '/level/[id]', params: { id: progress.currentId } });
-  }, [firstRunDone, markFirstRunDone, progress.fresh, progress.currentId]);
+  }, [tourDone, firstRunDone, markFirstRunDone, progress.fresh, progress.currentId]);
 
   // Günlük hediye kartı şu an ekranda mı?
-  const giftShowing = giftOpen && firstRunDone && !progress.fresh && !daily.login.claimed;
+  const giftShowing = giftOpen && tourDone && firstRunDone && !progress.fresh && !daily.login.claimed;
 
   // Sistem pencereleri sırayla ve hediye kartı kapandıktan sonra açılır; üst üste
   // binmezler. İkisi de ilk açılış karşılamasında sorulmaz:
@@ -64,11 +76,11 @@ export default function HomeScreen() {
   //  2) reklam izinleri ve ilk yükleme (birkaç bölüm oynandıktan sonra).
   const adsDue = progress.currentNumber > adsConfig.startAfterLevel;
   useEffect(() => {
-    if (giftShowing || progress.fresh || devFlags.quiet) return;
+    if (!tourDone || giftShowing || progress.fresh || devFlags.quiet) return;
     void gameCenter.signIn().then(() => {
       if (adsDue) void ads.warmUp();
     });
-  }, [giftShowing, progress.fresh, adsDue]);
+  }, [tourDone, giftShowing, progress.fresh, adsDue]);
 
   return (
     <Screen>
@@ -124,7 +136,13 @@ export default function HomeScreen() {
             label={t('home.profile')}
             onPress={() => router.push('/profile')}
           />
-          <NavTile icon="map.fill" label={t('home.map')} onPress={() => router.push('/map')} />
+          <NavTile
+            icon="map.fill"
+            label={t('home.map')}
+            detail={starCount}
+            accessibilityLabel={mapLabel}
+            onPress={() => router.push('/map')}
+          />
           <NavTile icon="bag.fill" label={t('home.shop')} onPress={() => router.push('/shop')} />
         </View>
       ) : (
@@ -137,7 +155,24 @@ export default function HomeScreen() {
             {/* Profil butonu: soyut ikon yerine oyuncunun kendi pengueni. */}
             <PenguinAvatar size={hitTarget - 6} character={avatar.character} costume={avatar.costume} />
           </IconButton>
-          <IconButton icon="map.fill" label={t('home.map')} onPress={() => router.push('/map')} />
+          {/* Harita: adı ve toplanan yıldızlarla. Bölümlere dönüp yıldız tamamlamanın yolu burası. */}
+          <PressableScale
+            accessibilityLabel={mapLabel}
+            hitSlop={8}
+            onPress={() => router.push('/map')}
+            style={[styles.mapPill, shadows.soft(colors.shadow), { backgroundColor: colors.surface }]}
+          >
+            <Icon name="map.fill" size={hitTarget * 0.46} weight="bold" tintColor={colors.primary} />
+            <View>
+              <AppText variant="label">{t('home.map')}</AppText>
+              <View style={styles.starRow}>
+                <Icon name="star.fill" size={s(12)} tintColor={colors.coin} />
+                <AppText variant="caption" muted>
+                  {starCount}
+                </AppText>
+              </View>
+            </View>
+          </PressableScale>
           <IconButton
             icon="bag.fill"
             label={t('home.shop')}
@@ -166,9 +201,14 @@ function NavTile({
   icon,
   art,
   label,
+  detail,
+  accessibilityLabel,
   onPress,
 }: {
   icon: IconName;
+  /** Adın altında küçük bilgi (haritada toplanan yıldızlar). */
+  detail?: string;
+  accessibilityLabel?: string;
   /** İkonun yerine çizilecek içerik (profil kartında oyuncunun pengueni). */
   art?: ReactNode;
   label: string;
@@ -177,12 +217,20 @@ function NavTile({
   const { colors } = useTheme();
   return (
     <PressableScale
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       onPress={onPress}
       style={[styles.tile, shadows.soft(colors.shadow), { backgroundColor: colors.surface }]}
     >
       {art ?? <Icon name={icon} size={s(30)} weight="bold" tintColor={colors.primary} />}
       <AppText variant="label">{label}</AppText>
+      {detail && (
+        <View style={styles.starRow}>
+          <Icon name="star.fill" size={s(12)} tintColor={colors.coin} />
+          <AppText variant="caption" muted>
+            {detail}
+          </AppText>
+        </View>
+      )}
     </PressableScale>
   );
 }
@@ -205,6 +253,16 @@ const styles = StyleSheet.create({
     // iPad'de düğmeler ekran boyunca uzamaz: ortada, rahat basılır genişlikte.
     ...(isTablet && { width: '72%', alignSelf: 'center', paddingHorizontal: 0, marginBottom: spacing.xl }),
   },
+  mapPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: hitTarget,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radii.pill,
+  },
+  starRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   tiles: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.sm },
   tile: {
     flex: 1,

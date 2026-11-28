@@ -27,6 +27,8 @@ export interface LevelCompleteProps {
   title: string;
   /** Kartta yıldızların altında kısa not (ör. günlük seri). */
   note?: string;
+  /** Hamle sayısının altında küçük yönlendirme (ör. eksik yıldızlar haritadan tamamlanır). */
+  tip?: string;
   stars: number;
   moveCount: number;
   /** Bu sonuçla kazanılan coin. 0 ise (bölüm tekrar oynandıysa) sayaç gösterilmez. */
@@ -53,6 +55,7 @@ const FIRST_STAR_MS = 300;
 export function LevelComplete({
   title,
   note,
+  tip,
   stars,
   moveCount,
   coins,
@@ -158,6 +161,15 @@ export function LevelComplete({
           {t('level.completeMoves', { n: moveCount })}
         </AppText>
 
+        {tip && (
+          <View style={styles.tip}>
+            <Icon name="map.fill" size={s(16)} weight="bold" tintColor={colors.textMuted} />
+            <AppText variant="caption" muted style={styles.tipText}>
+              {tip}
+            </AppText>
+          </View>
+        )}
+
         {note && (
           <View style={[styles.note, { backgroundColor: colors.surfaceSunken }]}>
             <Icon name="flame.fill" size={s(18)} weight="bold" tintColor={colors.accent} />
@@ -233,6 +245,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     borderRadius: radii.pill,
   },
+  tip: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
+  tipText: { flexShrink: 1 },
   shareCircle: {
     width: s(40),
     height: s(40),

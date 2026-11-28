@@ -1,7 +1,8 @@
 /**
  * Ayarlar: cihaza özel tercihler (dil, tema, ses, titreşim, semboller), iCloud
- * yedekleme durumu, Game Center girişi ve gizlilik (gizlilik politikası,
- * gereken bölgelerde reklam tercihleri).
+ * yedekleme durumu, Game Center girişi, tanıtımı yeniden izleme ve gizlilik
+ * (gizlilik politikası, gereken bölgelerde reklam tercihleri). En altta sürüm
+ * numarası yazar.
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/ui/Icon';
@@ -13,6 +14,7 @@ import { useWallet } from '@/economy/wallet';
 import { useTranslation } from '@/i18n';
 import { serviceText } from '@/i18n/platform';
 import { showAdPrivacyOptions, useAdPrivacyOptions } from '@/services/ads';
+import { appVersion } from '@/services/appVersion';
 import { gameCenter, useGameCenter } from '@/services/gameCenter';
 import { haptics } from '@/services/haptics';
 import { links } from '@/services/links';
@@ -204,6 +206,19 @@ export default function SettingsScreen() {
           </PressableScale>
         </Card>
 
+        {/* Ekranları anlatan tanıtım: ilk açılışta bir kez oynar, buradan yeniden izlenir. */}
+        <Card>
+          <PressableScale
+            pressScale={0.98}
+            accessibilityLabel={t('settings.tour')}
+            onPress={() => router.push('/intro')}
+            style={styles.linkRow}
+          >
+            <AppText>{t('settings.tour')}</AppText>
+            <Icon name="chevron.right" size={s(16)} weight="bold" tintColor={colors.textMuted} />
+          </PressableScale>
+        </Card>
+
         {/* Gizlilik: politika Safari'de açılır; reklam tercihleri yalnızca rıza formunun gerektiği bölgelerde. */}
         <Card>
           <PressableScale
@@ -272,6 +287,11 @@ export default function SettingsScreen() {
             </PressableScale>
           </Card>
         )}
+
+        {/* Sürüm ve derleme numarası: sorun bildirirken hangi derleme olduğu buradan okunur. */}
+        <AppText variant="caption" muted center>
+          {t('app.name')} · {t('settings.version', { v: appVersion })}
+        </AppText>
       </ScrollView>
     </Screen>
   );

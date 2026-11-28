@@ -41,6 +41,7 @@ export function LevelPlay({
   rewardFor,
   onWin,
   winNote,
+  starsTip,
   hasNext,
   onNext,
   replayable = true,
@@ -60,6 +61,8 @@ export function LevelPlay({
   onWin: (stars: number, info: { undoUsed: boolean }) => void;
   /** Bitiş kartında hamle sayısının altındaki kısa not (ör. günlük seri). */
   winNote?: (stars: number) => string | undefined;
+  /** 3 yıldızdan az bitirince kartta çıkan yönlendirme ("haritadan tamamlayabilirsin"). */
+  starsTip?: string;
   /** "Devam" var mı? Yoksa buton ana ekrana döner. */
   hasNext: boolean;
   onNext: () => void;
@@ -274,6 +277,7 @@ export function LevelPlay({
         <LevelComplete
           title={title}
           note={winNote?.(session.stars)}
+          tip={session.stars < 3 ? starsTip : undefined}
           stars={session.stars}
           moveCount={session.moveCount}
           coins={reward}

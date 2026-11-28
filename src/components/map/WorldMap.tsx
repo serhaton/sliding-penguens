@@ -26,7 +26,7 @@ import {
   vec,
 } from '@shopify/react-native-skia';
 import { Icon } from '@/components/ui/Icon';
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Penguin } from '@/components/penguin';
@@ -48,7 +48,7 @@ import { KeepReadable, MapViewport, type MapCameraTransform } from './MapViewpor
  * Kıtanın kenarı ve çevresindeki okyanus payı (pt). Pay geniştir: harita kıyının
  * ötesine rahatça kaydırılabilsin, kenardaki düğümler ekranın ortasına gelebilsin.
  */
-const CONTINENT = 1800;
+export const CONTINENT = 1800;
 const OCEAN = 300;
 const CONTENT = CONTINENT + OCEAN * 2;
 
@@ -69,7 +69,7 @@ interface MapNode {
 }
 
 /** Hazır bölümler, yol sırasıyla. Her bölge (A, B, C) kendi rengini ve adını taşır. */
-const MAP_NODES: readonly MapNode[] = levelSections.flatMap((section) =>
+export const MAP_NODES: readonly MapNode[] = levelSections.flatMap((section) =>
   section.levels.map((level, i) => ({
     id: level.id,
     number: section.first + i,
@@ -80,13 +80,13 @@ const MAP_NODES: readonly MapNode[] = levelSections.flatMap((section) =>
 
 const EPISODES = antarctica.episodes;
 
-const LAYOUT = mapLayout(
+export const LAYOUT = mapLayout(
   EPISODES.map((episode) => episode.levelCount),
   CONTINENT,
 );
 
 /** Kıyı çizgisinden yumuşak, kapalı bir yol: köşeler ara noktalardan geçen eğrilerle yuvarlanır. */
-function continentPath() {
+export function continentPath() {
   const points = coastline(CONTINENT);
   const mid = (i: number) => {
     const a = points[i % points.length]!;
@@ -131,6 +131,24 @@ export function WorldMap({ progress, character = 'piti', costume, onOpenLevel, s
 
   const currentIndex = progress.currentNumber - 1;
   const here = LAYOUT.nodes[currentIndex] ?? LAYOUT.nodes[0]!;
+
+  // Bitirilmiş ama 3 yıldızı eksik bölümler, yol sırasıyla: haritadaki yıldız
+  // düğmesi sırayla bunlara uçar, varılan düğüm halkayla işaretlenir.
+  const missing = MAP_NODES.map((node, i) => ({ node, i })).filter(
+    ({ node }) => progress.statusOf(node.id) === 'done' && progress.starsOf(node.id) < 3,
+  );
+  const missingKey = missing.map(({ node }) => node.id).join();
+  const stops = useMemo(
+    () => missing.map(({ i }) => ({ x: OCEAN + LAYOUT.nodes[i]!.x, y: OCEAN + LAYOUT.nodes[i]!.y })),
+    // Liste her çizimde yeniden kurulur; içerik değişmedikçe aynı duraklar kalsın.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [missingKey],
+  );
+  const [spotId, setSpotId] = useState<string | null>(null);
+  const onStop = useCallback(
+    (index: number) => setSpotId(missingKey.split(',')[index] ?? null),
+    [missingKey],
+  );
 
   /**
    * Kıta: sığ kıyı suyu, kar, episode kuşakları. Pencere boyutunda sabit bir
@@ -200,6 +218,9 @@ export function WorldMap({ progress, character = 'piti', costume, onOpenLevel, s
       focus={{ x: OCEAN + here.x, y: OCEAN + here.y }}
       focusLabel={t('map.focus')}
       overviewLabel={t('map.overview')}
+      stops={stops}
+      stopsLabel={t('map.missingStars')}
+      onStop={onStop}
       stayFar={stayFar}
       backdrop={backdrop}
       // Sıradaki düğümde bekleyen penguen: harita küçülse de aynı boyda kalır.
@@ -293,6 +314,8 @@ export function WorldMap({ progress, character = 'piti', costume, onOpenLevel, s
                     backgroundColor: colors.surfaceSunken,
                     borderColor: colors.surface,
                   },
+                  // Yıldız düğmesiyle gelinen bölüm: altın halka.
+                  node.id === spotId && { borderColor: colors.coin, borderWidth: 6 },
                 ]}
               >
                 {locked ? (

@@ -1,6 +1,6 @@
 /**
  * Tanıtımdaki küçük telefonun ekranları: ana ekran ve düğmelerinin açtığı
- * ekranların (harita, günlük bulmaca, şans çarkı, düello, penguenim, mağaza)
+ * ekranların (harita, günlük sayfası, şans çarkı, düello, penguenim, mağaza)
  * küçültülmüş hâlleri. Gerçek ekranların kopyası değil, tanınır birer özetidir;
  * metinler ve renkler oyunun dilinden ve temasından gelir.
  *
@@ -38,7 +38,7 @@ import { useAvatar } from '@/game/useAvatar';
 import { useDaily } from '@/game/useDaily';
 import type { BoardSignal } from '@/game/useLevelSession';
 import { useTranslation } from '@/i18n';
-import { fonts, useTheme } from '@/theme';
+import { fonts, penguinColors, useTheme } from '@/theme';
 
 import type { MiniSize } from './TourPhone';
 
@@ -158,8 +158,24 @@ export function MiniHome({ w, h, u }: MiniSize) {
   return (
     <Sky w={w} h={h}>
       <View style={[styles.row, { position: 'absolute', top: 46 * u, left: 24 * u, width: w - 48 * u, justifyContent: 'space-between' }]}>
-        {/* Gerçek ana ekrandaki gibi: seri varsa alev, yoksa takvim. */}
-        <Round u={u} icon={daily.streak > 0 ? 'flame.fill' : 'calendar'} tint={colors.accent} />
+        {/* Gerçek ana ekrandaki gibi: seri varsa alev, yoksa takvim; çevresinde bugünün iki işinin halkası. */}
+        <View style={styles.center}>
+          <View
+            style={{
+              position: 'absolute',
+              width: 60 * u,
+              height: 60 * u,
+              borderRadius: 30 * u,
+              borderWidth: 4 * u,
+              transform: [{ rotate: '45deg' }],
+              borderTopColor: daily.solved ? penguinColors.green.main : colors.surfaceSunken,
+              borderRightColor: daily.solved ? penguinColors.green.main : colors.surfaceSunken,
+              borderBottomColor: daily.wheel.freeAvailable ? colors.surfaceSunken : penguinColors.green.main,
+              borderLeftColor: daily.wheel.freeAvailable ? colors.surfaceSunken : penguinColors.green.main,
+            }}
+          />
+          <Round u={u} icon={daily.streak > 0 ? 'flame.fill' : 'calendar'} tint={colors.accent} />
+        </View>
         <Coins u={u} value={DEMO_COINS} />
         <Round u={u} icon="gearshape.fill" />
       </View>
@@ -274,25 +290,67 @@ function StillBoard({ levelIndex, size }: { levelIndex: number; size: number }) 
 
 const noop = () => {};
 
-function Tools({ u, w }: { u: number; w: number }) {
-  return (
-    <View style={[styles.row, { position: 'absolute', bottom: 34 * u, left: 0, width: w, justifyContent: 'center', gap: 26 * u }]}>
-      <Round u={u} icon="arrow.uturn.backward" size={54} />
-      <Round u={u} icon="lightbulb.fill" size={54} />
-      <Round u={u} icon="arrow.counterclockwise" size={54} />
+/** Günlük sayfası: iki duraklı yol ve altında sıradaki işi başlatan tek düğme. */
+export function MiniDailyHub({ w, h, u }: MiniSize) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const stop = (top: number, icon: IconName, tint: string, title: string, current: boolean, number: number) => (
+    <View
+      style={[
+        styles.row,
+        {
+          position: 'absolute',
+          top,
+          left: 18 * u,
+          width: w - 36 * u,
+          height: 92 * u,
+          borderRadius: 24 * u,
+          paddingHorizontal: 14 * u,
+          gap: 12 * u,
+          backgroundColor: colors.surface,
+          borderWidth: 3 * u,
+          borderColor: current ? colors.coin : colors.surface,
+        },
+      ]}
+    >
+      <View style={[styles.center, { width: 56 * u, height: 56 * u, borderRadius: 16 * u, backgroundColor: tint }]}>
+        <Icon name={icon} size={28 * u} weight="bold" tintColor={colors.onPrimary} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <T size={17 * u} color={colors.text}>
+          {title}
+        </T>
+      </View>
+      <View style={[styles.center, { width: 28 * u, height: 28 * u, borderRadius: 14 * u, backgroundColor: colors.surfaceSunken }]}>
+        <T size={13 * u} color={colors.textMuted}>
+          {number}
+        </T>
+      </View>
     </View>
   );
-}
-
-export function MiniDaily({ w, h, u }: MiniSize) {
-  const { t } = useTranslation();
   return (
     <Sky w={w} h={h}>
-      <Header u={u} w={w} title={t('home.daily')} />
-      <View style={[styles.center, { position: 'absolute', top: 150 * u, left: 0, width: w, height: h - 290 * u }]}>
-        <StillBoard levelIndex={6} size={w - 28 * u} />
+      <Header u={u} w={w} title={t('daily.title')} />
+      {stop(250 * u, 'puzzlepiece.fill', colors.primary, t('home.daily'), true, 1)}
+      <View style={{ position: 'absolute', top: 352 * u, left: 56 * u, gap: 8 * u }}>
+        {[0, 1, 2].map((i) => (
+          <View key={i} style={{ width: 9 * u, height: 9 * u, borderRadius: 5 * u, backgroundColor: colors.surfaceSunken }} />
+        ))}
       </View>
-      <Tools u={u} w={w} />
+      {stop(412 * u, 'sparkles', colors.accent, t('wheel.title'), false, 2)}
+      <View
+        style={[
+          styles.center,
+          { position: 'absolute', bottom: 54 * u, left: 32 * u, width: w - 64 * u, height: 72 * u, borderRadius: 22 * u, backgroundColor: colors.primary, borderBottomWidth: 5 * u, borderBottomColor: colors.primaryDark },
+        ]}
+      >
+        <T size={21 * u} color={colors.onPrimary}>
+          {t('daily.solve')}
+        </T>
+        <T size={10 * u} color={colors.onPrimary} bold>
+          1 / 2 · {t('daily.thenWheel')}
+        </T>
+      </View>
     </Sky>
   );
 }

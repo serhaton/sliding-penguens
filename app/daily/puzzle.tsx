@@ -2,6 +2,9 @@
  * Günlük bulmaca (Günlük sayfasından açılır). Her gün tarihe göre seçilen tek bir bulmaca. Günde bir kez
  * oynanır: çözünce ödül verilir ve seri bir gün uzar; o gün yeniden açılırsa
  * bulmaca yerine "bugünkünü oynadın" diyen üzgün penguen çıkar.
+ *
+ * Çözünce ana ekrana dönülmez: bugünkü çark hakkı duruyorsa bitiş kartı doğrudan
+ * şans çarkına götürür (günlük tur: bulmaca → çark).
  */
 import { router } from 'expo-router';
 import { Icon } from '@/components/ui/Icon';
@@ -17,14 +20,18 @@ import { useWallet, wallet } from '@/economy/wallet';
 import { dailyPuzzleFor, puzzleStreak } from '@/game/daily';
 import { useProgress } from '@/game/progress';
 import { useAvatar } from '@/game/useAvatar';
-import { useToday } from '@/game/useDaily';
+import { useDaily } from '@/game/useDaily';
 import { useTranslation } from '@/i18n';
 import { radii, s, spacing, useTheme } from '@/theme';
 
 export default function DailyScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const today = useToday();
+  const daily = useDaily();
+  const { today } = daily;
+  /** Bugünkü ücretsiz çevirme duruyor: sıradaki iş çark. */
+  const wheelWaiting = daily.wheel.freeAvailable;
+  const toWheel = () => router.replace('/daily/wheel');
   const avatar = useAvatar();
   const claims = useWallet().state.dailyClaims;
   // Oyuncunun macerada geldiği yer: henüz görmediği mekanik günlük bulmacada çıkmaz.
@@ -55,7 +62,11 @@ export default function DailyScreen() {
           </View>
         </View>
         <View style={styles.action}>
-          <BigButton title={t('level.home')} icon="house.fill" size="medium" onPress={() => router.dismissTo('/')} />
+          {wheelWaiting ? (
+            <BigButton title={t('daily.spin')} icon="arrow.triangle.2.circlepath" tone="accent" size="medium" onPress={toWheel} />
+          ) : (
+            <BigButton title={t('level.home')} icon="house.fill" size="medium" onPress={() => router.dismissTo('/')} />
+          )}
         </View>
       </Screen>
     );
@@ -75,7 +86,17 @@ export default function DailyScreen() {
       winNote={() => t('daily.streak', { n: streak })}
       replayable={false}
       hasNext={false}
-      onNext={() => router.dismissTo('/')}
+      // Çark bekliyorsa ana buton oraya götürür; ana ekran küçük buton olarak kalır.
+      complete={
+        wheelWaiting
+          ? {
+              next: { title: t('daily.spin'), icon: 'arrow.triangle.2.circlepath', tone: 'accent' },
+              upNext: { icon: 'sparkles', title: t('daily.nextWheel'), body: t('wheel.ready') },
+              onHome: () => router.dismissTo('/'),
+            }
+          : undefined
+      }
+      onNext={() => (wheelWaiting ? toWheel() : router.dismissTo('/'))}
     />
   );
 }

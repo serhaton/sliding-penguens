@@ -29,4 +29,10 @@ export interface StoreBackend {
   buy(productId: string): Promise<BuyResult>;
   /** Oyuncunun sahip olduğu kalıcı ürünler (geri yükleme ve iade denetimi). Okunamazsa `null`. */
   owned(): Promise<StorePurchase[] | null>;
+  /**
+   * Cihazdaki satın alma kaydını mağazayla eşitler ("Satın alımları geri yükle").
+   * Yalnızca oyuncu istediğinde çağrılır: iOS'ta hesap şifresi sorulabilir.
+   * Eşitlenemezse `false`; ardından `owned()` yine de çağrılabilir.
+   */
+  sync(): Promise<boolean>;
 }

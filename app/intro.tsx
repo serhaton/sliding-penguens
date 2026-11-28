@@ -23,7 +23,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 
-import { HOME_TARGETS, MiniDaily, MiniDuel, MiniHome, MiniMap, MiniProfile, MiniShop, MiniWheel } from '@/components/intro/tour/MiniScreens';
+import { HOME_TARGETS, MiniDailyHub, MiniDuel, MiniHome, MiniMap, MiniProfile, MiniShop, MiniWheel } from '@/components/intro/tour/MiniScreens';
 import { PlayDemo, StarsArt, TourChips, WelcomeArt, type TourChip } from '@/components/intro/tour/TourArt';
 import { TourPhone, type MiniSize, type TourPhoneProps } from '@/components/intro/tour/TourPhone';
 import { AppText, BigButton, PressableScale, Screen } from '@/components/ui';
@@ -70,7 +70,7 @@ const PAGES: readonly TourPage[] = [
     bodyKey: 'tour.dailyBody',
     art: {
       target: HOME_TARGETS.daily,
-      screens: [(size) => <MiniDaily {...size} />, (size) => <MiniWheel {...size} />],
+      screens: [(size) => <MiniDailyHub {...size} />, (size) => <MiniWheel {...size} />],
       chips: [
         { titleKey: 'tour.dailyChip1', bodyKey: 'tour.dailyChip1Body', icon: 'puzzlepiece.fill' },
         { titleKey: 'tour.dailyChip2', bodyKey: 'tour.dailyChip2Body', icon: 'gift.fill' },

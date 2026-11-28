@@ -134,6 +134,22 @@ export class ExpoIapBackend implements StoreBackend {
   }
 
   /**
+   * Mağazayla eşitleme. iOS'ta StoreKit'in cihazdaki kaydı eksik olabilir
+   * (yeni kurulum, başka cihazda yapılan alım): `owned()` yalnızca o yerel
+   * kayda bakar, bu yüzden geri yüklemeden önce App Store'dan tazelenmelidir
+   * (`AppStore.sync()`). Eşitlenmeden bakılırsa oyuncunun aldığı ürün "yok" görünür.
+   */
+  async sync(): Promise<boolean> {
+    if (!this.iap) return false;
+    try {
+      await this.iap.restorePurchases();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
    * Android: Play'de bekleyen alımı bitirir. Coin paketi teslim edilip
    * tüketilir ve "sahip olunanlar"a girmez (`false`); kalıcı ürün henüz
    * onaylanmadıysa teslim edilip onaylanır (`true`). Bitirilemeyen alım bir

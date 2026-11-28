@@ -6,6 +6,9 @@
  * Çark satın alınmaz ve coinle çevrilmez: yalnızca günlük hak ve isteğe bağlı
  * video. Ödül, çark dönmeye başlarken cüzdana yazılır (uygulama dönerken
  * kapatılırsa hak yanmaz, yeniden de çevrilemez); çark sonra o dilimde yavaşça durur.
+ *
+ * Çevirdikten sonra ana buton günlük turu sürdürür: bulmaca çözülmediyse oraya,
+ * çözüldüyse Günlük sayfasına döner. Videolu ek çevirme küçük bir seçenek olarak kalır.
  */
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -23,19 +26,20 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { LuckyWheel, WHEEL_SEGMENT_ANGLE } from '@/components/daily/LuckyWheel';
 import { CoinCounter, CoinIcon } from '@/components/hud/CoinCounter';
 import { Penguin } from '@/components/penguin';
-import { AppText, BigButton, IconButton, Screen } from '@/components/ui';
+import { AppText, BigButton, IconButton, PressableScale, Screen } from '@/components/ui';
+import { Icon } from '@/components/ui/Icon';
 import type { Cosmetic } from '@/data/cosmetics';
 import { economy } from '@/economy/economy.config';
 import { WHEEL_ITEM_FALLBACK } from '@/economy/rewards';
 import { useWallet, wallet } from '@/economy/wallet';
 import { useAvatar, useOwnedCosmetics } from '@/game/useAvatar';
-import { useToday } from '@/game/useDaily';
+import { useDaily } from '@/game/useDaily';
 import { pickSegment, pickWheelCosmetic, wheelStatus, WHEEL_SEGMENTS, type WheelSegmentId } from '@/game/wheel';
 import { useTranslation } from '@/i18n';
 import { ads, useRewardedReady } from '@/services/ads';
 import { audio } from '@/services/audio';
 import { haptics } from '@/services/haptics';
-import { isTablet, radii, s, shadows, spacing, useTheme } from '@/theme';
+import { isTablet, penguinColors, radii, s, shadows, spacing, useTheme } from '@/theme';
 
 /** Çarkın dönme süresi (ms) ve durmadan önce attığı tam tur sayısı. */
 const SPIN_MS = 7000;
@@ -57,7 +61,8 @@ export default function WheelScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
-  const today = useToday();
+  const daily = useDaily();
+  const { today } = daily;
   const avatar = useAvatar();
   const owned = useOwnedCosmetics();
   const { state, balance } = useWallet();
@@ -238,20 +243,30 @@ export default function WheelScreen() {
       <View style={styles.action}>
         {busy ? null : status.freeAvailable ? (
           <BigButton title={t('wheel.spin')} icon="arrow.triangle.2.circlepath" onPress={() => void spin()} />
-        ) : canRetry ? (
-          <BigButton
-            title={t('wheel.again')}
-            subtitle={t('offer.video')}
-            icon="play.rectangle.fill"
-            tone="accent"
-            onPress={() => void spin()}
-          />
         ) : (
           <>
-            <AppText muted center>
-              {t('wheel.tomorrow')}
-            </AppText>
-            <BigButton title={t('level.home')} icon="house.fill" size="medium" onPress={() => router.dismissTo('/')} />
+            {/* Günün durumu: bulmaca ve çark. */}
+            <View style={styles.checks}>
+              <Check done={daily.solved} label={t('daily.checkPuzzle')} />
+              <Check done label={t('daily.checkWheel')} />
+            </View>
+            {/* Günlük tur sürer: bulmaca duruyorsa oraya, bittiyse Günlük sayfasına. */}
+            {daily.solved ? (
+              <BigButton title={t('daily.ok')} icon="checkmark.circle.fill" size="medium" onPress={() => router.dismissTo('/daily')} />
+            ) : (
+              <BigButton title={t('daily.solve')} icon="puzzlepiece.fill" size="medium" onPress={() => router.replace('/daily/puzzle')} />
+            )}
+            {canRetry && (
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={t('daily.retryWheel')}
+                onPress={() => void spin()}
+                style={[styles.retry, { backgroundColor: colors.surface }]}
+              >
+                <Icon name="play.rectangle.fill" size={s(18)} weight="bold" tintColor={colors.accent} />
+                <AppText variant="label">{t('daily.retryWheel')}</AppText>
+              </PressableScale>
+            )}
           </>
         )}
       </View>
@@ -259,7 +274,30 @@ export default function WheelScreen() {
   );
 }
 
+/** Günün bir işi: yapıldıysa yeşil onay, yapılmadıysa soluk. */
+function Check({ done, label }: { done: boolean; label: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.check}>
+      <Icon name="checkmark.circle.fill" size={s(16)} weight="bold" tintColor={done ? penguinColors.green.main : colors.surfaceSunken} />
+      <AppText variant="caption" muted>
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  checks: { flexDirection: 'row', justifyContent: 'center', gap: spacing.md },
+  check: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  retry: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    minHeight: s(44),
+    borderRadius: radii.pill,
+  },
   header: { flexDirection: 'row', alignItems: 'center' },
   side: { flex: 1, alignItems: 'flex-start' },
   right: { alignItems: 'flex-end' },

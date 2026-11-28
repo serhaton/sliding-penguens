@@ -69,9 +69,9 @@ export default function ShopScreen() {
   const restoreAll = async () => {
     if (busy) return;
     setBusy('restore');
-    const ok = await restore();
+    const result = await restore();
     setBusy(null);
-    setNotice(ok ? 'shop.restored' : 'shop.restoreFailed');
+    setNotice(result === 'restored' ? 'shop.restored' : result === 'nothing' ? 'shop.restoreNothing' : 'shop.restoreFailed');
   };
 
   const has = (id: ProductId) => entitlements.includes(id);

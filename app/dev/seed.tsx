@@ -41,6 +41,8 @@ async function seed(
   devFlags.setQuiet(quiet !== '0');
   const settings = useSettings.getState();
   settings.markFirstRunDone();
+  // Tanıtım görülmüş sayılır: ekran görüntülerinde ana ekranın üstüne açılmasın.
+  settings.markTourDone();
   for (const id of Object.keys(mechanics)) settings.markIntroSeen(id);
   settings.setTheme(theme === 'night' ? 'night' : 'day');
   // Büyük semboller: ?symbols=1 açar, yoksa kapalı.

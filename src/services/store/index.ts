@@ -4,7 +4,7 @@
  *   startStore()                 // uygulama açılışında bir kez
  *   const { prices, entitlements } = useStore();
  *   await buy('coins.small');    // 'purchased' | 'cancelled' | 'pending' | 'failed'
- *   await restore();
+ *   await restore();              // 'restored' | 'nothing' | 'failed'
  *
  * Kurallar:
  *  - Coinler cüzdana mağazanın işlem kimliğiyle yazılır: aynı işlem ikinci kez
@@ -120,10 +120,19 @@ export async function buy(id: ProductId): Promise<BuyResult> {
   return backend.buy(storeId(id));
 }
 
-/** "Satın alımları geri yükle": kalıcı ürünler ve coinleri geri gelir. Başarısızsa `false`. */
-export async function restore(): Promise<boolean> {
+/**
+ * "Satın alımları geri yükle": önce mağazayla eşitlenir, sonra kalıcı ürünler
+ * ve coinleri geri gelir.
+ *  - 'restored': en az bir kalıcı ürün bulundu.
+ *  - 'nothing': mağazaya ulaşıldı ama bu hesapta geri yüklenecek ürün yok.
+ *  - 'failed': mağazaya ulaşılamadı.
+ */
+export async function restore(): Promise<'restored' | 'nothing' | 'failed'> {
   await startStore();
-  return refreshEntitlements();
+  // Eşitleme başarısız olsa da (ör. oyuncu şifre penceresini kapattı) eldeki kayda bakılır.
+  await backend?.sync();
+  if (!(await refreshEntitlements())) return 'failed';
+  return useStore.getState().entitlements.length > 0 ? 'restored' : 'nothing';
 }
 
 export type { BuyResult } from './types';

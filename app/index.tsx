@@ -14,6 +14,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CoinCounter } from '@/components/hud/CoinCounter';
+import { DailyButton } from '@/components/hud/DailyButton';
 import { LoginReward } from '@/components/hud/LoginReward';
 import { Penguin, PenguinAvatar } from '@/components/penguin';
 import { AppText, BigButton, IconButton, PressableScale, Screen, Wordmark } from '@/components/ui';
@@ -86,12 +87,12 @@ export default function HomeScreen() {
     <Screen>
       {/* Üst köşeler */}
       <View style={styles.cornerRow}>
-        {/* Günlük sayfası (bulmaca + şans çarkı): rozet seriyi gösterir; bugün yapılacak bir şey varsa ikon vurgulu. */}
-        <IconButton
-          icon={daily.streak > 0 ? 'flame.fill' : 'calendar'}
+        {/* Günlük sayfası (bulmaca + şans çarkı): rozet seriyi, halka bugünün iki işini gösterir. */}
+        <DailyButton
           label={`${t('home.daily')}${daily.streak > 0 ? `, ${t('daily.streak', { n: daily.streak })}` : ''}`}
-          badge={daily.streak > 0 ? daily.streak : undefined}
-          tint={daily.solved && !daily.wheel.freeAvailable ? undefined : colors.accent}
+          streak={daily.streak}
+          puzzleDone={daily.solved}
+          wheelDone={!daily.wheel.freeAvailable}
           onPress={() => router.push('/daily')}
         />
         <CoinCounter />

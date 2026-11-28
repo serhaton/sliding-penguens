@@ -10,7 +10,7 @@ import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { Board } from '@/components/board';
-import { LevelComplete } from '@/components/hud/LevelComplete';
+import { LevelComplete, type LevelCompleteProps } from '@/components/hud/LevelComplete';
 import { LevelHud } from '@/components/hud/LevelHud';
 import { MechanicIntroCard } from '@/components/hud/MechanicIntroCard';
 import { OfferSheet } from '@/components/hud/OfferSheet';
@@ -42,6 +42,7 @@ export function LevelPlay({
   onWin,
   winNote,
   starsTip,
+  complete,
   hasNext,
   onNext,
   replayable = true,
@@ -63,6 +64,8 @@ export function LevelPlay({
   winNote?: (stars: number) => string | undefined;
   /** 3 yıldızdan az bitirince kartta çıkan yönlendirme ("haritadan tamamlayabilirsin"). */
   starsTip?: string;
+  /** Bitiş kartının ek seçenekleri: ana butonun yazısı, "sırada ne var" kutusu, ana ekran butonu. */
+  complete?: Pick<LevelCompleteProps, 'next' | 'upNext' | 'onHome'>;
   /** "Devam" var mı? Yoksa buton ana ekrana döner. */
   hasNext: boolean;
   onNext: () => void;
@@ -278,6 +281,7 @@ export function LevelPlay({
           title={title}
           note={winNote?.(session.stars)}
           tip={session.stars < 3 ? starsTip : undefined}
+          {...complete}
           stars={session.stars}
           moveCount={session.moveCount}
           coins={reward}

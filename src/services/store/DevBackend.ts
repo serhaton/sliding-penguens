@@ -44,6 +44,10 @@ export class DevBackend implements StoreBackend {
     return Promise.resolve(this.read());
   }
 
+  sync(): Promise<boolean> {
+    return Promise.resolve(true);
+  }
+
   private read(): StorePurchase[] {
     try {
       return JSON.parse(kv.getString(OWNED_KEY) ?? '[]') as StorePurchase[];

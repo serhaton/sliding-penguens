@@ -1,12 +1,13 @@
 /**
  * Bölüm sonu kartı: yıldızlar sırayla düşer, kazanılan coin sayarak dolar.
  * Tek ana buton "Devam"; yanında küçük "Tekrar oyna", altında "2 katı"
- * (ödüllü video), köşede küçük "Paylaş" ikonu.
+ * (ödüllü video), köşede küçük "Paylaş" ikonu. Günlük bulmacada ana buton
+ * sıradaki günlük işe (şans çarkı) götürür: `next` ve `upNext`.
  *
  * Kartın kendisi sakin: yalnızca yumuşakça belirir, zıplamaz ya da kaymaz
  * (gözü yoruyordu). Hareket yalnızca yıldızlarda ve coin sayacında.
  */
-import { Icon } from '@/components/ui/Icon';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
@@ -40,6 +41,12 @@ export interface LevelCompleteProps {
   onNext: () => void;
   /** Verilmezse "Tekrar oyna" butonu görünmez (günlük bulmaca bir kez oynanır). */
   onReplay?: () => void;
+  /** Ana butonun yazısını ve görünümünü değiştirir (ör. "Çarkı çevir"). Verilmezse "Devam" / "Ana ekran". */
+  next?: { title: string; icon?: IconName; tone?: 'primary' | 'accent' };
+  /** Ana butonun üstünde, sırada ne olduğunu söyleyen kutu. */
+  upNext?: { icon: IconName; title: string; body: string };
+  /** Verilirse ana butonun yanında küçük "Ana ekran" butonu görünür. */
+  onHome?: () => void;
   /**
    * "2 katı": ödüllü videoyu gösterir ve ödülü cüzdana yazar; coin verildiyse
    * `true` döner. Verilmezse (reklam hazır değilse) buton hiç görünmez.
@@ -63,6 +70,9 @@ export function LevelComplete({
   hasNext,
   onNext,
   onReplay,
+  next,
+  upNext,
+  onHome,
   onDouble,
   autoShare = false,
 }: LevelCompleteProps) {
@@ -203,14 +213,28 @@ export function LevelComplete({
           </View>
         )}
 
+        {upNext && (
+          <View style={[styles.upNext, { backgroundColor: colors.surfaceSunken, borderColor: colors.coin }]}>
+            <Icon name={upNext.icon} size={s(26)} weight="bold" tintColor={colors.accent} />
+            <View style={styles.upNextTexts}>
+              <AppText variant="label">{upNext.title}</AppText>
+              <AppText variant="caption" muted>
+                {upNext.body}
+              </AppText>
+            </View>
+          </View>
+        )}
+
         <View style={styles.actions}>
           {onReplay && (
             <IconButton icon="arrow.counterclockwise" label={t('level.replay')} onPress={onReplay} size={s(56)} />
           )}
+          {onHome && <IconButton icon="house.fill" label={t('level.home')} onPress={onHome} size={s(56)} />}
           <View style={styles.next}>
             <BigButton
-              title={hasNext ? t('level.next') : t('level.home')}
-              icon={hasNext ? 'play.fill' : 'house.fill'}
+              title={next?.title ?? (hasNext ? t('level.next') : t('level.home'))}
+              icon={next ? next.icon : hasNext ? 'play.fill' : 'house.fill'}
+              tone={next?.tone}
               size="medium"
               onPress={onNext}
             />
@@ -247,6 +271,15 @@ const styles = StyleSheet.create({
   },
   tip: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
   tipText: { flexShrink: 1 },
+  upNext: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.sm,
+    borderRadius: radii.md,
+    borderWidth: 2,
+  },
+  upNextTexts: { flex: 1 },
   shareCircle: {
     width: s(40),
     height: s(40),

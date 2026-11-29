@@ -100,6 +100,25 @@ export default function SettingsScreen() {
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
       >
+        {/* Sıra: en sık değiştirilenden en aza (ses, dil, tema, grafik, erişilebilirlik, hesap, bilgi). */}
+        <Card>
+          <ToggleRow
+            label={t('settings.music')}
+            value={settings.music}
+            onToggle={() => settings.toggle('music')}
+          />
+          <ToggleRow
+            label={t('settings.sfx')}
+            value={settings.sfx}
+            onToggle={() => settings.toggle('sfx')}
+          />
+          <ToggleRow
+            label={t('settings.haptics')}
+            value={settings.haptics}
+            onToggle={() => settings.toggle('haptics')}
+          />
+        </Card>
+
         <Card>
           <AppText variant="label" muted>
             {t('settings.language')}
@@ -151,46 +170,11 @@ export default function SettingsScreen() {
 
         <Card>
           <ToggleRow
-            label={t('settings.music')}
-            value={settings.music}
-            onToggle={() => settings.toggle('music')}
-          />
-          <ToggleRow
-            label={t('settings.sfx')}
-            value={settings.sfx}
-            onToggle={() => settings.toggle('sfx')}
-          />
-          <ToggleRow
-            label={t('settings.haptics')}
-            value={settings.haptics}
-            onToggle={() => settings.toggle('haptics')}
-          />
-        </Card>
-
-        <Card>
-          <ToggleRow
             label={t('settings.largeSymbols')}
             hint={t('settings.largeSymbolsHint')}
             value={settings.largeSymbols}
             onToggle={() => settings.toggle('largeSymbols')}
           />
-        </Card>
-
-        {/* iCloud yedekleme durumu: kapalıysa nazik bir hatırlatma. */}
-        <Card>
-          <View style={styles.toggleRow}>
-            <View style={styles.toggleTexts}>
-              <AppText>{t(serviceText.cloudTitle)}</AppText>
-              {!cloud.cloudAvailable && (
-                <AppText variant="caption" muted>
-                  {t(serviceText.cloudOffHint)}
-                </AppText>
-              )}
-            </View>
-            <AppText variant="label" color={cloud.cloudAvailable ? colors.primary : colors.textMuted}>
-              {!cloud.cloudAvailable ? t('icloud.off') : cloud.pendingSync ? t('icloud.pending') : t('icloud.on')}
-            </AppText>
-          </View>
         </Card>
 
         {/* Game Center: giriş durumu; dokununca giriş yapılır ya da liderlik tabloları açılır. */}
@@ -224,6 +208,23 @@ export default function SettingsScreen() {
               tintColor={gc.signedIn ? colors.primary : colors.textMuted}
             />
           </PressableScale>
+        </Card>
+
+        {/* iCloud yedekleme durumu: kapalıysa nazik bir hatırlatma. */}
+        <Card>
+          <View style={styles.toggleRow}>
+            <View style={styles.toggleTexts}>
+              <AppText>{t(serviceText.cloudTitle)}</AppText>
+              {!cloud.cloudAvailable && (
+                <AppText variant="caption" muted>
+                  {t(serviceText.cloudOffHint)}
+                </AppText>
+              )}
+            </View>
+            <AppText variant="label" color={cloud.cloudAvailable ? colors.primary : colors.textMuted}>
+              {!cloud.cloudAvailable ? t('icloud.off') : cloud.pendingSync ? t('icloud.pending') : t('icloud.on')}
+            </AppText>
+          </View>
         </Card>
 
         {/* Ekranları anlatan tanıtım: ilk açılışta bir kez oynar, buradan yeniden izlenir. */}

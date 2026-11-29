@@ -6,7 +6,10 @@ Dokunmadan çalışır: geliştirme sürümündeki uzaktan kumanda ekranları ge
 bölümler `?auto=` ile kendi çözümüyle oynanır, düello `?demo=1` ile iki tarafı
 da bilgisayarın oynadığı maç olarak gösterilir. Görüntü oyunun kendi ekranıdır.
 
-  python3 scripts/record-previews.py <simülatör-udid> <iphone|ipad> [--langs en,tr] [--only 1,3]
+  python3 scripts/record-previews.py <simülatör-udid> <iphone|ipad> [--langs en,tr] [--only 1,3] [--app <Pengolo.app>]
+
+Günlük tur videosu (2) bulmacayı ve çarkı gerçekten oynar; ikisi de günde bir
+kezdir. Bu yüzden her dilden önce uygulama silinip yeniden kurulur (temiz veri).
 
 Çıktı: store-previews/<dil>/<cihaz>/preview-N.mp4 (git'e girmez)
 
@@ -18,9 +21,10 @@ adımda, oyunda o ekranda çalan ezgi çalar (menülerde ana tema, bölümlerde 
 bölgenin ezgisi). Dokunma ve kayma gibi efekt sesleri videoda yoktur: görüntüyle
 tam eşleştirilemezler.
 
-Gerekenler: Metro çalışıyor olmalı, simülatörde geliştirme derlemesi kurulu olmalı.
+Gerekenler: Metro çalışıyor olmalı, geliştirme derlemesi (build/simdbg) hazır olmalı.
 Yalnızca tanıtım verisi yüklenebilecek bir simülatörde kullan (dev/seed cüzdana yazar).
 """
+import datetime
 import glob
 import importlib.util
 import json
@@ -54,11 +58,24 @@ def play(level_id, hold=4.0):
     return (f'/level/{level_id}?auto={",".join(moves)}', 1.5 + len(moves) * 1.75 + hold)
 
 
-# Her video: (rota, saniye) adımları. Toplam 15–30 saniye olmalı.
+def daily_tour():
+    """Günlük tur: bulmaca kendi çözümüyle oynanır, bitiş kartı çarka götürür, çark döner."""
+    with open(os.path.join(ROOT, 'src', 'data', 'daily', 'puzzles.json')) as f:
+        pool = json.load(f)
+    # src/game/daily.ts ile aynı seçim; tanıtım verisindeki oyuncu uyuyan pengueni henüz görmemiştir.
+    index = (datetime.date.today() - datetime.date(1970, 1, 1)).days % len(pool)
+    while index > 0 and any(p.get('asleep') for p in pool[index]['penguins']):
+        index -= 1
+    puzzle = 1.5 + len(pool[index]['solution']) * 1.75 + 1.0 + 3.0  # hamleler + kart + kartın bekleyişi
+    wheel = 0.9 + 7.0 + 2.6  # bekleme + dönüş + ödül
+    return ('/daily/puzzle?auto=1', puzzle + wheel, [('shore', puzzle), ('home', wheel)])
+
+
+# Her video: (rota, saniye[, ezgiler]) adımları. Toplam 15–30 saniye olmalı.
 VIDEOS = {
-    1: [("/", 2.5), play(9), play(16)],
-    2: [play(35), play(62)],
-    3: [('/duel/play?mode=cpu&difficulty=hard&demo=1&rival=red', 15.0), ('/map?overview=1', 5.0), ('/profile', 4.5)],
+    1: [("/", 2.0), play(16, 3.5), ('/map?overview=1', 4.0)],
+    2: [daily_tour()],
+    3: [play(62, 2.5), ('/duel/play?mode=cpu&difficulty=hard&demo=1&rival=red', 8.5), ('/profile', 3.5)],
 }
 
 
@@ -77,19 +94,27 @@ def track_for(route):
     return 'home'
 
 
+def first_lags(steps):
+    """İlk adım ana ekran değilse o ekran da komuttan sonra, gecikmeyle açılır."""
+    return steps[0][0] != '/'
+
+
 def soundtrack(steps, duration):
     """Adımlardan ses bölümleri çıkarır: [(ezgi, saniye)]. Art arda aynı ezgi tek bölüm olur."""
     segments = []
-    for i, (route, seconds) in enumerate(steps):
-        track = track_for(route)
+    for i, (route, seconds, *tracks) in enumerate(steps):
+        # Adım kendi ezgilerini verdiyse (tek rotada ekran değişiyorsa) onlar kullanılır.
+        parts = [list(part) for part in tracks[0]] if tracks else [[track_for(route), seconds]]
         # İlk ekran kayıt başlarken zaten açıktır; sonrakiler gecikmeyle görünür.
-        length = seconds + (SWITCH_LAG if i == 0 and len(steps) > 1 else 0)
+        if i == 0 and (len(steps) > 1 or first_lags(steps)):
+            parts[0][1] += SWITCH_LAG
         if i == len(steps) - 1 and len(steps) > 1:
-            length -= SWITCH_LAG
-        if segments and segments[-1][0] == track:
-            segments[-1][1] += length
-        else:
-            segments.append([track, length])
+            parts[-1][1] -= SWITCH_LAG
+        for track, length in parts:
+            if segments and segments[-1][0] == track:
+                segments[-1][1] += length
+            else:
+                segments.append([track, length])
     # Son bölüm videonun sonuna kadar uzar.
     segments[-1][1] = max(1.0, duration - sum(length for _, length in segments[:-1]))
     return segments
@@ -143,25 +168,36 @@ def main():
     os.makedirs(work, exist_ok=True)
     remote = shots.Remote(os.path.join(work, 'remote'))
 
-    shots.sim('spawn', udid, 'defaults', 'write', shots.BUNDLE, 'EXDevMenuIsOnboardingFinished', '-bool', 'YES')
-    shots.sim('spawn', udid, 'defaults', 'write', shots.BUNDLE, 'EXDevMenuShowFloatingActionButton', '-bool', 'NO')
+    app = shots.option('--app') or os.path.join(
+        ROOT, 'build', 'simdbg', 'Build', 'Products', 'Debug-iphonesimulator', 'Pengolo.app')
     shots.sim('status_bar', udid, 'override', '--time', '9:41', '--batteryState', 'charged', '--batteryLevel', '100',
               '--wifiBars', '3', '--cellularBars', '4')
-    shots.sim('terminate', udid, shots.BUNDLE)
-    shots.sim('launch', udid, shots.BUNDLE, '--initialUrl', 'http://localhost:8081')
-    time.sleep(30)
 
     pending = []
     for lang in langs:
+        # Temiz veri: günlük bulmaca ve çark her dilde yeniden oynanabilsin.
+        shots.sim('terminate', udid, shots.BUNDLE)
+        shots.sim('uninstall', udid, shots.BUNDLE)
+        installed = shots.sim('install', udid, app)
+        if installed.returncode != 0:
+            raise SystemExit('kurulamadı: ' + installed.stderr.strip())
+        shots.sim('spawn', udid, 'defaults', 'write', shots.BUNDLE, 'EXDevMenuIsOnboardingFinished', '-bool', 'YES')
+        shots.sim('spawn', udid, 'defaults', 'write', shots.BUNDLE, 'EXDevMenuShowFloatingActionButton', '-bool', 'NO')
+        # Temiz kurulumun ilk açılışında geliştirici menüsü kendiliğinden açılır; ikinci açılışta açılmaz.
+        shots.sim('launch', udid, shots.BUNDLE, '--initialUrl', 'http://localhost:8081')
+        time.sleep(25)
+        shots.sim('terminate', udid, shots.BUNDLE)
+        shots.sim('launch', udid, shots.BUNDLE, '--initialUrl', 'http://localhost:8081')
+        time.sleep(30)
         remote.go('/dev/seed?lang=' + lang, 8)
         for number in only:
             steps = VIDEOS[number]
-            total = sum(seconds for _, seconds in steps)
+            total = sum(step[1] for step in steps)
             assert 15 <= total <= 30, (number, total)
             remote.go('/', 2.5)
             raw = os.path.join(work, f'{device}-{lang}-{number}.mov')
             # Videonun ilk karesi ilk adımın ekranı olsun diye önce oraya gidilir, sonra kayıt başlar.
-            first_route, first_seconds = steps[0]
+            first_route, first_seconds = steps[0][:2]
             if first_route == '/':
                 recorder = record(udid, steps, raw)
                 started = time.time()
@@ -170,7 +206,7 @@ def main():
                 recorder = record(udid, steps, raw)
                 started = time.time()
                 remote.go(first_route, first_seconds)
-            for route, seconds in steps[1:]:
+            for route, seconds, *_ in steps[1:]:
                 remote.go(route, seconds)
             elapsed = time.time() - started
             recorder.send_signal(signal.SIGINT)

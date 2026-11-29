@@ -73,7 +73,8 @@ export function LevelPlay({
   replayable?: boolean;
   autoplay?: string;
   /** Yalnızca geliştirme: bölüm sonu kartında "Devam"a kendiliğinden basar. */
-  autoNext?: boolean;
+  /** Sayı verilirse bitiş kartı o kadar ms ekranda kalır. */
+  autoNext?: boolean | number;
   /** Yalnızca geliştirme: bölüm sonunda paylaşım menüsünü kendiliğinden açar. */
   autoShare?: boolean;
   /** Yalnızca geliştirme: ekran bu teklif açık olarak gelir. */
@@ -135,7 +136,7 @@ export function LevelPlay({
 
   useEffect(() => {
     if (!autoNext || !showComplete) return;
-    const timer = setTimeout(onNext, 1500);
+    const timer = setTimeout(onNext, typeof autoNext === 'number' ? autoNext : 1500);
     return () => clearTimeout(timer);
   }, [autoNext, showComplete, onNext]);
 

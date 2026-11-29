@@ -10,7 +10,7 @@
  * Çevirdikten sonra ana buton günlük turu sürdürür: bulmaca çözülmediyse oraya,
  * çözüldüyse Günlük sayfasına döner. Videolu ek çevirme küçük bir seçenek olarak kalır.
  */
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -149,6 +149,18 @@ export default function WheelScreen() {
       if (finished) scheduleOnRN(land);
     });
   };
+
+  // Geliştirme kolaylığı: `?auto=1` ücretsiz çevirmeyi kendiliğinden başlatır (önizleme videoları).
+  const { auto } = useLocalSearchParams<{ auto?: string }>();
+  const autoSpin = useRef(__DEV__ && auto === '1');
+  useEffect(() => {
+    if (!autoSpin.current || !status.freeAvailable) return;
+    const timer = setTimeout(() => {
+      autoSpin.current = false;
+      void spin();
+    }, 900);
+    return () => clearTimeout(timer);
+  });
 
   // Ekrandan çıkılırsa (ödül zaten kaydedildi) bekleyen sonuç atılır.
   useEffect(() => () => void (pending.current = null), []);

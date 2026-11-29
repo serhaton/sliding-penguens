@@ -5,8 +5,11 @@
  *
  * Çözünce ana ekrana dönülmez: bugünkü çark hakkı duruyorsa bitiş kartı doğrudan
  * şans çarkına götürür (günlük tur: bulmaca → çark).
+ *
+ * Geliştirme kolaylığı: `?auto=1` bulmacayı kendi çözümüyle oynatır ve çarka geçer
+ * (önizleme videoları, bkz. scripts/record-previews.py).
  */
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/ui/Icon';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -31,7 +34,9 @@ export default function DailyScreen() {
   const { today } = daily;
   /** Bugünkü ücretsiz çevirme duruyor: sıradaki iş çark. */
   const wheelWaiting = daily.wheel.freeAvailable;
-  const toWheel = () => router.replace('/daily/wheel');
+  const { auto } = useLocalSearchParams<{ auto?: string }>();
+  const demo = __DEV__ && auto === '1';
+  const toWheel = () => router.replace(demo ? '/daily/wheel?auto=1' : '/daily/wheel');
   const avatar = useAvatar();
   const claims = useWallet().state.dailyClaims;
   // Oyuncunun macerada geldiği yer: henüz görmediği mekanik günlük bulmacada çıkmaz.
@@ -85,6 +90,8 @@ export default function DailyScreen() {
       }}
       winNote={() => t('daily.streak', { n: streak })}
       replayable={false}
+      autoplay={demo ? level.solution?.join(',') : undefined}
+      autoNext={demo ? 3000 : false}
       hasNext={false}
       // Çark bekliyorsa ana buton oraya götürür; ana ekran küçük buton olarak kalır.
       complete={

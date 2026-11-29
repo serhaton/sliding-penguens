@@ -14,14 +14,21 @@ import {
   RadialGradient,
   Rect,
   Skia,
-  useClock,
   vec,
 } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
-import { StyleSheet, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import { useDerivedValue } from 'react-native-reanimated';
 
+import { useSceneClock } from '@/components/sceneClock';
 import { useTheme } from '@/theme';
+
+/**
+ * Kar yavaş düşer: Android'de saniyede ~30 kare yeter. Tam ekran tuvali her
+ * karede (120 Hz ekranda saniyede 120 kez) yeniden çizmek orta sınıf telefonlarda
+ * kaydırmayı ve geçişleri takıltır.
+ */
+const FRAME_MS = Platform.OS === 'android' ? 32 : 0;
 
 interface Flake {
   /** Yatay konum (0–1). */
@@ -54,7 +61,7 @@ function makeFlakes(count: number, seed: number): Flake[] {
 export function SnowBackground({ flakeCount = 36 }: { flakeCount?: number }) {
   const { colors, isNight } = useTheme();
   const { width, height } = useWindowDimensions();
-  const clock = useClock();
+  const clock = useSceneClock(FRAME_MS);
   const flakes = useMemo(() => makeFlakes(flakeCount, 7), [flakeCount]);
 
   // Tepeler sabit; yalnızca ekran boyutu değişince yeniden kurulur.

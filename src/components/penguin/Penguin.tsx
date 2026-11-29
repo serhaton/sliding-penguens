@@ -18,6 +18,8 @@ export interface PenguinProps extends PenguinLook {
   size?: number;
   /** Dokununca zıplasın mı? */
   interactive?: boolean;
+  /** Hareketsiz çizim (bkz. PenguinSpriteProps.still). */
+  still?: boolean;
   /** Ekran okuyucu etiketi (ör. penguenin adı). */
   label?: string;
   onPress?: () => void;

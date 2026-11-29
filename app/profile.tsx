@@ -287,7 +287,7 @@ export default function ProfileScreen() {
                       tone={penguinColors[c.color].main}
                       onPress={() => chooseCharacter(c.id)}
                     >
-                      <Penguin character={c.id} size={s(52)} interactive={false} />
+                      <Penguin character={c.id} size={s(52)} interactive={false} still />
                     </Chip>
                   ))}
                 </Section>
@@ -300,7 +300,7 @@ export default function ProfileScreen() {
                       tone={colors.primary}
                       onPress={() => clearSlot(slot)}
                     >
-                      <Penguin character={avatar.character} size={s(52)} interactive={false} />
+                      <Penguin character={avatar.character} size={s(52)} interactive={false} still />
                     </Chip>
                     {cosmetics
                       .filter((item) => item.slot === slot)
@@ -323,6 +323,7 @@ export default function ProfileScreen() {
                               costume={{ [slot]: item.look }}
                               size={s(52)}
                               interactive={false}
+                              still
                             />
                           </Chip>
                         );

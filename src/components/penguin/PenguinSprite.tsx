@@ -7,18 +7,20 @@
  * Görsel katman buradan ibaret: ileride bir illüstratörün çizimleriyle (Rive
  * ya da sprite) değiştirmek için yalnızca bu klasörü değiştirmek yeter.
  */
-import { Circle, Group, LinearGradient, Line, Oval, Path, RoundedRect, Skia, useClock, vec } from '@shopify/react-native-skia';
+import { Circle, Group, LinearGradient, Line, Oval, Path, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
-import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
+import { Platform } from 'react-native';
+import { useDerivedValue, useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import { SymbolMark, symbolPath } from '@/components/board/symbols';
+import { useSceneClock } from '@/components/sceneClock';
 import { characterForColor, characters, type SymbolKind } from '@/data/characters';
 import type { Direction } from '@/engine/types';
 import { penguinColors } from '@/theme/colors';
 
 import { HairLayer, HatLayer, SCARF_GRADIENTS } from './costumes';
 import { Face } from './Face';
-import { computeMotion, type Motion } from './motion';
+import { computeMotion, REST, type Motion } from './motion';
 import { INK } from './palette';
 import type { Costume, Mood, PenguinSpriteProps, Pose } from './types';
 
@@ -40,7 +42,27 @@ const HEADING: Record<Direction, number> = {
 
 const SHADOW = '#1B2A4A';
 
-export function PenguinSprite({
+/** Android'de kendi saatiyle duran penguen saniyede en çok ~60 kez çizilir (120 Hz ekranlar). */
+const FRAME_MS = Platform.OS === 'android' ? 15 : 0;
+
+export function PenguinSprite(props: PenguinSpriteProps) {
+  if (props.clock) return <Sprite {...props} clock={props.clock} />;
+  return props.still ? <StillSprite {...props} /> : <ClockedSprite {...props} />;
+}
+
+/** Kendi saatini kuran penguen: ekran odakta değilken durur. */
+function ClockedSprite(props: PenguinSpriteProps) {
+  const clock = useSceneClock(FRAME_MS);
+  return <Sprite {...props} clock={clock} />;
+}
+
+/** Hareketsiz penguen: saat hiç ilerlemez, tuval bir kez çizilir. */
+function StillSprite(props: PenguinSpriteProps) {
+  const clock = useSharedValue(0);
+  return <Sprite {...props} clock={clock} />;
+}
+
+function Sprite({
   x = 0,
   y = 0,
   size,
@@ -53,18 +75,16 @@ export function PenguinSprite({
   showSymbol = true,
   largeSymbol = false,
   hop,
-  clock: sharedClock,
-}: PenguinSpriteProps) {
+  clock,
+  still = false,
+}: PenguinSpriteProps & { clock: SharedValue<number> }) {
   const who = character ? characters[character] : characterForColor(color ?? 'blue');
   const scarf = penguinColors[color ?? who.color];
   const symbol = characterForColor(color ?? who.color).symbol;
   const personality = who.personality;
 
-  const ownClock = useClock();
-  const clock = sharedClock ?? ownClock;
-
   const motion = useDerivedValue<Motion>(() =>
-    computeMotion(clock.value, personality, pose, hop ? hop.value : 0),
+    still ? REST : computeMotion(clock.value, personality, pose, hop ? hop.value : 0),
   );
 
   const placement = [{ translateX: x }, { translateY: y }, { scale: size / 100 }];

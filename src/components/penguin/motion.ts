@@ -32,6 +32,14 @@ export interface Motion {
   blush: number;
 }
 
+/** Dinlenme duruşu: hareketsiz çizimde (gardırop önizlemeleri) kullanılır. */
+export const REST: Motion = {
+  ty: 0, rot: 0, sx: 1, sy: 1,
+  lookX: 0, lookY: 0, eyeOpen: 1,
+  wingL: 0, wingR: 0, footL: 0, footR: 0,
+  mouth: 0, blush: 1,
+};
+
 const TAU = Math.PI * 2;
 
 /** 0–1 arası bir "pencere": her `every` ms'de bir `length` ms sürer; dışında -1. */

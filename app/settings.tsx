@@ -132,6 +132,24 @@ export default function SettingsScreen() {
         </Card>
 
         <Card>
+          <AppText variant="label" muted>
+            {t('settings.graphics')}
+          </AppText>
+          <Segmented
+            value={settings.graphics}
+            onChange={settings.setGraphics}
+            options={[
+              { value: 'system', label: t('settings.auto') },
+              { value: 'light', label: t('settings.graphicsLight') },
+              { value: 'full', label: t('settings.graphicsFull') },
+            ]}
+          />
+          <AppText variant="caption" muted>
+            {t('settings.graphicsHint')}
+          </AppText>
+        </Card>
+
+        <Card>
           <ToggleRow
             label={t('settings.music')}
             value={settings.music}
@@ -179,7 +197,7 @@ export default function SettingsScreen() {
         <Card>
           <PressableScale
             accessibilityLabel={t(serviceText.gamesTitle)}
-            disabled={!gc.available}
+            disabled={!gc.available || gc.signingIn}
             onPress={() => void gameCenter.show('leaderboards').then((opened) => setGcFailed(!opened))}
             style={styles.toggleRow}
           >
@@ -192,7 +210,9 @@ export default function SettingsScreen() {
                     ? gc.alias
                       ? t('gamecenter.signedIn', { name: gc.alias })
                       : t('gamecenter.signedInNoName')
-                    : gcFailed
+                    : gc.signingIn
+                      ? t('gamecenter.signingIn')
+                      : gcFailed
                       ? t(serviceText.gamesFailed)
                       : t('gamecenter.signedOut')}
               </AppText>

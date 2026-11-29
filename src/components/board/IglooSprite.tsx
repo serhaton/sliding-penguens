@@ -2,8 +2,9 @@
  * Igloo: kar bloklarından kubbe, sahibinin renginde kapı kemeri ve bayrak.
  * Bayrakta renk körlüğü sembolü var. Tuval içinde kullanılır.
  */
-import { Group, Line, Oval, Path, RoundedRect, Skia, useClock, vec } from '@shopify/react-native-skia';
-import { useMemo } from 'react';
+import { Group, Line, Oval, Path, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
+import { Platform } from 'react-native';
+import { memo, useMemo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import { symbolForColor } from '@/data/characters';
@@ -12,6 +13,11 @@ import { penguinColors } from '@/theme/colors';
 
 import { BOARD } from './palette';
 import { SymbolMark, symbolPath } from './symbols';
+import { useSceneClock } from '@/components/sceneClock';
+import { useLightGraphics } from '@/services/graphics';
+
+/** Yavaş süs animasyonları Android'de saniyede ~30 kez çizilir. */
+const DECOR_FRAME_MS = Platform.OS === 'android' ? 32 : 0;
 
 export interface IglooSpriteProps {
   x: number;
@@ -24,9 +30,12 @@ export interface IglooSpriteProps {
   smoking?: boolean;
 }
 
-export function IglooSprite({ x, y, size, color, largeSymbol = false, smoking = false }: IglooSpriteProps) {
+/** Tahta her hamlede yeniden çizilir; değişmeyen parçalar yeniden kurulmaz. */
+export const IglooSprite = memo(function IglooSprite({ x, y, size, color, largeSymbol = false, smoking = false }: IglooSpriteProps) {
   const tone = penguinColors[color];
-  const clock = useClock();
+  // Süs animasyonu: hafif grafik modunda durur (bkz. services/graphics.ts).
+  const light = useLightGraphics();
+  const clock = useSceneClock(DECOR_FRAME_MS, !light);
 
   const shapes = useMemo(() => {
     const dome = Skia.PathBuilder.Make()
@@ -82,7 +91,7 @@ export function IglooSprite({ x, y, size, color, largeSymbol = false, smoking = 
       {smoking && [0, 1, 2].map((i) => <HeartPuff key={i} clock={clock} index={i} />)}
     </Group>
   );
-}
+});
 
 /** Bacadan yükselip kaybolan kalp şeklinde duman. */
 function HeartPuff({ clock, index }: { clock: SharedValue<number>; index: number }) {

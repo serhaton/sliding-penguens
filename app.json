@@ -33,7 +33,7 @@
     },
     "android": {
       "package": "com.serhatonal.pengoloGame",
-      "versionCode": 10,
+      "versionCode": 11,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#4FA8FF"

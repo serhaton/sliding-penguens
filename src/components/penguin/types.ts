@@ -64,9 +64,10 @@ export interface PenguinSpriteProps extends PenguinLook {
   /** Ortak saat; verilmezse kendi saatini kurar. */
   clock?: SharedValue<number>;
   /**
-   * Hareketsiz çizim: saat kurulmaz, penguen bir kez çizilir. Aynı ekranda çok
+   * Hareketsiz çizim: penguen beklerken yeniden çizilmez. Aynı ekranda çok
    * sayıda küçük penguen varken (gardırop) kullanılır; her biri her karede
-   * yeniden çizilirse kaydırma takılır.
+   * yeniden çizilirse kaydırma takılır. Hafif grafik modunda bütün penguenler
+   * böyle çizilir.
    */
   still?: boolean;
 }

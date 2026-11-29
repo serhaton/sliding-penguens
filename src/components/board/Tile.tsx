@@ -3,13 +3,19 @@
  * Kaya da zemin tipidir ama buzun üstünde duran bir nesne gibi çizilir
  * (bkz. RockSprite); altına normal buz karosu konur.
  */
-import { Group, Line, Path, RoundedRect, Skia, useClock, vec } from '@shopify/react-native-skia';
-import { useMemo } from 'react';
+import { Group, Line, Path, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
+import { Platform } from 'react-native';
+import { memo, useMemo } from 'react';
 import { useDerivedValue } from 'react-native-reanimated';
 
 import type { CellType } from '@/engine/types';
 
 import { BOARD } from './palette';
+import { useSceneClock } from '@/components/sceneClock';
+import { useLightGraphics } from '@/services/graphics';
+
+/** Yavaş süs animasyonları Android'de saniyede ~30 kez çizilir. */
+const DECOR_FRAME_MS = Platform.OS === 'android' ? 32 : 0;
 
 export interface TileProps {
   x: number;
@@ -20,14 +26,15 @@ export interface TileProps {
   alt?: boolean;
 }
 
-export function Tile({ x, y, size, type, alt = false }: TileProps) {
+/** Tahta her hamlede yeniden çizilir; değişmeyen parçalar yeniden kurulmaz. */
+export const Tile = memo(function Tile({ x, y, size, type, alt = false }: TileProps) {
   const placement = [{ translateX: x }, { translateY: y }, { scale: size / 100 }];
   return (
     <Group transform={placement}>
       {type === 'water' ? <Water /> : <Ice alt={alt} cracked={type === 'cracked'} />}
     </Group>
   );
-}
+});
 
 function Ice({ alt, cracked }: { alt: boolean; cracked: boolean }) {
   const crack = useMemo(
@@ -56,7 +63,9 @@ function Ice({ alt, cracked }: { alt: boolean; cracked: boolean }) {
 }
 
 function Water() {
-  const clock = useClock();
+  // Süs animasyonu: hafif grafik modunda durur (bkz. services/graphics.ts).
+  const light = useLightGraphics();
+  const clock = useSceneClock(DECOR_FRAME_MS, !light);
   const waves = useMemo(() => {
     const wave = (y: number, x0: number) =>
       Skia.PathBuilder.Make()

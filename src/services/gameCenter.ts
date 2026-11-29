@@ -10,7 +10,7 @@
  * Oyuncu giriş yapmadıysa ya da yerel modül bu derlemede yoksa bütün çağrılar
  * sessizce hiçbir şey yapmaz: oyun bu servis olmadan da eksiksiz çalışır.
  */
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { create } from 'zustand';
 
 import native from '../../modules/game-center/src/PenguinGameCenterModule';
@@ -20,6 +20,8 @@ export interface GameCenterState {
   /** Yerel modül bu derlemede var mı (Android'de: Play Games kimliği de tanımlı mı)? */
   available: boolean;
   signedIn: boolean;
+  /** Bir giriş denemesi sürüyor (sistem penceresi açık olabilir). */
+  signingIn: boolean;
   /** Oyuncunun takma adı. */
   alias: string | null;
 }
@@ -33,7 +35,7 @@ function isAvailable(): boolean {
   }
 }
 
-export const useGameCenter = create<GameCenterState>(() => ({ available: isAvailable(), signedIn: false, alias: null }));
+export const useGameCenter = create<GameCenterState>(() => ({ available: isAvailable(), signedIn: false, signingIn: false, alias: null }));
 
 /** Mağazadaki kimlik: iOS'ta olduğu gibi, Android'de Play Games karşılığı (yoksa `null`). */
 function platformId(id: string): string | null {
@@ -53,6 +55,7 @@ export const gameCenter = {
   signIn(interactive = false): Promise<boolean> {
     if (!native || !useGameCenter.getState().available) return Promise.resolve(false);
     const module = native;
+    if (!signing) useGameCenter.setState({ signingIn: true });
     signing ??= (interactive && module.signInInteractive ? module.signInInteractive() : module.authenticate())
       .then((result) => {
         useGameCenter.setState({ signedIn: result.authenticated, alias: result.alias ?? null });
@@ -61,6 +64,7 @@ export const gameCenter = {
       .catch(() => false)
       .finally(() => {
         signing = null;
+        useGameCenter.setState({ signingIn: false });
       });
     return signing;
   },
@@ -89,3 +93,17 @@ export const gameCenter = {
     return native.show(kind, null).catch(() => false);
   },
 };
+
+// Oyuncu cihazın Ayarlar bölümünden giriş yapıp oyuna dönerse durum kendiliğinden
+// güncellenir (iOS'ta giriş penceresi bir kez kapatıldıysa tek giriş yolu budur).
+if (native) {
+  const module = native;
+  AppState.addEventListener('change', (state) => {
+    if (state !== 'active' || useGameCenter.getState().signedIn) return;
+    try {
+      if (module.isAuthenticated()) void gameCenter.signIn();
+    } catch {
+      // Modül bu çağrıyı desteklemiyorsa durum bir sonraki girişte güncellenir.
+    }
+  });
+}

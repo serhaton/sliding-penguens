@@ -1,10 +1,11 @@
 /** Kaya: tepesinde kar olan yuvarlak hatlı bir taş. Tuval içinde kullanılır. */
 import { Group, Oval, Path, Skia } from '@shopify/react-native-skia';
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 
 import { BOARD } from './palette';
 
-export function RockSprite({ x, y, size }: { x: number; y: number; size: number }) {
+/** Tahta her hamlede yeniden çizilir; değişmeyen parçalar yeniden kurulmaz. */
+export const RockSprite = memo(function RockSprite({ x, y, size }: { x: number; y: number; size: number }) {
   const shapes = useMemo(() => {
     const body = Skia.PathBuilder.Make()
       .moveTo(14, 82).cubicTo(6, 60, 20, 30, 42, 24).cubicTo(60, 18, 84, 34, 88, 60)
@@ -29,4 +30,4 @@ export function RockSprite({ x, y, size }: { x: number; y: number; size: number 
       <Path path={shapes.snow} color={BOARD.snow} />
     </Group>
   );
-}
+});

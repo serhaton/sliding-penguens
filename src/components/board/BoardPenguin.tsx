@@ -6,7 +6,7 @@
  * canlandırır. Zamanlamayı (hangi olay ne zaman) Board yönetir.
  */
 import { Circle, Group, Path, Skia } from '@shopify/react-native-skia';
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
 import {
   Easing,
   useDerivedValue,
@@ -42,7 +42,17 @@ export interface PenguinView {
   nopeTick: number;
 }
 
+/** Bir pengueni hemen kaydırır: (hedef x, hedef y, süre ms; 0 = anında). */
+export type PenguinMover = (x: number, y: number, ms: number) => void;
+
 export interface BoardPenguinProps {
+  id: string;
+  /**
+   * Tahtanın "hemen kaydır" kayıt defteri. Kayma, tahtanın yeniden çizilmesini
+   * beklemeden buradan başlatılır: zayıf telefonlarda yeni sahnenin hazırlanması
+   * 200–300 ms sürüyor ve penguen dokunuştan o kadar sonra kıpırdıyordu.
+   */
+  movers: RefObject<Map<string, PenguinMover>>;
   view: PenguinView;
   cell: number;
   character?: CharacterId;
@@ -66,7 +76,7 @@ const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: '
 /** Buzda kayma: çabuk hızlanır, sabit gider, engelde aniden durur. */
 const SLIDE_EASING = Easing.bezier(0.35, 0, 0.85, 0.9);
 
-export function BoardPenguin({ view, cell, character, costume, color, largeSymbol, hinted, spin, turned = false }: BoardPenguinProps) {
+export const BoardPenguin = memo(function BoardPenguin({ id, movers, view, cell, character, costume, color, largeSymbol, hinted, spin, turned = false }: BoardPenguinProps) {
   const direction = view.dir;
   const px = useSharedValue(view.x);
   const py = useSharedValue(view.y);
@@ -77,15 +87,36 @@ export function BoardPenguin({ view, cell, character, costume, color, largeSymbo
   /** Yön değişince ok kısa bir an büyür: dönüş gözden kaçmasın. */
   const arrowPop = useSharedValue(0);
 
+  /** Penguenin gitmekte olduğu (ya da durduğu) hücre: aynı hedefe ikinci kez başlatılmaz. */
+  const target = useRef({ x: view.x, y: view.y });
+  const moveTo = useCallback<PenguinMover>(
+    (x, y, ms) => {
+      if (target.current.x === x && target.current.y === y) return;
+      target.current = { x, y };
+      if (ms > 0) {
+        px.set(withTiming(x, { duration: ms, easing: SLIDE_EASING }));
+        py.set(withTiming(y, { duration: ms, easing: SLIDE_EASING }));
+      } else {
+        px.set(x);
+        py.set(y);
+      }
+    },
+    [px, py],
+  );
+
   useEffect(() => {
-    if (view.moveMs > 0) {
-      px.set(withTiming(view.x, { duration: view.moveMs, easing: SLIDE_EASING }));
-      py.set(withTiming(view.y, { duration: view.moveMs, easing: SLIDE_EASING }));
-    } else {
-      px.set(view.x);
-      py.set(view.y);
-    }
-  }, [view.x, view.y, view.moveMs, px, py]);
+    const registry = movers.current;
+    registry.set(id, moveTo);
+    return () => {
+      if (registry.get(id) === moveTo) registry.delete(id);
+    };
+  }, [id, movers, moveTo]);
+
+  // Tahta kaymayı çoğunlukla önceden başlatmıştır; burası geri al, sıfırlama ve
+  // yeni dalga gibi doğrudan konum değişikliklerini uygular.
+  useEffect(() => {
+    moveTo(view.x, view.y, view.moveMs);
+  }, [view.x, view.y, view.moveMs, moveTo]);
 
   useEffect(() => {
     // Igloya girerken küçülerek kaybolur; yeni dalgada esneyerek belirir.
@@ -197,4 +228,4 @@ export function BoardPenguin({ view, cell, character, costume, color, largeSymbo
       )}
     </Group>
   );
-}
+});

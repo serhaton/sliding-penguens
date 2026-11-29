@@ -1,34 +1,22 @@
 /**
  * Bütün ekranların zemini: yumuşak gökyüzü geçişi, kutup ışığı, iki kar tepesi
- * ve yavaş düşen kar. Tamamı Skia ile çizilir; görsel dosyası yok.
+ * ve yavaş düşen kar.
  *
- * Kar taneleri tek bir yol (path) olarak her karede UI iş parçacığında yeniden
- * kurulur: React yeniden çizimi olmaz, 60 fps'i yormaz.
+ * Zemin (gökyüzü, ışıklar, tepeler) Skia ile BİR KEZ çizilir. Kar taneleri ise
+ * tuvalin dışında, sistemin kendi animasyon motoruyla (native driver) hareket
+ * eden küçük görünümlerdir: tam ekran tuvali her karede yeniden çizmek zayıf
+ * telefonlarda tek başına ana iş parçacığının yarısından fazlasını yiyordu
+ * (Galaxy A21'de %64; bkz. services/graphics.ts).
+ *
+ * Kar yalnızca ekran odaktayken düşer; hafif grafik modunda taneler sabit durur.
  */
-import {
-  Canvas,
-  Circle,
-  Group,
-  LinearGradient,
-  Path,
-  RadialGradient,
-  Rect,
-  Skia,
-  vec,
-} from '@shopify/react-native-skia';
-import { useMemo } from 'react';
-import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
-import { useDerivedValue } from 'react-native-reanimated';
+import { Canvas, Circle, Group, LinearGradient, Path, RadialGradient, Rect, Skia, vec } from '@shopify/react-native-skia';
+import { memo, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { useSceneClock } from '@/components/sceneClock';
+import { SceneFocus } from '@/components/sceneClock';
+import { useLightGraphics } from '@/services/graphics';
 import { useTheme } from '@/theme';
-
-/**
- * Kar yavaş düşer: Android'de saniyede ~30 kare yeter. Tam ekran tuvali her
- * karede (120 Hz ekranda saniyede 120 kez) yeniden çizmek orta sınıf telefonlarda
- * kaydırmayı ve geçişleri takıltır.
- */
-const FRAME_MS = Platform.OS === 'android' ? 32 : 0;
 
 interface Flake {
   /** Yatay konum (0–1). */
@@ -58,10 +46,15 @@ function makeFlakes(count: number, seed: number): Flake[] {
   }));
 }
 
+/** Salınım eğrisinin örnek noktaları: düşüş boyunca iki tam sağ-sol turu. */
+const SWAY_STEPS = 16;
+const SWAY_INPUT = Array.from({ length: SWAY_STEPS + 1 }, (_, i) => i / SWAY_STEPS);
+
 export function SnowBackground({ flakeCount = 36 }: { flakeCount?: number }) {
   const { colors, isNight } = useTheme();
   const { width, height } = useWindowDimensions();
-  const clock = useSceneClock(FRAME_MS);
+  const focused = useContext(SceneFocus);
+  const light = useLightGraphics();
   const flakes = useMemo(() => makeFlakes(flakeCount, 7), [flakeCount]);
 
   // Tepeler sabit; yalnızca ekran boyutu değişince yeniden kurulur.
@@ -85,51 +78,129 @@ export function SnowBackground({ flakeCount = 36 }: { flakeCount?: number }) {
     return { farHill: far, nearHill: near };
   }, [width, height]);
 
-  const snow = useDerivedValue(() => {
-    const t = clock.value;
-    const builder = Skia.PathBuilder.Make();
-    for (const f of flakes) {
-      const progress = (t / f.period + f.phase) % 1;
-      const y = progress * (height + 20) - 10;
-      const x = f.x * width + Math.sin(progress * Math.PI * 4 + f.phase * 10) * f.sway;
-      builder.addCircle(x, y, f.radius);
-    }
-    return builder.detach();
-  });
-
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Rect x={0} y={0} width={width} height={height}>
-        <LinearGradient
-          start={vec(0, 0)}
-          end={vec(0, height)}
-          colors={[colors.bgTop, colors.bgBottom]}
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Canvas style={StyleSheet.absoluteFill}>
+        <Rect x={0} y={0} width={width} height={height}>
+          <LinearGradient start={vec(0, 0)} end={vec(0, height)} colors={[colors.bgTop, colors.bgBottom]} />
+        </Rect>
+
+        {/* Kutup ışığı: üstte çok hafif iki renk lekesi. */}
+        <Group opacity={isNight ? 0.35 : 0.3}>
+          <Circle cx={width * 0.15} cy={height * 0.1} r={width * 0.6}>
+            <RadialGradient
+              c={vec(width * 0.15, height * 0.1)}
+              r={width * 0.6}
+              colors={[colors.auroraGreen, `${colors.auroraGreen}00`]}
+            />
+          </Circle>
+          <Circle cx={width * 0.9} cy={height * 0.22} r={width * 0.55}>
+            <RadialGradient
+              c={vec(width * 0.9, height * 0.22)}
+              r={width * 0.55}
+              colors={[colors.auroraPurple, `${colors.auroraPurple}00`]}
+            />
+          </Circle>
+        </Group>
+
+        <Path path={farHill} color={colors.hillFar} />
+        <Path path={nearHill} color={colors.hillNear} />
+      </Canvas>
+
+      {flakes.map((flake, i) => (
+        <SnowFlake
+          key={i}
+          flake={flake}
+          width={width}
+          height={height}
+          falling={focused && !light}
+          // İnce mavi kenar: gündüz zemininde de seçilir.
+          color={colors.snow}
+          edge={colors.snowEdge}
+          opacity={isNight ? 0.7 : 1}
         />
-      </Rect>
-
-      {/* Kutup ışığı: üstte çok hafif iki renk lekesi. */}
-      <Group opacity={isNight ? 0.35 : 0.3}>
-        <Circle cx={width * 0.15} cy={height * 0.1} r={width * 0.6}>
-          <RadialGradient
-            c={vec(width * 0.15, height * 0.1)}
-            r={width * 0.6}
-            colors={[colors.auroraGreen, `${colors.auroraGreen}00`]}
-          />
-        </Circle>
-        <Circle cx={width * 0.9} cy={height * 0.22} r={width * 0.55}>
-          <RadialGradient
-            c={vec(width * 0.9, height * 0.22)}
-            r={width * 0.55}
-            colors={[colors.auroraPurple, `${colors.auroraPurple}00`]}
-          />
-        </Circle>
-      </Group>
-
-      <Path path={farHill} color={colors.hillFar} />
-      <Path path={nearHill} color={colors.hillNear} />
-      {/* Önce ince mavi kenar, üstüne beyaz dolgu: gündüz zemininde de seçilir. */}
-      <Path path={snow} color={colors.snowEdge} style="stroke" strokeWidth={1} />
-      <Path path={snow} color={colors.snow} opacity={isNight ? 0.7 : 1} />
-    </Canvas>
+      ))}
+    </View>
   );
 }
+
+const SnowFlake = memo(function SnowFlake({
+  flake,
+  width,
+  height,
+  falling,
+  color,
+  edge,
+  opacity,
+}: {
+  flake: Flake;
+  width: number;
+  height: number;
+  falling: boolean;
+  color: string;
+  edge: string;
+  opacity: number;
+}) {
+  /** Düşüşün neresinde (0 = ekranın üstü, 1 = altı). Durunca kaldığı yerde bekler. */
+  const [progress] = useState(() => new Animated.Value(flake.phase));
+  const at = useRef(flake.phase);
+
+  useEffect(() => {
+    if (!falling) return;
+    let stopped = false;
+    const fall = (from: number) => {
+      progress.setValue(from);
+      Animated.timing(progress, {
+        toValue: 1,
+        duration: flake.period * (1 - from),
+        easing: Easing.linear,
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (finished && !stopped) fall(0);
+      });
+    };
+    fall(at.current);
+    return () => {
+      stopped = true;
+      progress.stopAnimation((value) => {
+        at.current = value >= 1 ? 0 : value;
+      });
+    };
+  }, [falling, flake.period, progress]);
+
+  const transform = useMemo(
+    () => [
+      { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-10, height + 10] }) },
+      {
+        translateX: progress.interpolate({
+          inputRange: SWAY_INPUT,
+          outputRange: SWAY_INPUT.map((p) => Math.sin(p * Math.PI * 4 + flake.phase * 10) * flake.sway),
+        }),
+      },
+    ],
+    [progress, height, flake.phase, flake.sway],
+  );
+
+  const size = flake.radius * 2;
+  return (
+    <Animated.View
+      style={[
+        styles.flake,
+        {
+          left: flake.x * width - flake.radius,
+          width: size,
+          height: size,
+          borderRadius: flake.radius,
+          backgroundColor: color,
+          borderColor: edge,
+          opacity,
+          transform,
+        },
+      ]}
+    />
+  );
+});
+
+const styles = StyleSheet.create({
+  flake: { position: 'absolute', top: 0, borderWidth: StyleSheet.hairlineWidth },
+});

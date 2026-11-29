@@ -5,9 +5,11 @@
  *   <Penguin character="piti" direction="left" mood="happy" pose="idle" size={160} />
  */
 import { Canvas } from '@shopify/react-native-skia';
+import { useContext } from 'react';
 import { Pressable } from 'react-native';
 import { useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
+import { SceneFocus } from '@/components/sceneClock';
 import { haptics } from '@/services/haptics';
 
 import { PenguinSprite } from './PenguinSprite';
@@ -36,6 +38,8 @@ const PAD_SIDE = 0.15;
 export function Penguin({ size = 160, interactive = true, label, onPress, ...look }: PenguinProps) {
   /** 0 = yerde, 1 = zıplamanın tepe noktası. */
   const hop = useSharedValue(0);
+  // Tuvalin içi ayrı bir React ağacı: ekranın odak bilgisi içeride yeniden sağlanır.
+  const focused = useContext(SceneFocus);
 
   const canvas = (
     <Canvas
@@ -46,7 +50,9 @@ export function Penguin({ size = 160, interactive = true, label, onPress, ...loo
         marginHorizontal: -size * PAD_SIDE,
       }}
     >
-      <PenguinSprite x={size * PAD_SIDE} y={size * PAD_TOP} size={size} hop={hop} {...look} />
+      <SceneFocus.Provider value={focused}>
+        <PenguinSprite x={size * PAD_SIDE} y={size * PAD_TOP} size={size} hop={hop} {...look} />
+      </SceneFocus.Provider>
     </Canvas>
   );
 

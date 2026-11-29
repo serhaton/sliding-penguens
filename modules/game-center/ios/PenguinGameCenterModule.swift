@@ -9,6 +9,22 @@ import GameKit
 /// İleride (1.1) online düello için sıra tabanlı maçlar da bu modüle eklenecek.
 public class PenguinGameCenterModule: Module {
   private let dashboardDelegate = DashboardDelegate()
+  /// Sonucu bekleyen giriş çağrıları: hepsi aynı sonuçla birlikte kapanır.
+  private var authWaiters: [Promise] = []
+  /// Sistemin giriş penceresi şu an ekranda mı?
+  private var authSheetShowing = false
+
+  /// Bekleyen bütün giriş çağrılarını oyuncunun şu anki durumuyla kapatır.
+  private func settleAuth() {
+    let player = GKLocalPlayer.local
+    var result: [String: Any] = ["authenticated": player.isAuthenticated]
+    if player.isAuthenticated {
+      result["alias"] = player.alias
+    }
+    let waiters = authWaiters
+    authWaiters = []
+    waiters.forEach { $0.resolve(result) }
+  }
 
   public func definition() -> ModuleDefinition {
     Name("PenguinGameCenter")
@@ -26,29 +42,35 @@ public class PenguinGameCenterModule: Module {
 
     // Giriş. Oyuncu cihazda Game Center'a girmişse sessizce tamamlanır;
     // girmemişse sistemin giriş penceresi açılır. Sonuç bir kez bildirilir.
+    //
+    // GameKit, oyuncu giriş penceresini bir kez kapattıktan sonra aynı açılışta
+    // bloğu yeniden atasak da pencereyi bir daha açmaz ve bloğu çağırmayabilir.
+    // O durumda çağrı sonsuza dek beklemesin diye kısa bir süre sonra "giriş
+    // yok" olarak kapatılır (oyuncuya cihaz Ayarları'ndan giriş yapması söylenir).
     AsyncFunction("authenticate") { (promise: Promise) in
-      var settled = false
-      let finish = {
-        guard !settled else { return }
-        settled = true
-        let player = GKLocalPlayer.local
-        var result: [String: Any] = ["authenticated": player.isAuthenticated]
-        if player.isAuthenticated {
-          result["alias"] = player.alias
-        }
-        promise.resolve(result)
+      self.authWaiters.append(promise)
+      if GKLocalPlayer.local.isAuthenticated {
+        self.settleAuth()
+        return
       }
       GKLocalPlayer.local.authenticateHandler = { [weak self] viewController, _ in
+        guard let self else { return }
         if let viewController {
-          guard let presenter = self?.appContext?.utilities?.currentViewController() else {
-            finish()
+          guard let presenter = self.appContext?.utilities?.currentViewController() else {
+            self.settleAuth()
             return
           }
           // Giriş penceresi kapanınca sistem bu bloğu yeniden çağırır.
+          self.authSheetShowing = true
           presenter.present(viewController, animated: true)
           return
         }
-        finish()
+        self.authSheetShowing = false
+        self.settleAuth()
+      }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+        guard let self, !self.authSheetShowing else { return }
+        self.settleAuth()
       }
     }.runOnQueue(.main)
 

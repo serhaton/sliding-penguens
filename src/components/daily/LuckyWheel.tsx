@@ -7,7 +7,9 @@
  * ibrenin altındadır; i. dilimi ibreye getirmek için çark -i × dilim açısı
  * kadar döner. Yazılar dilim ibredeyken düz okunacak şekilde durur.
  */
-import { Canvas, Circle, Group, Line, Path, Rect, RoundedRect, Skia, Text, useClock, useFont, vec } from '@shopify/react-native-skia';
+import { Canvas, Circle, Group, Line, Path, Rect, RoundedRect, Skia, Text, useFont, vec } from '@shopify/react-native-skia';
+
+import { useSceneClock } from '@/components/sceneClock';
 import { useMemo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
@@ -43,7 +45,8 @@ export interface LuckyWheelProps {
 }
 
 export function LuckyWheel({ size, rotation }: LuckyWheelProps) {
-  const clock = useClock();
+  // Işıklar 420 ms'de bir yanıp söner: saat her karede değil, o sıklıkta tıklar.
+  const clock = useSceneClock(200);
   const font = useFont(require('@expo-google-fonts/nunito/900Black/Nunito_900Black.ttf'), 17);
   const bigFont = useFont(require('@expo-google-fonts/nunito/900Black/Nunito_900Black.ttf'), 21);
 

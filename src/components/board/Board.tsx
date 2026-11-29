@@ -10,7 +10,7 @@
  */
 import { Canvas, Group, RoundedRect } from '@shopify/react-native-skia';
 import { Icon } from '@/components/ui/Icon';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, type GestureResponderEvent } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -24,6 +24,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { PenguinSprite } from '@/components/penguin';
+import { SceneFocus } from '@/components/sceneClock';
 
 import type { CharacterId } from '@/data/characters';
 import type { Avatar } from '@/game/avatar';
@@ -34,7 +35,7 @@ import { audio, type SoundName } from '@/services/audio';
 import { haptics } from '@/services/haptics';
 import { isTablet, s } from '@/theme';
 
-import { BoardPenguin, type PenguinView } from './BoardPenguin';
+import { BoardPenguin, type PenguinMover, type PenguinView } from './BoardPenguin';
 import { IglooSprite } from './IglooSprite';
 import { RockSprite } from './RockSprite';
 import { SnowTrail } from './SnowTrail';
@@ -126,6 +127,7 @@ export function Board({
   onTapPenguin,
   onFinished,
 }: BoardProps) {
+  const focused = useContext(SceneFocus);
   const cols = state.width;
   const rows = state.height;
   const cell = Math.max(24, Math.floor(Math.min(maxWidth / (cols + 0.5), maxHeight / (rows + 0.9), MAX_CELL)));
@@ -160,6 +162,8 @@ export function Board({
 
   /** Bekleyen zamanlayıcılar; sıfırlamada ve ekrandan çıkarken iptal edilir. */
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  /** Penguenleri hemen kaydıran işlevler (bkz. BoardPenguin.movers). */
+  const movers = useRef(new Map<string, PenguinMover>());
   /** Kayma sürerken yeni dokunuş alınmaz. */
   const busyUntil = useRef(0);
   const stateRef = useRef(state);
@@ -292,7 +296,8 @@ export function Board({
     const ms = slideMs(slide.distance);
     busyUntil.current = Date.now() + ms;
 
-    // 1) Kayma başlar.
+    // 1) Kayma başlar: animasyon hemen, yeniden çizim beklenmeden.
+    movers.current.get(id)?.(slide.to.x, slide.to.y, ms);
     patch(id, { x: slide.to.x, y: slide.to.y, moveMs: ms, pose: 'slide', mood: 'excited' });
     setTrail({ id: signal.id, from: slide.from, to: slide.to, ms });
     sfx('tap');
@@ -394,11 +399,14 @@ export function Board({
 
   return (
     <Pressable
-      onPress={handlePress}
+      // Parmak değdiği anda: kalkmasını beklemek her hamleye fark edilir bir gecikme ekler.
+      onPressIn={handlePress}
       accessibilityRole="none"
       style={{ width: cols * cell + padX * 2, height: rows * cell + padTop + padBottom }}
     >
       <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+        {/* Tuvalin içi ayrı bir React ağacı: odak bilgisi içeride yeniden sağlanır. */}
+        <SceneFocus.Provider value={focused}>
         <RoundedRect
           x={padX - cell * 0.1}
           y={padTop - cell * 0.1}
@@ -484,6 +492,8 @@ export function Board({
             return (
               <BoardPenguin
                 key={p.id}
+                id={p.id}
+                movers={movers}
                 view={view}
                 cell={cell}
                 character={teamLooks?.[p.team]?.character ?? (defs.get(p.id)?.character as CharacterId | undefined)}
@@ -497,6 +507,7 @@ export function Board({
             );
           })}
         </BoardLayer>
+        </SceneFocus.Provider>
       </Canvas>
 
       {showHand && hinted && !hinted.gone && (

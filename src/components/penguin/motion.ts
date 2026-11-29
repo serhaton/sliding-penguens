@@ -32,14 +32,6 @@ export interface Motion {
   blush: number;
 }
 
-/** Dinlenme duruşu: hareketsiz çizimde (gardırop önizlemeleri) kullanılır. */
-export const REST: Motion = {
-  ty: 0, rot: 0, sx: 1, sy: 1,
-  lookX: 0, lookY: 0, eyeOpen: 1,
-  wingL: 0, wingR: 0, footL: 0, footR: 0,
-  mouth: 0, blush: 1,
-};
-
 const TAU = Math.PI * 2;
 
 /** 0–1 arası bir "pencere": her `every` ms'de bir `length` ms sürer; dışında -1. */
@@ -47,6 +39,19 @@ function windowPhase(t: number, every: number, length: number, offset = 0): numb
   'worklet';
   const p = ((t + offset) % every) / length;
   return p < 1 ? p : -1;
+}
+
+// Sıra önemli: bir worklet, yalnızca kendisinden ÖNCE tanımlanmış worklet'leri UI iş
+// parçacığında çağırabilir (sonra tanımlananlar yakalanırken henüz worklet değildir).
+/** Dokunma zıplaması: her şeyin üstüne biner. */
+function applyHop(m: Motion, hop: number): void {
+  'worklet';
+  if (hop <= 0) return;
+  m.ty -= hop * 14;
+  m.sx -= hop * 0.05;
+  m.sy += hop * 0.07;
+  m.wingL = Math.max(m.wingL, hop * 0.9);
+  m.wingR = Math.max(m.wingR, hop * 0.9);
 }
 
 export function computeMotion(t: number, personality: Personality, pose: Pose, hop: number): Motion {
@@ -150,13 +155,24 @@ export function computeMotion(t: number, personality: Personality, pose: Pose, h
     m.ty += -1.5 * Math.abs(Math.sin((t / 560) * TAU));
   }
 
-  // --- Dokunma zıplaması: her şeyin üstüne biner ---
-  if (hop > 0) {
-    m.ty -= hop * 14;
-    m.sx -= hop * 0.05;
-    m.sy += hop * 0.07;
-    m.wingL = Math.max(m.wingL, hop * 0.9);
-    m.wingR = Math.max(m.wingR, hop * 0.9);
-  }
+  applyHop(m, hop);
+  return m;
+}
+
+/**
+ * Dinlenme duruşu: hareketsiz çizimde (gardırop önizlemeleri, hafif grafik
+ * modu) kullanılır. Saat ilerlemez; yalnızca dokunma zıplaması işler.
+ */
+export function restMotion(personality: Personality, pose: Pose, hop: number): Motion {
+  'worklet';
+  // Uyuyan penguen: gözler kapalı, nefes ortasında.
+  if (pose === 'sleep') return computeMotion(0, personality, pose, hop);
+  const m: Motion = {
+    ty: 0, rot: 0, sx: 1, sy: 1,
+    lookX: 0, lookY: 0, eyeOpen: 1,
+    wingL: 0, wingR: 0, footL: 0, footR: 0,
+    mouth: 0, blush: 1,
+  };
+  applyHop(m, hop);
   return m;
 }

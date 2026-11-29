@@ -10,17 +10,18 @@
 import { Circle, Group, LinearGradient, Line, Oval, Path, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 import { Platform } from 'react-native';
-import { useDerivedValue, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import { SymbolMark, symbolPath } from '@/components/board/symbols';
 import { useSceneClock } from '@/components/sceneClock';
+import { useLightGraphics } from '@/services/graphics';
 import { characterForColor, characters, type SymbolKind } from '@/data/characters';
 import type { Direction } from '@/engine/types';
 import { penguinColors } from '@/theme/colors';
 
 import { HairLayer, HatLayer, SCARF_GRADIENTS } from './costumes';
 import { Face } from './Face';
-import { computeMotion, REST, type Motion } from './motion';
+import { computeMotion, restMotion, type Motion } from './motion';
 import { INK } from './palette';
 import type { Costume, Mood, PenguinSpriteProps, Pose } from './types';
 
@@ -47,19 +48,22 @@ const FRAME_MS = Platform.OS === 'android' ? 15 : 0;
 
 export function PenguinSprite(props: PenguinSpriteProps) {
   if (props.clock) return <Sprite {...props} clock={props.clock} />;
-  return props.still ? <StillSprite {...props} /> : <ClockedSprite {...props} />;
+  return <SelfClockedSprite {...props} />;
 }
 
-/** Kendi saatini kuran penguen: ekran odakta değilken durur. */
-function ClockedSprite(props: PenguinSpriteProps) {
-  const clock = useSceneClock(FRAME_MS);
-  return <Sprite {...props} clock={clock} />;
-}
-
-/** Hareketsiz penguen: saat hiç ilerlemez, tuval bir kez çizilir. */
-function StillSprite(props: PenguinSpriteProps) {
-  const clock = useSharedValue(0);
-  return <Sprite {...props} clock={clock} />;
+/**
+ * Kendi saatini kuran penguen. Saat ekran odakta değilken durur. `still`
+ * verildiyse ya da hafif grafik modundaysa penguen beklerken de durur: saat
+ * yalnızca gerçekten hareket eden pozlarda (kayma, dans, el sallama) ve
+ * sersemlemede (dönen yıldızlar) ilerler.
+ */
+function SelfClockedSprite(props: PenguinSpriteProps) {
+  const light = useLightGraphics();
+  const calm = props.still || light;
+  const lively = props.pose === 'slide' || props.pose === 'dance' || props.pose === 'wave' || props.mood === 'oops';
+  const resting = calm && !lively;
+  const clock = useSceneClock(FRAME_MS, !resting);
+  return <Sprite {...props} clock={clock} still={resting} />;
 }
 
 function Sprite({
@@ -84,7 +88,9 @@ function Sprite({
   const personality = who.personality;
 
   const motion = useDerivedValue<Motion>(() =>
-    still ? REST : computeMotion(clock.value, personality, pose, hop ? hop.value : 0),
+    still
+      ? restMotion(personality, pose, hop ? hop.value : 0)
+      : computeMotion(clock.value, personality, pose, hop ? hop.value : 0),
   );
 
   const placement = [{ translateX: x }, { translateY: y }, { scale: size / 100 }];

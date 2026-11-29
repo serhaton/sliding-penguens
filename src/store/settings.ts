@@ -8,6 +8,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { LanguagePreference } from '@/i18n/locale';
+import type { GraphicsPreference } from '@/services/graphics';
 import { zustandKvStorage } from '@/services/storage';
 import type { ThemePreference } from '@/theme';
 
@@ -22,6 +23,8 @@ export interface SettingsState {
   language: LanguagePreference;
   /** 'system' → cihazın açık/koyu ayarını izle. */
   theme: ThemePreference;
+  /** 'system' → cihazın gücüne göre seç (zayıf cihazlarda hafif). */
+  graphics: GraphicsPreference;
   music: boolean;
   sfx: boolean;
   haptics: boolean;
@@ -47,6 +50,7 @@ export interface SettingsState {
 
   setLanguage: (language: LanguagePreference) => void;
   setTheme: (theme: ThemePreference) => void;
+  setGraphics: (graphics: GraphicsPreference) => void;
   toggle: (key: 'music' | 'sfx' | 'haptics' | 'largeSymbols') => void;
   markIntroSeen: (mechanic: string) => void;
   /** Bütün tanıtımları yeniden gösterilecek hâle getirir (geliştirici aracı). */
@@ -65,6 +69,7 @@ export const useSettings = create<SettingsState>()(
     (set) => ({
       language: 'system',
       theme: 'system',
+      graphics: 'system',
       music: true,
       sfx: true,
       haptics: true,
@@ -78,6 +83,7 @@ export const useSettings = create<SettingsState>()(
 
       setLanguage: (language) => set({ language }),
       setTheme: (theme) => set({ theme }),
+      setGraphics: (graphics) => set({ graphics }),
       toggle: (key) => set((s) => ({ [key]: !s[key] })),
       markIntroSeen: (mechanic) =>
         set((s) => (s.seenIntros.includes(mechanic) ? s : { seenIntros: [...s.seenIntros, mechanic] })),
@@ -92,9 +98,10 @@ export const useSettings = create<SettingsState>()(
       name: 'settings.v1',
       storage: createJSONStorage(() => zustandKvStorage),
       // Yalnızca veriyi sakla; fonksiyonlar her açılışta yeniden kurulur.
-      partialize: ({ language, theme, music, sfx, haptics, largeSymbols, seenIntros, firstRunDone, tourDone, firstRunAt, counters, duelMatches }) => ({
+      partialize: ({ language, theme, graphics, music, sfx, haptics, largeSymbols, seenIntros, firstRunDone, tourDone, firstRunAt, counters, duelMatches }) => ({
         language,
         theme,
+        graphics,
         music,
         sfx,
         haptics,

@@ -43,6 +43,9 @@ export default function HomeScreen() {
   const daily = useDaily();
   const avatar = useAvatar();
   const [giftOpen, setGiftOpen] = useState(!giftDismissed);
+  /** Orta alanın (penguen + başlık) ve başlığın ölçülen yükseklikleri. */
+  const [heroHeight, setHeroHeight] = useState(0);
+  const [markHeight, setMarkHeight] = useState(0);
   const progress = useProgress();
   const firstRunDone = useSettings((s) => s.firstRunDone);
   const markFirstRunDone = useSettings((s) => s.markFirstRunDone);
@@ -83,6 +86,14 @@ export default function HomeScreen() {
     });
   }, [tourDone, giftShowing, progress.fresh, adsDue]);
 
+  // Penguen, başlıkla birlikte orta alana sığacak boyda çizilir. Kareye yakın
+  // geniş ekranlarda (katlanır telefonların iç ekranı) tablet ölçüsü sığmaz ve
+  // başlık Oyna düğmesinin altında kalırdı; boy bu yüzden ölçülen yükseklikten hesaplanır.
+  const penguinBase = isTablet ? s(300) : 190;
+  const penguinRoom = heroHeight - markHeight - s(24);
+  const penguinSize =
+    heroHeight > 0 && markHeight > 0 ? Math.round(Math.max(96, Math.min(penguinBase, penguinRoom * 0.86))) : 0;
+
   return (
     <Screen>
       {/* Üst köşeler */}
@@ -104,10 +115,14 @@ export default function HomeScreen() {
       </View>
 
       {/* Penguen + başlık */}
-      <View style={styles.hero}>
-        {/* Profilde seçilen penguen, kostümleriyle. */}
-        <Penguin character={avatar.character} costume={avatar.costume} size={isTablet ? s(300) : 190} label={t('app.name')} />
-        <Wordmark text={t('app.name')} accessibilityRole="header" />
+      <View style={styles.hero} onLayout={(e) => setHeroHeight(e.nativeEvent.layout.height)}>
+        {/* Profilde seçilen penguen, kostümleriyle. Boyu ölçülen alana göre seçilir (bkz. penguinSize). */}
+        {penguinSize > 0 && (
+          <Penguin character={avatar.character} costume={avatar.costume} size={penguinSize} label={t('app.name')} />
+        )}
+        <View onLayout={(e) => setMarkHeight(e.nativeEvent.layout.height)}>
+          <Wordmark text={t('app.name')} accessibilityRole="header" />
+        </View>
       </View>
 
       {/* Ana eylemler: başparmağın rahat ulaştığı alt bölge */}

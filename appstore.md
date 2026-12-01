@@ -405,52 +405,54 @@ After purchase, the card in the Shop shows as owned. The purchase can be restore
 | Contact email | `serhaton@gmail.com` |
 | Contact phone | Kendi numaran |
 
-Notes (3989 karakter; sınır 4000):
+Notes (1.1.1 için; 3794 karakter; sınır 4000). Ekran kaydı eklenmiyor.
 
 ```
-Pengolo is a sliding puzzle game. No account, no login, no server of our own; no setup is needed to review it.
+Pengolo is a sliding puzzle game. No account, login or server of our own; no setup is needed to review it.
 
-1. SCREEN RECORDING
-A recording from a physical iPhone is attached. It starts with launching the app and shows levels, a duel, the wardrobe, and the Shop with the purchases and "Restore purchases". It was made on a device that already had progress, so the tracking prompt (see PERMISSIONS) does not appear in it. No ads in it: see ADS.
+WHAT CHANGED SINCE 1.1.0 (this is 1.1.1)
+- Fix: signing in to Game Center from Settings could leave the game waiting forever if the sign-in sheet was dismissed. The row now shows "Signing in…" and always recovers.
+- Penguins start sliding on touch-down instead of touch-up.
+- Settings: new "Graphics" option (Auto / Light / Full). Light turns off the falling snow and idle animations. Settings rows are reordered: sound, language, theme, graphics first.
+- Smoother wardrobe and screen transitions.
+- Store page only: the App Store text is now also in Spanish, German, French, Italian, Portuguese (Brazil), Russian, Japanese and Korean. The game itself is still in English and Turkish only, and each of those descriptions says so. Screenshots and previews are unchanged.
+No new permissions, SDKs, purchases or external links.
 
-2. TESTED ON
+1. TESTED ON
 Devices: iPhone 16, iOS 27.2; iPad Air (5th generation), iPadOS 27.2.1.
-Simulators: iPhone 16 Pro Max, iOS 18.6; iPad Pro 13-inch (M4), iPadOS 18.6.
+Simulators: iPhone 17 and 17 Pro Max, iOS 26.2; iPad Pro 13-inch (M5), iPadOS 26.2.
 
-3. WHAT THE APP IS AND WHO IT IS FOR
-A casual puzzle game for a general audience. Not directed at children under 13; not in the Kids category. 90 adventure levels, a daily puzzle, and duels for two players on one device or against the computer.
+2. WHAT THE APP IS
+A casual puzzle game for a general audience. Not directed at children under 13; not in Kids. 90 adventure levels, a daily puzzle, and duels for two on one device or against the computer.
 
-4. HOW TO USE IT
-Tap a penguin and it slides the way it is facing until it hits something. Get every penguin into the igloo of its own colour. Level 1 starts on first launch and teaches this without text.
-From the home screen: Play (adventure), Duel, flame icon top left (Daily: daily puzzle and lucky wheel), penguin portrait bottom left ("My penguin" on iPad: wardrobe, achievements), map icon bottom centre, bag icon bottom right ("Shop" on iPad), gear top right (language, theme, music and sound, larger symbols, Game Center, privacy policy).
+3. HOW TO USE IT
+Tap a penguin and it slides the way it faces until it hits something. Get every penguin into the igloo of its own colour. On first launch the tour opens (tap "Skip" to pass it), then level 1 teaches the move without text.
+Home screen: Play, Duel, the button top left (Daily: puzzle and lucky wheel), penguin portrait bottom left (wardrobe, achievements, Game Center), Map bottom centre, bag bottom right (Shop), gear top right (sound, language, theme, graphics, larger symbols, Game Center, tour, privacy policy).
 
-5. EXTERNAL SERVICES
-- Google AdMob (Google Mobile Ads SDK, with Google's consent message where required): ads.
+4. EXTERNAL SERVICES
+- Google AdMob (with Google's consent message where required): ads.
 - Apple StoreKit: six in-app purchases.
-- Apple Game Center: leaderboards and achievements (optional).
-- Apple iCloud key-value storage: the player's progress and purchases, so they survive a reinstall. We cannot access this data.
+- Apple Game Center: optional; 18 achievements and 3 leaderboards.
+- Apple iCloud key-value storage: progress and purchases, so they survive a reinstall. We cannot access this data.
 No analytics SDK, backend, accounts or AI services.
 
-6. REGIONS
-The app works the same in every region. English and Turkish; follows the device language (changeable in Settings).
-
-7. CONTENT AND RIGHTS
-Not a regulated field. All artwork, levels and sounds were made for this game by the developer. No third-party or licensed material, no user-generated content, no chat. The only link that leaves the app is "Privacy policy" in Settings, which opens in Safari; apart from that, the only way out is tapping an ad.
+5. REGIONS AND CONTENT
+Works the same everywhere. The game is in English and Turkish; on devices set to another language it runs in English.
+All artwork, levels and sounds were made by the developer. No licensed material, user content or chat. The only ways out of the app are "Privacy policy" in Settings (opens Safari) and ads.
 
 IN-APP PURCHASES
-All six are in the Shop: three consumable coin packs and three non-consumables (Welcome Pack, Aurora Bundle, No Ads). The Welcome Pack is a one-time offer shown only during the first 48 hours after first launch; reinstall the app if it is no longer visible. "Restore purchases" is at the bottom of the Shop. Coins buy cosmetic outfits only; no purchase unlocks levels or makes puzzles easier.
+All six are in the Shop: three consumable coin packs and three non-consumables (Welcome Pack, Aurora Bundle, No Ads). The Welcome Pack is shown only during the first 48 hours after first launch; reinstall the app if it is not visible. "Restore purchases" is at the bottom of the Shop. Coins buy cosmetic outfits only.
 
 PERMISSIONS
-Only App Tracking Transparency. On a new install it is asked after level 3 is completed, not at launch. If declined, ads are not personalised and the game works the same. The app does not use the microphone, camera, location, contacts, photos or notifications, and declares no background modes: sound effects and background music play only while the game is in the foreground and respect the silent switch; the music stays off while another app plays audio.
+Only App Tracking Transparency, asked after level 3, not at launch. If declined, the game works the same. No microphone, camera, location, contacts, photos or notifications, and no background modes: audio plays only in the foreground, respects the silent switch, and music stays off while another app plays audio.
 
 ADS
-Ad loading starts after level 3. Ad requests are limited to content rated G (general audiences). Rewarded videos are optional and always started by the player (e.g. the "x2" button on the level-complete card, or one extra wheel spin a day). Full-screen ads can appear between adventure levels after level 8, at most once every two levels; never in duels or the daily puzzle.
-The AdMob ad units are new and the app is not on the App Store yet, so AdMob may answer every request with "no fill". By design, when no ad is available the "x2" and other "watch a video" buttons are not shown and no full-screen ad appears.
+Ad loading starts after level 3; requests are limited to content rated G. Rewarded videos are optional and started by the player ("x2" on the level-complete card, one extra wheel spin a day). Full-screen ads can appear between adventure levels after level 8, at most once every two levels; never in duels or the daily puzzle. The app is in pre-order, so AdMob may return "no fill"; then video buttons are hidden and no ad appears.
 
 LUCKY WHEEL
-One spin a day (Daily > Lucky wheel) gives a few coins or, rarely, a cosmetic outfit. It cannot be bought or spun with coins or money.
+One free spin a day gives coins or, rarely, an outfit. It cannot be bought.
 
-The name on the Home Screen is "Pengolo", the first word of the store name.
+The Home Screen name is "Pengolo", the first word of the store name.
 ```
 
 ### Önceki incelemelerden dersler

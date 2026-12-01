@@ -1,0 +1,124 @@
+{
+  "label": "Français",
+  "support_title": "Assistance — Pengolo",
+  "support_desc": "Les réponses aux questions fréquentes sur Pengolo, et comment nous contacter.",
+  "privacy_title": "Politique de confidentialité — Pengolo",
+  "privacy_desc": "Ce que Pengolo enregistre, ce que son partenaire publicitaire collecte et les choix dont vous disposez.",
+  "badge_alt": "Télécharger dans l’App Store",
+  "languages_label": "Langue",
+  "privacy_note": "Cette page est une traduction fournie pour votre confort. En cas de divergence avec la version anglaise, la version anglaise prévaut.",
+  "title": "Pengolo — un tour du monde en puzzles avec des pingouins",
+  "desc": "Touche un pingouin et il glisse jusqu’à ce que quelque chose l’arrête. Le voyage commence par 90 puzzles en Antarctique ; le reste du monde suivra.",
+  "nav": [
+    "Accueil",
+    "Assistance",
+    "Confidentialité"
+  ],
+  "tagline": "Glisse. Cogne.<br>Rentre à la maison.",
+  "lead": "Un voyage cosy, tout en puzzles, qui commence sur la glace. Touche un pingouin et il glisse jusqu’à ce que quelque chose l’arrête. Ramène tout le monde à la maison, puis mets le cap sur le continent suivant.",
+  "facts": [
+    "90 puzzles",
+    "Puzzle du jour",
+    "Duels à deux joueurs",
+    "Jouable hors ligne",
+    "Thèmes jour et nuit",
+    "Anglais &amp; turc"
+  ],
+  "alt_home": "Écran d’accueil avec un pingouin coiffé d’un bonnet et portant une écharpe arc-en-ciel",
+  "alt_home_night": "Écran d’accueil en thème nuit",
+  "tour_kicker": "Le grand projet",
+  "tour_title": "D’abord l’Antarctique.<br>Ensuite le monde entier.",
+  "tour_lead": "Les pingouins quittent la maison. Les glaciers ne sont que la première étape : chaque continent aura ses paysages, ses couleurs et des puzzles bien à lui. Termine l’Antarctique et la route continue, encore et encore.",
+  "now": "Jouable dès maintenant",
+  "soon": "Bientôt disponible",
+  "stop": "Étape {n}",
+  "places": {
+    "antarctica": {
+      "name": "L’Antarctique",
+      "body": "Là où le voyage commence. Trois épisodes, 90 puzzles : de la glace qui glisse, de la glace fissurée qui ne tient qu’une fois, et des pingouins endormis qui n’attendent qu’un petit coup de coude."
+    },
+    "desert": {
+      "name": "Le désert",
+      "body": "Du sable brûlant, des oasis bien fraîches, une pyramide à l’horizon. Les pingouins dévaleront les dunes sans même enlever leur écharpe."
+    },
+    "europe": {
+      "name": "L’Europe",
+      "body": "Des collines vertes, des tours de pierre, des champs de tulipes. Trouver le bon ordre est encore plus savoureux dans les ruelles étroites."
+    },
+    "americas": {
+      "name": "Les Amériques",
+      "body": "Des canyons rouges et des plaines à perte de vue. Toute une troupe de pingouins en chapeau de cow-boy qui rentre à la maison au coucher du soleil."
+    },
+    "asia": {
+      "name": "L’Asie",
+      "body": "Des cerisiers en fleurs, des sommets enneigés, des temples aux toits rouges. Des puzzles à l’air paisible, qui récompensent ceux qui prennent le temps de réfléchir."
+    },
+    "oceania": {
+      "name": "L’Océanie",
+      "body": "Des palmiers, des îles de corail et le bruit des vagues. L’étape la plus ensoleillée du voyage."
+    }
+  },
+  "tour_note": "Les nouveaux continents arriveront au fil des mises à jour. L’ordre et le contenu des étapes peuvent changer en cours de route.",
+  "how_title": "Comment ça se joue",
+  "features": [
+    {
+      "shot": "02-level",
+      "alt": "Un puzzle avec cinq pingouins sur un plateau de glace",
+      "title": "Un toucher, une glissade",
+      "body": "Les pingouins ne s’arrêtent que lorsqu’ils heurtent quelque chose. Tout le puzzle est dans l’ordre : qui part en premier, qui attend, et qui devient le mur dont un autre a besoin."
+    },
+    {
+      "shot": "03-map",
+      "alt": "La carte de l’Antarctique avec ses niveaux numérotés",
+      "title": "Pas à pas sur la carte",
+      "body": "Chaque continent est une carte, chaque carte compte des dizaines d’étapes. Chaque épisode ajoute une nouvelle règle, montrée en quelques secondes, sans une ligne de texte."
+    },
+    {
+      "shot": "05-cracked",
+      "alt": "Un puzzle avec de la glace fissurée",
+      "title": "La glace qui ne tient qu’une fois",
+      "body": "La glace fissurée se change en eau derrière toi. Parfois, c’est un piège. Parfois, la briser exprès est toute l’astuce."
+    },
+    {
+      "shot": "06-sleepy",
+      "alt": "Un puzzle avec un pingouin endormi",
+      "title": "Réveille les dormeurs",
+      "body": "Un pingouin endormi n’est qu’un obstacle tant que personne ne le heurte. Une fois réveillé, il a lui aussi une maison à rejoindre."
+    },
+    {
+      "shot": "07-duel",
+      "alt": "Un duel contre l’ordinateur",
+      "title": "Des duels sur un seul téléphone",
+      "body": "Affronte un ami en face à face sur le même appareil, ou mesure-toi à l’ordinateur sur trois niveaux de difficulté. Le premier à trois victoires l’emporte."
+    },
+    {
+      "shot": "08-profile",
+      "alt": "La garde-robe avec des chapeaux pour le pingouin",
+      "title": "Un pingouin à ton image",
+      "body": "Des chapeaux, des coiffures, des lunettes et une écharpe arc-en-ciel qui ne passe pas inaperçue, le tout acheté avec les pièces que tu gagnes en jouant. Tout est purement esthétique ; rien ne s’achète pour prendre l’avantage."
+    }
+  ],
+  "night_kicker": "Le second thème",
+  "night_title": "Des aurores boréales à la nuit tombée",
+  "night_lead": "Quand le soleil se couche, Pengolo fait de même : un ciel bleu profond, des lueurs vertes et violettes, et la neige qui tombe en silence. Le thème suit le réglage de ton téléphone, ou tu peux rester en permanence en mode nuit ou jour.",
+  "night_alts": {
+    "home": "Écran d’accueil en thème nuit",
+    "level": "Un puzzle en thème nuit",
+    "map": "La carte de l’Antarctique en thème nuit",
+    "cracked": "Un puzzle de glace fissurée en thème nuit",
+    "duel": "Un duel en thème nuit",
+    "profile": "La garde-robe en thème nuit",
+    "daily": "Le puzzle du jour en thème nuit",
+    "sleepy": "Un puzzle avec un pingouin endormi en thème nuit"
+  },
+  "more_title": "Le jeu en images",
+  "more_alts": [
+    "Carte de fin de niveau avec trois étoiles",
+    "La roue de la chance quotidienne",
+    "Le puzzle du jour",
+    "Écran d’accueil avec un pingouin coiffé d’un bonnet et portant une écharpe arc-en-ciel"
+  ],
+  "end_title": "Fais tes valises.",
+  "end_lead": "Première étape : l’Antarctique. La suite est en route.",
+  "footer": "© 2026 Serhat Önal · Fait avec soin, pour les pieds froids et les igloos bien chauds."
+}

@@ -1,0 +1,124 @@
+{
+  "label": "Português (Brasil)",
+  "support_title": "Suporte — Pengolo",
+  "support_desc": "Respostas para as dúvidas mais comuns sobre o Pengolo e como falar com a gente.",
+  "privacy_title": "Política de Privacidade — Pengolo",
+  "privacy_desc": "O que o Pengolo armazena, o que o parceiro de publicidade coleta e quais são as suas opções.",
+  "badge_alt": "Baixar na App Store",
+  "languages_label": "Idioma",
+  "privacy_note": "Esta página é uma tradução oferecida para sua conveniência. Em caso de divergência em relação à versão em inglês, prevalece a versão em inglês.",
+  "title": "Pengolo — uma volta ao mundo em quebra-cabeças de pinguins",
+  "desc": "Toque em um pinguim e ele desliza até alguma coisa parar o bichinho. A viagem começa com 90 quebra-cabeças na Antártida; depois vem o resto do mundo.",
+  "nav": [
+    "Início",
+    "Suporte",
+    "Privacidade"
+  ],
+  "tagline": "Deslize. Esbarre.<br>Volte para casa.",
+  "lead": "Uma viagem aconchegante de quebra-cabeças que começa no gelo. Toque em um pinguim e ele desliza até alguma coisa fazê-lo parar. Leve todo mundo para casa e depois zarpe rumo ao próximo continente.",
+  "facts": [
+    "90 quebra-cabeças",
+    "Desafio diário",
+    "Duelos para dois jogadores",
+    "Funciona offline",
+    "Temas de dia e de noite",
+    "Inglês &amp; turco"
+  ],
+  "alt_home": "Tela inicial com um pinguim de gorro e cachecol de arco-íris",
+  "alt_home_night": "Tela inicial no tema noturno",
+  "tour_kicker": "O grande plano",
+  "tour_title": "Primeiro a Antártida.<br>Depois o mundo inteiro.",
+  "tour_lead": "Os pinguins estão saindo de casa. As geleiras são só a primeira parada: cada continente vai trazer suas paisagens, suas cores e quebra-cabeças com um jeito próprio. Termine a Antártida e a estrada continua.",
+  "now": "Disponível agora",
+  "soon": "Em breve",
+  "stop": "Parada {n}",
+  "places": {
+    "antarctica": {
+      "name": "Antártida",
+      "body": "Onde a viagem começa. Três episódios, 90 quebra-cabeças: gelo escorregadio, gelo rachado que só aguenta uma vez e pinguins dorminhocos esperando um empurrãozinho."
+    },
+    "desert": {
+      "name": "O Deserto",
+      "body": "Areia quente, oásis fresquinhos, uma pirâmide no horizonte. Os pinguins vão descer as dunas deslizando, sem tirar o cachecol."
+    },
+    "europe": {
+      "name": "Europa",
+      "body": "Colinas verdes, torres de pedra, campos de tulipas. Achar a ordem certa fica ainda mais gostoso em ruas estreitas."
+    },
+    "americas": {
+      "name": "As Américas",
+      "body": "Cânions vermelhos e planícies sem fim. Um bando inteiro de pinguins de chapéu de caubói voltando para casa ao pôr do sol."
+    },
+    "asia": {
+      "name": "Ásia",
+      "body": "Cerejeiras em flor, picos nevados, templos de telhado vermelho. Quebra-cabeças que parecem tranquilos e recompensam quem para para pensar."
+    },
+    "oceania": {
+      "name": "Oceania",
+      "body": "Palmeiras, ilhas de coral e o som das ondas. A parada mais ensolarada da viagem."
+    }
+  },
+  "tour_note": "Novos continentes chegam em atualizações. A ordem e o conteúdo das paradas podem mudar pelo caminho.",
+  "how_title": "Como se joga",
+  "features": [
+    {
+      "shot": "02-level",
+      "alt": "Um quebra-cabeça com cinco pinguins em um tabuleiro de gelo",
+      "title": "Um toque, uma deslizada",
+      "body": "Os pinguins só param quando esbarram em alguma coisa. O quebra-cabeça está na ordem: quem vai primeiro, quem espera e quem vira a parede de que o outro precisa."
+    },
+    {
+      "shot": "03-map",
+      "alt": "O mapa da Antártida com as fases numeradas",
+      "title": "Passo a passo pelo mapa",
+      "body": "Cada continente é um mapa, e cada mapa tem dezenas de paradas. Cada episódio traz uma regra nova, mostrada em poucos segundos e sem uma linha de texto."
+    },
+    {
+      "shot": "05-cracked",
+      "alt": "Um quebra-cabeça com gelo rachado",
+      "title": "Gelo que só aguenta uma vez",
+      "body": "O gelo rachado vira água depois que você passa. Às vezes é uma armadilha. Às vezes quebrá-lo de propósito é o segredo da fase."
+    },
+    {
+      "shot": "06-sleepy",
+      "alt": "Um quebra-cabeça com um pinguim dormindo",
+      "title": "Acorde os dorminhocos",
+      "body": "Um pinguim dormindo é só um obstáculo até alguém esbarrar nele. Depois de acordar, ele também tem uma casa para onde voltar."
+    },
+    {
+      "shot": "07-duel",
+      "alt": "Um duelo contra o computador",
+      "title": "Duelos no mesmo celular",
+      "body": "Jogue cara a cara com um amigo no mesmo aparelho ou enfrente o computador em três níveis de dificuldade. Ganha quem vencer três partidas primeiro."
+    },
+    {
+      "shot": "08-profile",
+      "alt": "O guarda-roupa com chapéus para o pinguim",
+      "title": "Deixe o pinguim com a sua cara",
+      "body": "Chapéus, cabelos, óculos e um cachecol de arco-íris bem chamativo, tudo comprado com as moedas que você ganha jogando. É tudo visual: nada dá vantagem no jogo."
+    }
+  ],
+  "night_kicker": "O segundo tema",
+  "night_title": "Aurora boreal depois que escurece",
+  "night_lead": "Quando o sol se põe, o Pengolo acompanha: céu azul-escuro, luzes verdes e roxas e neve caindo de mansinho. O tema segue o ajuste do seu celular, ou você pode deixar sempre no modo noite ou no modo dia.",
+  "night_alts": {
+    "home": "Tela inicial no tema noturno",
+    "level": "Um quebra-cabeça no tema noturno",
+    "map": "O mapa da Antártida no tema noturno",
+    "cracked": "Um quebra-cabeça de gelo rachado no tema noturno",
+    "duel": "Um duelo no tema noturno",
+    "profile": "O guarda-roupa no tema noturno",
+    "daily": "O desafio diário no tema noturno",
+    "sleepy": "Um quebra-cabeça com pinguim dorminhoco no tema noturno"
+  },
+  "more_title": "Mais do jogo",
+  "more_alts": [
+    "Cartão de fase concluída com três estrelas",
+    "A roda da sorte diária",
+    "O desafio diário",
+    "Tela inicial com um pinguim de gorro e cachecol de arco-íris"
+  ],
+  "end_title": "Arrume as malas.",
+  "end_lead": "Primeira parada: Antártida. O resto está a caminho.",
+  "footer": "© 2026 Serhat Önal · Feito com carinho para pés gelados e iglus quentinhos."
+}

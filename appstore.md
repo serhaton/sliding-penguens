@@ -13,10 +13,31 @@ Göndermeden önce doğrulanması gerekenler belgenin sonundaki [Kontrol listesi
 | Mağaza bağlantısı | `https://apps.apple.com/app/id6836513717` (yayına ya da ön siparişe kadar açılmaz) |
 | SKU | `pengolo-ios` (yalnızca panelde görünür, istediğin gibi seçebilirsin) |
 | Birincil dil | English (U.S.) |
-| Ek dil | Turkish |
-| Sürüm | 1.0.0 |
+| Ek dil | Turkish; 1.1.1 ile mağaza sayfası ayrıca İspanyolca (İspanya + Meksika), Almanca, Fransızca, İtalyanca, Portekizce (Brezilya), Rusça, Japonca, Korece |
+| Sürüm | 1.1.1 |
 | Telif hakkı (Copyright) | `2026 Serhat Önal` |
 | Fiyat | Ücretsiz |
+
+## Mağaza sayfası dilleri (1.1.1)
+
+Oyunun kendisi yalnızca İngilizce ve Türkçe; aşağıdaki sekiz dilde yalnızca mağaza sayfası ve site çevrildi. Açıklamalar bunu açıkça söylüyor ("arayüz İngilizce ve Türkçe"). Bu dillerde ekran görüntüsü ve önizleme videosu yüklenmedi, App Store İngilizce olanları gösterir.
+
+- Metinlerin tek kaynağı: `scripts/appstore/metadata/<dil>.json` (ad, alt başlık, anahtar kelimeler, tanıtım metni, açıklama, yenilikler). Bu belgedeki İngilizce ve Türkçe metinler de orada.
+- Yükleme: `python3 scripts/appstore/metadata.py 1.1.1` (yalnızca denetim için `--check`). İncelemeye göndermez.
+- İspanyolca metin `es-ES` ve `es-MX` dillerinin ikisine de yüklenir; `es-MX` olmazsa Latin Amerika mağazaları İngilizce gösterir.
+- Site sayfaları (`docs/1.0/<dil>/`) `python3 scripts/make-site.py` ile `scripts/site/<dil>/` altındaki metinlerden üretilir; destek, gizlilik ve pazarlama adresleri bu sayfalara gider.
+- Anahtar kelimeler bu dillerde arama önerisi taraması yapılmadan, tahmine dayanarak seçildi; çeviriler ana dili o olan biri tarafından okunmadı.
+
+| Dil | Ad (30) | Alt başlık (30) |
+|---|---|---|
+| Español | Pengolo: Puzzle de pingüinos | Juegos de lógica sobre hielo |
+| Deutsch | Pengolo: Pinguin Puzzle Spiel | Eis-Logik: Rätsel & Denkspiele |
+| Français | Pengolo: Jeu Puzzle Pingouin | Logique & casse-tête sur glace |
+| Italiano | Pengolo: Puzzle di Pinguini | Giochi di logica sul ghiaccio |
+| Português (Brasil) | Pengolo: Jogo do Pinguim | Quebra-cabeça lógico no gelo |
+| Русский | Pengolo: пингвины, головоломка | Логика и игры для ума на льду |
+| 日本語 | Pengolo: ペンギンのスライドパズルゲーム | 氷の上ですべる脳トレ・ロジック謎解き |
+| 한국어 | Pengolo: 펭귄 슬라이드 퍼즐 | 힐링 얼음 논리 & 두뇌 게임 |
 
 ## Ad ve alt başlık
 

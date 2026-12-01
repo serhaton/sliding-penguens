@@ -1,0 +1,124 @@
+{
+  "label": "Türkçe",
+  "support_title": "Destek — Pengolo",
+  "support_desc": "Pengolo hakkında sık sorulan soruların cevapları ve bize nasıl ulaşacağın.",
+  "privacy_title": "Gizlilik Politikası — Pengolo",
+  "privacy_desc": "Pengolo neyi saklar, reklam ortağı neyi toplar ve senin seçeneklerin neler.",
+  "badge_alt": "App Store'dan indirin",
+  "languages_label": "Dil",
+  "privacy_note": "",
+  "title": "Pengolo — penguenlerle dünya turu bulmacası",
+  "desc": "Penguene dokun, bir şeye çarpana kadar kaysın. Yolculuk Antarktika’da 90 bulmacayla başlıyor; sırada bütün dünya var.",
+  "nav": [
+    "Ana sayfa",
+    "Destek",
+    "Gizlilik"
+  ],
+  "tagline": "Kay. Çarp.<br>Yuvana dön.",
+  "lead": "Buzda başlayan sıcacık bir bulmaca yolculuğu. Penguene dokun; bir şeye çarpana kadar kayar. Herkesi yuvasına ulaştır, sonra bir sonraki kıtaya yelken aç.",
+  "facts": [
+    "90 bulmaca",
+    "Günlük bulmaca",
+    "İki kişilik düello",
+    "İnternetsiz oynanır",
+    "Gündüz ve gece teması",
+    "Türkçe &amp; English"
+  ],
+  "alt_home": "Bereli ve gökkuşağı atkılı penguenle ana ekran",
+  "alt_home_night": "Gece temasında ana ekran",
+  "tour_kicker": "Büyük plan",
+  "tour_title": "Önce Antarktika.<br>Sonra bütün dünya.",
+  "tour_lead": "Penguenler evlerinden yola çıkıyor. Buzullar yalnızca ilk durak: her kıta kendi manzarasını, kendi renklerini ve kendine özgü bulmacalarını getirecek. Antarktika’yı bitiren için yol hiç bitmiyor.",
+  "now": "Şimdi oynanıyor",
+  "soon": "Yakında",
+  "stop": "{n}. durak",
+  "places": {
+    "antarctica": {
+      "name": "Antarktika",
+      "body": "Yolculuğun başladığı yer. Üç macera, 90 bulmaca: kaygan buz, bir kez taşıyan çatlak buz ve uyandırılmayı bekleyen uykucular."
+    },
+    "desert": {
+      "name": "Çöl",
+      "body": "Kızgın kumlar, serin vahalar, uzakta bir piramit. Penguenler atkılarını çıkarmadan kum tepelerinden kayacak."
+    },
+    "europe": {
+      "name": "Avrupa",
+      "body": "Yeşil tepeler, taş kuleler, lale tarlaları. Dar sokaklarda doğru sırayı bulmak daha da tatlı olacak."
+    },
+    "americas": {
+      "name": "Amerika",
+      "body": "Kızıl kanyonlar ve uçsuz bucaksız ovalar. Gün batımında yuvaya dönen bir sürü kovboy şapkalı penguen."
+    },
+    "asia": {
+      "name": "Asya",
+      "body": "Kiraz çiçekleri, karlı zirveler, kırmızı çatılı tapınaklar. Sakin görünen ama iyi düşünülmesi gereken bulmacalar."
+    },
+    "oceania": {
+      "name": "Okyanusya",
+      "body": "Palmiyeler, mercan adaları ve dalga sesi. Yolculuğun en güneşli durağı."
+    }
+  },
+  "tour_note": "Yeni kıtalar güncellemelerle gelecek. Durakların sırası ve içeriği yol boyunca değişebilir.",
+  "how_title": "Nasıl oynanır?",
+  "features": [
+    {
+      "shot": "02-level",
+      "alt": "Buz tahtasında beş penguenli bir bulmaca",
+      "title": "Tek dokunuş, tek kayış",
+      "body": "Penguenler ancak bir şeye çarpınca durur. Bulmaca sıradadır: kim önce gidecek, kim bekleyecek, kim bir başkasının ihtiyaç duyduğu duvar olacak."
+    },
+    {
+      "shot": "03-map",
+      "alt": "Numaralı bölümleriyle Antarktika haritası",
+      "title": "Haritada adım adım",
+      "body": "Her kıta bir harita, her harita onlarca durak. Her macera yeni bir kural getirir; kural birkaç saniyede, tek satır yazı olmadan gösterilir."
+    },
+    {
+      "shot": "05-cracked",
+      "alt": "Çatlak buzlu bir bulmaca",
+      "title": "Bir kez taşıyan buz",
+      "body": "Çatlak buz arkandan suya döner. Bazen tuzaktır. Bazen de onu bilerek kırmak işin bütün püf noktasıdır."
+    },
+    {
+      "shot": "06-sleepy",
+      "alt": "Uyuyan penguenli bir bulmaca",
+      "title": "Uykucuları uyandır",
+      "body": "Uyuyan penguen, biri ona çarpana kadar yalnızca bir engeldir. Uyanınca onun da gideceği bir yuvası vardır."
+    },
+    {
+      "shot": "07-duel",
+      "alt": "Bilgisayara karşı düello",
+      "title": "Tek telefonda düello",
+      "body": "Arkadaşınla aynı cihazda karşı karşıya oyna ya da üç zorlukta bilgisayara meydan oku. Üç oyun kazanan alır."
+    },
+    {
+      "shot": "08-profile",
+      "alt": "Penguen için şapkaların olduğu gardırop",
+      "title": "Pengueni kendin yap",
+      "body": "Şapkalar, saçlar, gözlükler ve çok gösterişli bir gökkuşağı atkı; hepsi oynayarak kazandığın coinlerle. Hepsi yalnızca görünüm; hiçbiri avantaj satın almaz."
+    }
+  ],
+  "night_kicker": "İkinci tema",
+  "night_title": "Gece çökünce kutup ışıkları",
+  "night_lead": "Güneş batınca Pengolo da geceye geçer: lacivert bir gökyüzü, yeşil-mor kutup ışıkları ve usul usul yağan kar. Tema telefonunun ayarını izler; istersen her zaman gece ya da her zaman gündüz kalır.",
+  "night_alts": {
+    "home": "Gece temasında ana ekran",
+    "level": "Gece temasında bir bulmaca",
+    "map": "Gece temasında Antarktika haritası",
+    "cracked": "Gece temasında çatlak buzlu bulmaca",
+    "duel": "Gece temasında düello",
+    "profile": "Gece temasında gardırop",
+    "daily": "Gece temasında günlük bulmaca",
+    "sleepy": "Gece temasında uykucu penguenli bulmaca"
+  },
+  "more_title": "Oyundan daha fazlası",
+  "more_alts": [
+    "Üç yıldızlı bölüm sonu kartı",
+    "Günlük şans çarkı",
+    "Günlük bulmaca",
+    "Bereli ve gökkuşağı atkılı penguenle ana ekran"
+  ],
+  "end_title": "Bavulunu hazırla.",
+  "end_lead": "İlk durak Antarktika. Gerisi yolda.",
+  "footer": "© 2026 Serhat Önal · Üşüyen ayaklar ve sıcak iglolar için özenle yapıldı."
+}

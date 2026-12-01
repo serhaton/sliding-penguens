@@ -1,0 +1,124 @@
+{
+  "label": "Deutsch",
+  "support_title": "Support — Pengolo",
+  "support_desc": "Antworten auf häufige Fragen zu Pengolo und wie du uns erreichst.",
+  "privacy_title": "Datenschutzerklärung — Pengolo",
+  "privacy_desc": "Was Pengolo speichert, was der Werbepartner erfasst und welche Wahlmöglichkeiten du hast.",
+  "badge_alt": "Laden im App Store",
+  "languages_label": "Sprache",
+  "privacy_note": "Diese Seite ist eine Übersetzung, die dem besseren Verständnis dient. Weicht sie von der englischen Fassung ab, gilt die englische Fassung.",
+  "title": "Pengolo – eine Pinguin-Rätselreise um die Welt",
+  "desc": "Tippe einen Pinguin an und er gleitet los, bis ihn etwas aufhält. Die Reise beginnt mit 90 Rätseln in der Antarktis, der Rest der Welt folgt.",
+  "nav": [
+    "Start",
+    "Support",
+    "Datenschutz"
+  ],
+  "tagline": "Rutschen. Anstoßen.<br>Heimkommen.",
+  "lead": "Eine gemütliche Rätselreise, die auf dem Eis beginnt. Tippe einen Pinguin an und er gleitet los, bis ihn etwas aufhält. Bring alle nach Hause und setz dann die Segel zum nächsten Kontinent.",
+  "facts": [
+    "90 Rätsel",
+    "Tägliches Rätsel",
+    "Duelle zu zweit",
+    "Offline spielbar",
+    "Tag- und Nachtdesign",
+    "Englisch &amp; Türkisch"
+  ],
+  "alt_home": "Startbildschirm mit einem Pinguin mit Mütze und Regenbogenschal",
+  "alt_home_night": "Startbildschirm im Nachtdesign",
+  "tour_kicker": "Der große Plan",
+  "tour_title": "Erst die Antarktis.<br>Dann die ganze Welt.",
+  "tour_lead": "Die Pinguine brechen auf. Die Gletscher sind nur die erste Station: Jeder Kontinent bringt seine eigene Landschaft, seine eigenen Farben und ganz eigene Rätsel mit. Wer die Antarktis schafft, für den geht die Reise einfach weiter.",
+  "now": "Jetzt spielbar",
+  "soon": "Demnächst",
+  "stop": "Station {n}",
+  "places": {
+    "antarctica": {
+      "name": "Antarktis",
+      "body": "Hier beginnt die Reise. Drei Episoden, 90 Rätsel: spiegelglattes Eis, brüchiges Eis, das nur einmal trägt, und verschlafene Pinguine, die auf einen Stups warten."
+    },
+    "desert": {
+      "name": "Die Wüste",
+      "body": "Heißer Sand, kühle Oasen, eine Pyramide am Horizont. Die Pinguine rutschen die Dünen hinunter und behalten dabei ihre Schals an."
+    },
+    "europe": {
+      "name": "Europa",
+      "body": "Grüne Hügel, steinerne Türme, Tulpenfelder. In engen Gassen macht es gleich noch mehr Freude, die richtige Reihenfolge zu finden."
+    },
+    "americas": {
+      "name": "Amerika",
+      "body": "Rote Canyons und endlose Prärien. Eine ganze Schar Pinguine mit Cowboyhut, die bei Sonnenuntergang nach Hause zieht."
+    },
+    "asia": {
+      "name": "Asien",
+      "body": "Kirschblüten, verschneite Gipfel, Tempel mit roten Dächern. Rätsel, die ruhig aussehen und gutes Nachdenken belohnen."
+    },
+    "oceania": {
+      "name": "Ozeanien",
+      "body": "Palmen, Koralleninseln und Wellenrauschen. Die sonnigste Station der Reise."
+    }
+  },
+  "tour_note": "Neue Kontinente kommen mit Updates dazu. Reihenfolge und Inhalt der Stationen können sich unterwegs noch ändern.",
+  "how_title": "So wird gespielt",
+  "features": [
+    {
+      "shot": "02-level",
+      "alt": "Ein Rätsel mit fünf Pinguinen auf einem Eisfeld",
+      "title": "Einmal tippen, einmal gleiten",
+      "body": "Pinguine halten erst an, wenn sie gegen etwas stoßen. Das Rätsel ist die Reihenfolge: Wer geht zuerst, wer wartet, und wer wird zur Wand, die ein anderer braucht?"
+    },
+    {
+      "shot": "03-map",
+      "alt": "Die Karte der Antarktis mit nummerierten Levels",
+      "title": "Schritt für Schritt über die Karte",
+      "body": "Jeder Kontinent ist eine Karte, jede Karte hat Dutzende Stationen. Jede Episode bringt eine neue Regel mit, die in wenigen Sekunden und ganz ohne Text gezeigt wird."
+    },
+    {
+      "shot": "05-cracked",
+      "alt": "Ein Rätsel mit brüchigem Eis",
+      "title": "Eis, das nur einmal trägt",
+      "body": "Brüchiges Eis wird hinter dir zu Wasser. Manchmal ist das eine Falle. Manchmal ist es genau der Trick, es mit Absicht zu zerbrechen."
+    },
+    {
+      "shot": "06-sleepy",
+      "alt": "Ein Rätsel mit einem schlafenden Pinguin",
+      "title": "Weck die Schlafmützen",
+      "body": "Ein schlafender Pinguin ist nur ein Hindernis, bis jemand gegen ihn stößt. Ist er wach, hat er selbst ein Zuhause, das er erreichen will."
+    },
+    {
+      "shot": "07-duel",
+      "alt": "Ein Duell gegen den Computer",
+      "title": "Duelle auf einem Handy",
+      "body": "Spiel am selben Gerät direkt gegen eine Freundin oder einen Freund oder tritt in drei Schwierigkeitsstufen gegen den Computer an. Wer zuerst drei Siege hat, gewinnt."
+    },
+    {
+      "shot": "08-profile",
+      "alt": "Die Garderobe mit Hüten für den Pinguin",
+      "title": "Mach den Pinguin zu deinem",
+      "body": "Hüte, Frisuren, Brillen und ein ziemlich auffälliger Regenbogenschal, alles bezahlt mit Münzen, die du beim Spielen verdienst. Alles ist rein kosmetisch, einen Vorteil kann man nicht kaufen."
+    }
+  ],
+  "night_kicker": "Das zweite Design",
+  "night_title": "Polarlichter nach Einbruch der Dunkelheit",
+  "night_lead": "Wenn die Sonne untergeht, zieht Pengolo mit: ein tiefblauer Himmel, grüne und violette Lichter und leise fallender Schnee. Das Design richtet sich nach der Einstellung deines Handys, oder du lässt es dauerhaft auf Nacht oder Tag.",
+  "night_alts": {
+    "home": "Startbildschirm im Nachtdesign",
+    "level": "Ein Rätsel im Nachtdesign",
+    "map": "Die Karte der Antarktis im Nachtdesign",
+    "cracked": "Ein Rätsel mit brüchigem Eis im Nachtdesign",
+    "duel": "Ein Duell im Nachtdesign",
+    "profile": "Die Garderobe im Nachtdesign",
+    "daily": "Das tägliche Rätsel im Nachtdesign",
+    "sleepy": "Ein Rätsel mit schlafendem Pinguin im Nachtdesign"
+  },
+  "more_title": "Mehr aus dem Spiel",
+  "more_alts": [
+    "Karte „Level geschafft“ mit drei Sternen",
+    "Das tägliche Glücksrad",
+    "Das tägliche Rätsel",
+    "Startbildschirm mit einem Pinguin mit Mütze und Regenbogenschal"
+  ],
+  "end_title": "Pack die Koffer.",
+  "end_lead": "Erste Station: die Antarktis. Der Rest ist schon unterwegs.",
+  "footer": "© 2026 Serhat Önal · Mit Liebe gemacht für kalte Füße und warme Iglus."
+}

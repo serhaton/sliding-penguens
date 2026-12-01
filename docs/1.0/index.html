@@ -5,14 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pengolo</title>
 <link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="assets/style.css?v=c837df5e">
-<script>location.replace((navigator.language || 'en').toLowerCase().startsWith('tr') ? 'tr/index.html' : 'en/index.html');</script>
+<link rel="stylesheet" href="assets/style.css?v=9e8234eb">
+<script>(function () {
+  var langs = ["en", "tr", "es", "de", "fr", "it", "pt", "ru", "ja", "ko"];
+  var mine = (navigator.languages || [navigator.language || 'en']).map(function (l) { return l.toLowerCase().slice(0, 2); });
+  var pick = mine.filter(function (l) { return langs.indexOf(l) >= 0; })[0] || 'en';
+  location.replace(pick + '/index.html');
+})();</script>
 </head>
 <body>
 <main class="wrap narrow"><article class="doc" style="margin-top:40px;text-align:center">
 <img src="assets/icon.png" alt="" width="120" height="120" style="border-radius:27px">
 <h1>Pengolo</h1>
-<p><a class="cta" href="en/index.html">English</a> &nbsp; <a class="cta" href="tr/index.html" lang="tr">Türkçe</a></p>
+<p style="line-height:3"><a class="cta" href="en/index.html" lang="en">English</a> &nbsp; <a class="cta" href="tr/index.html" lang="tr">Türkçe</a> &nbsp; <a class="cta" href="es/index.html" lang="es">Español</a> &nbsp; <a class="cta" href="de/index.html" lang="de">Deutsch</a> &nbsp; <a class="cta" href="fr/index.html" lang="fr">Français</a> &nbsp; <a class="cta" href="it/index.html" lang="it">Italiano</a> &nbsp; <a class="cta" href="pt/index.html" lang="pt-BR">Português (Brasil)</a> &nbsp; <a class="cta" href="ru/index.html" lang="ru">Русский</a> &nbsp; <a class="cta" href="ja/index.html" lang="ja">日本語</a> &nbsp; <a class="cta" href="ko/index.html" lang="ko">한국어</a></p>
 </article></main>
 </body>
 </html>

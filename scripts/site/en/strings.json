@@ -1,0 +1,124 @@
+{
+  "label": "English",
+  "support_title": "Support — Pengolo",
+  "support_desc": "Answers to common questions about Pengolo, and how to reach us.",
+  "privacy_title": "Privacy Policy — Pengolo",
+  "privacy_desc": "What Pengolo stores, what its advertising partner collects, and the choices you have.",
+  "badge_alt": "Download on the App Store",
+  "languages_label": "Language",
+  "privacy_note": "This page is a translation provided for convenience. If it differs from the English version, the English version applies.",
+  "title": "Pengolo — a penguin puzzle trip around the world",
+  "desc": "Tap a penguin and it glides until something stops it. The journey starts with 90 puzzles in Antarctica; the rest of the world is next.",
+  "nav": [
+    "Home",
+    "Support",
+    "Privacy"
+  ],
+  "tagline": "Slide. Bump.<br>Come home.",
+  "lead": "A cosy puzzle journey that starts on the ice. Tap a penguin and it glides until something stops it. Get everyone home, then set sail for the next continent.",
+  "facts": [
+    "90 puzzles",
+    "Daily puzzle",
+    "Two-player duels",
+    "Plays offline",
+    "Day and night themes",
+    "English &amp; Türkçe"
+  ],
+  "alt_home": "Home screen with a penguin in a beanie and rainbow scarf",
+  "alt_home_night": "Home screen in the night theme",
+  "tour_kicker": "The big plan",
+  "tour_title": "First Antarctica.<br>Then the whole world.",
+  "tour_lead": "The penguins are leaving home. The glaciers are only the first stop: every continent will bring its own scenery, its own colours and puzzles of its own. Finish Antarctica and the road just keeps going.",
+  "now": "Playable now",
+  "soon": "Coming soon",
+  "stop": "Stop {n}",
+  "places": {
+    "antarctica": {
+      "name": "Antarctica",
+      "body": "Where the journey begins. Three episodes, 90 puzzles: slippery ice, cracked ice that holds only once, and sleepy penguins waiting for a nudge."
+    },
+    "desert": {
+      "name": "The Desert",
+      "body": "Hot sand, cool oases, a pyramid on the horizon. The penguins will slide down the dunes without taking their scarves off."
+    },
+    "europe": {
+      "name": "Europe",
+      "body": "Green hills, stone towers, fields of tulips. Finding the right order is even sweeter in narrow streets."
+    },
+    "americas": {
+      "name": "The Americas",
+      "body": "Red canyons and endless plains. A whole flock of penguins in cowboy hats heading home at sunset."
+    },
+    "asia": {
+      "name": "Asia",
+      "body": "Cherry blossom, snowy peaks, red-roofed temples. Puzzles that look calm and reward a good think."
+    },
+    "oceania": {
+      "name": "Oceania",
+      "body": "Palm trees, coral islands and the sound of waves. The sunniest stop of the trip."
+    }
+  },
+  "tour_note": "New continents will arrive in updates. The order and contents of the stops may change along the way.",
+  "how_title": "How it plays",
+  "features": [
+    {
+      "shot": "02-level",
+      "alt": "A puzzle with five penguins on an ice board",
+      "title": "One tap, one glide",
+      "body": "Penguins only stop when they bump into something. The puzzle is the order: who goes first, who waits, and who becomes the wall someone else needs."
+    },
+    {
+      "shot": "03-map",
+      "alt": "The map of Antarctica with numbered levels",
+      "title": "Step by step across the map",
+      "body": "Every continent is a map, every map has dozens of stops. Each episode adds one new rule, shown in a few seconds without a line of text."
+    },
+    {
+      "shot": "05-cracked",
+      "alt": "A puzzle with cracked ice",
+      "title": "Ice that holds only once",
+      "body": "Cracked ice turns to water behind you. Sometimes it is a trap. Sometimes breaking it on purpose is the whole trick."
+    },
+    {
+      "shot": "06-sleepy",
+      "alt": "A puzzle with a sleeping penguin",
+      "title": "Wake up the sleepy ones",
+      "body": "A sleeping penguin is just an obstacle until someone bumps into it. Once awake, it has a home of its own to reach."
+    },
+    {
+      "shot": "07-duel",
+      "alt": "A duel against the computer",
+      "title": "Duels on one phone",
+      "body": "Play a friend face to face on the same device, or take on the computer at three difficulty levels. First to three wins."
+    },
+    {
+      "shot": "08-profile",
+      "alt": "The wardrobe with hats for the penguin",
+      "title": "Make the penguin yours",
+      "body": "Hats, hair, glasses and a very showy rainbow scarf, all bought with coins you earn by playing. Everything is cosmetic; nothing buys an advantage."
+    }
+  ],
+  "night_kicker": "The second theme",
+  "night_title": "Northern lights after dark",
+  "night_lead": "When the sun goes down, Pengolo follows: a deep blue sky, green and purple lights, and quiet falling snow. The theme follows your phone’s setting, or you can keep it on night or day all the time.",
+  "night_alts": {
+    "home": "Home screen in the night theme",
+    "level": "A puzzle in the night theme",
+    "map": "The map of Antarctica in the night theme",
+    "cracked": "A cracked-ice puzzle in the night theme",
+    "duel": "A duel in the night theme",
+    "profile": "The wardrobe in the night theme",
+    "daily": "The daily puzzle in the night theme",
+    "sleepy": "A sleepy-penguin puzzle in the night theme"
+  },
+  "more_title": "More from the game",
+  "more_alts": [
+    "Level-complete card with three stars",
+    "The daily lucky wheel",
+    "The daily puzzle",
+    "Home screen with a penguin in a beanie and rainbow scarf"
+  ],
+  "end_title": "Pack your bags.",
+  "end_lead": "First stop: Antarctica. The rest is on the way.",
+  "footer": "© 2026 Serhat Önal · Made with care for cold feet and warm igloos."
+}

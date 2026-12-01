@@ -1,0 +1,124 @@
+{
+  "label": "Español",
+  "support_title": "Ayuda — Pengolo",
+  "support_desc": "Respuestas a las preguntas más frecuentes sobre Pengolo y cómo ponerte en contacto con nosotros.",
+  "privacy_title": "Política de privacidad — Pengolo",
+  "privacy_desc": "Qué guarda Pengolo, qué recopila su socio publicitario y qué opciones tienes.",
+  "badge_alt": "Consíguelo en el App Store",
+  "languages_label": "Idioma",
+  "privacy_note": "Esta página es una traducción que se ofrece para tu comodidad. Si difiere de la versión en inglés, prevalece la versión en inglés.",
+  "title": "Pengolo: un viaje de puzzles con pingüinos alrededor del mundo",
+  "desc": "Toca un pingüino y se desliza hasta que algo lo detiene. El viaje empieza con 90 puzzles en la Antártida; después viene el resto del mundo.",
+  "nav": [
+    "Inicio",
+    "Ayuda",
+    "Privacidad"
+  ],
+  "tagline": "Desliza. Choca.<br>Vuelve a casa.",
+  "lead": "Un viaje de puzzles acogedor que empieza sobre el hielo. Toca un pingüino y se desliza hasta que algo lo detiene. Lleva a todos a casa y zarpa hacia el siguiente continente.",
+  "facts": [
+    "90 puzzles",
+    "Puzzle diario",
+    "Duelos para dos jugadores",
+    "Se juega sin conexión",
+    "Temas de día y de noche",
+    "Inglés &amp; turco"
+  ],
+  "alt_home": "Pantalla de inicio con un pingüino con gorro y bufanda arcoíris",
+  "alt_home_night": "Pantalla de inicio con el tema de noche",
+  "tour_kicker": "El gran plan",
+  "tour_title": "Primero la Antártida.<br>Después, el mundo entero.",
+  "tour_lead": "Los pingüinos se van de casa. Los glaciares son solo la primera parada: cada continente traerá sus propios paisajes, sus propios colores y sus propios puzzles. Termina la Antártida y el camino continúa.",
+  "now": "Ya disponible",
+  "soon": "Próximamente",
+  "stop": "Parada {n}",
+  "places": {
+    "antarctica": {
+      "name": "La Antártida",
+      "body": "Donde empieza el viaje. Tres episodios y 90 puzzles: hielo resbaladizo, hielo agrietado que solo aguanta una vez y pingüinos dormilones que esperan un empujoncito."
+    },
+    "desert": {
+      "name": "El desierto",
+      "body": "Arena caliente, oasis frescos y una pirámide en el horizonte. Los pingüinos se deslizarán por las dunas sin quitarse la bufanda."
+    },
+    "europe": {
+      "name": "Europa",
+      "body": "Colinas verdes, torres de piedra y campos de tulipanes. Dar con el orden correcto sabe aún mejor en calles estrechas."
+    },
+    "americas": {
+      "name": "América",
+      "body": "Cañones rojos y llanuras infinitas. Toda una bandada de pingüinos con sombrero vaquero que vuelve a casa al atardecer."
+    },
+    "asia": {
+      "name": "Asia",
+      "body": "Cerezos en flor, cumbres nevadas y templos de tejados rojos. Puzzles que parecen tranquilos y premian a quien se lo piensa bien."
+    },
+    "oceania": {
+      "name": "Oceanía",
+      "body": "Palmeras, islas de coral y el rumor de las olas. La parada más soleada del viaje."
+    }
+  },
+  "tour_note": "Los nuevos continentes llegarán con las actualizaciones. El orden y el contenido de las paradas pueden cambiar por el camino.",
+  "how_title": "Cómo se juega",
+  "features": [
+    {
+      "shot": "02-level",
+      "alt": "Un puzzle con cinco pingüinos sobre un tablero de hielo",
+      "title": "Un toque, un deslizamiento",
+      "body": "Los pingüinos solo se detienen cuando chocan con algo. El puzzle está en el orden: quién sale primero, quién espera y quién se convierte en la pared que otro necesita."
+    },
+    {
+      "shot": "03-map",
+      "alt": "El mapa de la Antártida con niveles numerados",
+      "title": "Paso a paso por el mapa",
+      "body": "Cada continente es un mapa y cada mapa tiene decenas de paradas. Cada episodio añade una regla nueva, que se explica en unos segundos y sin una sola línea de texto."
+    },
+    {
+      "shot": "05-cracked",
+      "alt": "Un puzzle con hielo agrietado",
+      "title": "Hielo que solo aguanta una vez",
+      "body": "El hielo agrietado se convierte en agua a tu paso. A veces es una trampa. Otras veces, romperlo a propósito es justo el truco."
+    },
+    {
+      "shot": "06-sleepy",
+      "alt": "Un puzzle con un pingüino dormido",
+      "title": "Despierta a los dormilones",
+      "body": "Un pingüino dormido es solo un obstáculo hasta que alguien choca con él. Una vez despierto, también tiene una casa a la que llegar."
+    },
+    {
+      "shot": "07-duel",
+      "alt": "Un duelo contra la máquina",
+      "title": "Duelos en un solo teléfono",
+      "body": "Juega cara a cara con un amigo en el mismo dispositivo o enfréntate a la máquina en tres niveles de dificultad. Gana quien llegue antes a tres victorias."
+    },
+    {
+      "shot": "08-profile",
+      "alt": "El vestuario con sombreros para el pingüino",
+      "title": "Haz tuyo al pingüino",
+      "body": "Sombreros, peinados, gafas y una bufanda arcoíris muy llamativa, todo comprado con las monedas que ganas jugando. Todo es cosmético: nada da ventaja."
+    }
+  ],
+  "night_kicker": "El segundo tema",
+  "night_title": "Auroras boreales al caer la noche",
+  "night_lead": "Cuando se pone el sol, Pengolo lo acompaña: un cielo azul profundo, luces verdes y moradas, y nieve que cae en silencio. El tema sigue el ajuste de tu teléfono, o puedes dejarlo siempre de noche o siempre de día.",
+  "night_alts": {
+    "home": "Pantalla de inicio con el tema de noche",
+    "level": "Un puzzle con el tema de noche",
+    "map": "El mapa de la Antártida con el tema de noche",
+    "cracked": "Un puzzle de hielo agrietado con el tema de noche",
+    "duel": "Un duelo con el tema de noche",
+    "profile": "El vestuario con el tema de noche",
+    "daily": "El puzzle diario con el tema de noche",
+    "sleepy": "Un puzzle con un pingüino dormilón con el tema de noche"
+  },
+  "more_title": "Más imágenes del juego",
+  "more_alts": [
+    "Tarjeta de nivel completado con tres estrellas",
+    "La ruleta de la suerte diaria",
+    "El puzzle diario",
+    "Pantalla de inicio con un pingüino con gorro y bufanda arcoíris"
+  ],
+  "end_title": "Haz las maletas.",
+  "end_lead": "Primera parada: la Antártida. El resto está en camino.",
+  "footer": "© 2026 Serhat Önal · Hecho con cariño para pies fríos e iglús calentitos."
+}

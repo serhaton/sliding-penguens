@@ -1,0 +1,124 @@
+{
+  "label": "Italiano",
+  "support_title": "Supporto — Pengolo",
+  "support_desc": "Le risposte alle domande più frequenti su Pengolo e i recapiti per scriverci.",
+  "privacy_title": "Informativa sulla privacy — Pengolo",
+  "privacy_desc": "Che cosa salva Pengolo, che cosa raccoglie il suo partner pubblicitario e quali scelte hai a disposizione.",
+  "badge_alt": "Scarica su App Store",
+  "languages_label": "Lingua",
+  "privacy_note": "Questa pagina è una traduzione fornita per comodità. In caso di differenze rispetto alla versione inglese, fa fede la versione inglese.",
+  "title": "Pengolo — un giro del mondo a enigmi con i pinguini",
+  "desc": "Tocca un pinguino e scivola finché qualcosa non lo ferma. Il viaggio parte dall'Antartide con 90 rompicapi; poi tocca al resto del mondo.",
+  "nav": [
+    "Home",
+    "Supporto",
+    "Privacy"
+  ],
+  "tagline": "Scivola. Sbatti.<br>Torna a casa.",
+  "lead": "Un viaggio a enigmi tutto relax che comincia sul ghiaccio. Tocca un pinguino e scivola finché qualcosa non lo ferma. Riporta tutti a casa, poi si salpa verso il prossimo continente.",
+  "facts": [
+    "90 rompicapi",
+    "Rompicapo del giorno",
+    "Duelli a due giocatori",
+    "Si gioca offline",
+    "Tema giorno e tema notte",
+    "Inglese &amp; turco"
+  ],
+  "alt_home": "Schermata iniziale con un pinguino con berretto di lana e sciarpa arcobaleno",
+  "alt_home_night": "Schermata iniziale con il tema notte",
+  "tour_kicker": "Il grande piano",
+  "tour_title": "Prima l'Antartide.<br>Poi il mondo intero.",
+  "tour_lead": "I pinguini partono di casa. I ghiacciai sono solo la prima tappa: ogni continente porterà i suoi paesaggi, i suoi colori e rompicapi tutti suoi. Finita l'Antartide, la strada continua.",
+  "now": "Già disponibile",
+  "soon": "In arrivo",
+  "stop": "Tappa {n}",
+  "places": {
+    "antarctica": {
+      "name": "Antartide",
+      "body": "Dove comincia il viaggio. Tre episodi, 90 rompicapi: ghiaccio scivoloso, ghiaccio crepato che regge una volta sola e pinguini assonnati che aspettano una spintarella."
+    },
+    "desert": {
+      "name": "Il deserto",
+      "body": "Sabbia rovente, oasi fresche, una piramide all'orizzonte. I pinguini scivoleranno giù dalle dune senza togliersi la sciarpa."
+    },
+    "europe": {
+      "name": "Europa",
+      "body": "Colline verdi, torri di pietra, campi di tulipani. Trovare l'ordine giusto è ancora più bello tra le viuzze strette."
+    },
+    "americas": {
+      "name": "Le Americhe",
+      "body": "Canyon rossi e pianure sconfinate. Un intero branco di pinguini con il cappello da cowboy che torna a casa al tramonto."
+    },
+    "asia": {
+      "name": "Asia",
+      "body": "Ciliegi in fiore, cime innevate, templi dai tetti rossi. Rompicapi dall'aria tranquilla che premiano chi ci ragiona su."
+    },
+    "oceania": {
+      "name": "Oceania",
+      "body": "Palme, isole coralline e il rumore delle onde. La tappa più soleggiata del viaggio."
+    }
+  },
+  "tour_note": "I nuovi continenti arriveranno con gli aggiornamenti. L'ordine e i contenuti delle tappe potrebbero cambiare strada facendo.",
+  "how_title": "Come si gioca",
+  "features": [
+    {
+      "shot": "02-level",
+      "alt": "Un rompicapo con cinque pinguini su una lastra di ghiaccio",
+      "title": "Un tocco, una scivolata",
+      "body": "I pinguini si fermano solo quando sbattono contro qualcosa. Il rompicapo sta nell'ordine: chi parte per primo, chi aspetta e chi fa da muro a qualcun altro."
+    },
+    {
+      "shot": "03-map",
+      "alt": "La mappa dell'Antartide con i livelli numerati",
+      "title": "Tappa dopo tappa sulla mappa",
+      "body": "Ogni continente è una mappa, ogni mappa ha decine di tappe. Ogni episodio aggiunge una regola nuova, spiegata in pochi secondi senza una riga di testo."
+    },
+    {
+      "shot": "05-cracked",
+      "alt": "Un rompicapo con il ghiaccio crepato",
+      "title": "Ghiaccio che regge una volta sola",
+      "body": "Il ghiaccio crepato diventa acqua alle tue spalle. A volte è una trappola. A volte romperlo apposta è proprio la soluzione."
+    },
+    {
+      "shot": "06-sleepy",
+      "alt": "Un rompicapo con un pinguino addormentato",
+      "title": "Sveglia i dormiglioni",
+      "body": "Un pinguino che dorme è solo un ostacolo, finché qualcuno non gli finisce addosso. Una volta sveglio, ha anche lui una casa da raggiungere."
+    },
+    {
+      "shot": "07-duel",
+      "alt": "Un duello contro il computer",
+      "title": "Duelli su un solo telefono",
+      "body": "Sfida un amico faccia a faccia sullo stesso dispositivo, oppure il computer a tre livelli di difficoltà. Vince chi arriva per primo a tre vittorie."
+    },
+    {
+      "shot": "08-profile",
+      "alt": "Il guardaroba con i cappelli per il pinguino",
+      "title": "Un pinguino tutto tuo",
+      "body": "Cappelli, capelli, occhiali e una sciarpa arcobaleno molto vistosa: tutto si compra con le monete che guadagni giocando. È tutto estetico; niente ti dà un vantaggio."
+    }
+  ],
+  "night_kicker": "Il secondo tema",
+  "night_title": "Aurora boreale dopo il tramonto",
+  "night_lead": "Quando il sole tramonta, Pengolo lo segue: un cielo blu profondo, luci verdi e viola e la neve che scende piano. Il tema segue l'impostazione del tuo telefono, oppure puoi tenere sempre la notte o sempre il giorno.",
+  "night_alts": {
+    "home": "Schermata iniziale con il tema notte",
+    "level": "Un rompicapo con il tema notte",
+    "map": "La mappa dell'Antartide con il tema notte",
+    "cracked": "Un rompicapo con ghiaccio crepato con il tema notte",
+    "duel": "Un duello con il tema notte",
+    "profile": "Il guardaroba con il tema notte",
+    "daily": "Il rompicapo del giorno con il tema notte",
+    "sleepy": "Un rompicapo con un pinguino addormentato con il tema notte"
+  },
+  "more_title": "Altro dal gioco",
+  "more_alts": [
+    "Scheda di livello completato con tre stelle",
+    "La ruota della fortuna giornaliera",
+    "Il rompicapo del giorno",
+    "Schermata iniziale con un pinguino con berretto di lana e sciarpa arcobaleno"
+  ],
+  "end_title": "Prepara le valigie.",
+  "end_lead": "Prima tappa: Antartide. Il resto è in arrivo.",
+  "footer": "© 2026 Serhat Önal · Fatto con cura per piedi freddi e igloo caldi."
+}

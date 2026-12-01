@@ -1,25 +1,32 @@
 #!/usr/bin/env python3
 """
-Tanıtım sayfalarını üretir (geliştirici aracı): docs/1.0/tr/index.html ve
-docs/1.0/en/index.html. İki dil aynı iskeleti paylaşır; metinler aşağıdaki
-sözlüklerde durur. Kıta çizimleri satır içi SVG'dir, ek görsel dosyası gerekmez.
+Site sayfalarını üretir (geliştirici aracı): her dil için docs/1.0/<dil>/
+altında index.html, support.html ve privacy.html, bir de dil seçen kök
+docs/1.0/index.html. Bütün diller aynı iskeleti paylaşır.
+
+Metinler scripts/site/<dil>/ altında durur:
+  strings.json   tanıtım sayfası, menü ve sayfa başlıkları
+  support.html   destek sayfasının gövdesi (HTML parçası)
+  privacy.html   gizlilik politikasının gövdesi (HTML parçası)
+
+Yeni dil eklemek için o klasörü oluşturup LANGS listesine eklemek yeter.
+Kıta çizimleri satır içi SVG'dir, ek görsel dosyası gerekmez.
 
   python3 scripts/make-site.py
-
-Gizlilik ve destek sayfaları elle yazılır; bu betik onlara dokunmaz.
 """
 import hashlib
+import json
 import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, 'docs', '1.0')
+SOURCES = os.path.join(ROOT, 'scripts', 'site')
 
 # Addaki harflerin renkleri (uygulamadaki Wordmark ile aynı sıra).
 # App Store Connect'teki Apple ID (App Information > Apple ID). Boşsa sayfalar "Yakında" yazar;
 # dolunca Apple'ın resmi "Download on the App Store" rozeti mağaza bağlantısıyla çıkar.
 APP_STORE_ID = '6836513717'
-STORE_BADGE = {'en': ('Download on the App Store', 120), 'tr': ("App Store'dan indirin", 151)}
 
 LETTER_COLORS = ['#2E86F5', '#FF8A3D', '#FF5470', '#FFB800', '#22C58B', '#8B6CF6']
 
@@ -129,109 +136,111 @@ SCENES = {
 
 ORDER = ['antarctica', 'desert', 'europe', 'americas', 'asia', 'oceania']
 
-TEXT = {
-    'tr': dict(
-        lang='tr', other='en', other_label='English', other_lang='en',
-        title='Pengolo — penguenlerle dünya turu bulmacası',
-        desc='Penguene dokun, bir şeye çarpana kadar kaysın. Yolculuk Antarktika’da 90 bulmacayla başlıyor; sırada bütün dünya var.',
-        nav=('Ana sayfa', 'Destek', 'Gizlilik'),
-        tagline='Kay. Çarp.<br>Yuvana dön.',
-        lead='Buzda başlayan sıcacık bir bulmaca yolculuğu. Penguene dokun; bir şeye çarpana kadar kayar. Herkesi yuvasına ulaştır, sonra bir sonraki kıtaya yelken aç.',
-        cta='Yakında App Store’da',
-        facts=['90 bulmaca', 'Günlük bulmaca', 'İki kişilik düello', 'İnternetsiz oynanır', 'Gündüz ve gece teması', 'Türkçe &amp; English'],
-        alt_home='Bereli ve gökkuşağı atkılı penguenle ana ekran', alt_home_night='Gece temasında ana ekran',
-        tour_kicker='Büyük plan', tour_title='Önce Antarktika.<br>Sonra bütün dünya.',
-        tour_lead='Penguenler evlerinden yola çıkıyor. Buzullar yalnızca ilk durak: her kıta kendi manzarasını, kendi renklerini ve kendine özgü bulmacalarını getirecek. Antarktika’yı bitiren için yol hiç bitmiyor.',
-        now='Şimdi oynanıyor', soon='Yakında', stop='{n}. durak',
-        places=dict(
-            antarctica=('Antarktika', 'Yolculuğun başladığı yer. Üç macera, 90 bulmaca: kaygan buz, bir kez taşıyan çatlak buz ve uyandırılmayı bekleyen uykucular.'),
-            desert=('Çöl', 'Kızgın kumlar, serin vahalar, uzakta bir piramit. Penguenler atkılarını çıkarmadan kum tepelerinden kayacak.'),
-            europe=('Avrupa', 'Yeşil tepeler, taş kuleler, lale tarlaları. Dar sokaklarda doğru sırayı bulmak daha da tatlı olacak.'),
-            americas=('Amerika', 'Kızıl kanyonlar ve uçsuz bucaksız ovalar. Gün batımında yuvaya dönen bir sürü kovboy şapkalı penguen.'),
-            asia=('Asya', 'Kiraz çiçekleri, karlı zirveler, kırmızı çatılı tapınaklar. Sakin görünen ama iyi düşünülmesi gereken bulmacalar.'),
-            oceania=('Okyanusya', 'Palmiyeler, mercan adaları ve dalga sesi. Yolculuğun en güneşli durağı.'),
-        ),
-        tour_note='Yeni kıtalar güncellemelerle gelecek. Durakların sırası ve içeriği yol boyunca değişebilir.',
-        how_title='Nasıl oynanır?',
-        features=[
-            ('02-level', 'Buz tahtasında beş penguenli bir bulmaca', 'Tek dokunuş, tek kayış', 'Penguenler ancak bir şeye çarpınca durur. Bulmaca sıradadır: kim önce gidecek, kim bekleyecek, kim bir başkasının ihtiyaç duyduğu duvar olacak.'),
-            ('03-map', 'Numaralı bölümleriyle Antarktika haritası', 'Haritada adım adım', 'Her kıta bir harita, her harita onlarca durak. Her macera yeni bir kural getirir; kural birkaç saniyede, tek satır yazı olmadan gösterilir.'),
-            ('05-cracked', 'Çatlak buzlu bir bulmaca', 'Bir kez taşıyan buz', 'Çatlak buz arkandan suya döner. Bazen tuzaktır. Bazen de onu bilerek kırmak işin bütün püf noktasıdır.'),
-            ('06-sleepy', 'Uyuyan penguenli bir bulmaca', 'Uykucuları uyandır', 'Uyuyan penguen, biri ona çarpana kadar yalnızca bir engeldir. Uyanınca onun da gideceği bir yuvası vardır.'),
-            ('07-duel', 'Bilgisayara karşı düello', 'Tek telefonda düello', 'Arkadaşınla aynı cihazda karşı karşıya oyna ya da üç zorlukta bilgisayara meydan oku. Üç oyun kazanan alır.'),
-            ('08-profile', 'Penguen için şapkaların olduğu gardırop', 'Pengueni kendin yap', 'Şapkalar, saçlar, gözlükler ve çok gösterişli bir gökkuşağı atkı; hepsi oynayarak kazandığın coinlerle. Hepsi yalnızca görünüm; hiçbiri avantaj satın almaz.'),
-        ],
-        night_kicker='İkinci tema', night_title='Gece çökünce kutup ışıkları',
-        night_lead='Güneş batınca Pengolo da geceye geçer: lacivert bir gökyüzü, yeşil-mor kutup ışıkları ve usul usul yağan kar. Tema telefonunun ayarını izler; istersen her zaman gece ya da her zaman gündüz kalır.',
-        night_alts=dict(home='Gece temasında ana ekran', level='Gece temasında bir bulmaca', map='Gece temasında Antarktika haritası', cracked='Gece temasında çatlak buzlu bulmaca', duel='Gece temasında düello', profile='Gece temasında gardırop', daily='Gece temasında günlük bulmaca', sleepy='Gece temasında uykucu penguenli bulmaca'),
-        more_title='Oyundan daha fazlası',
-        more_alts=('Üç yıldızlı bölüm sonu kartı', 'Günlük şans çarkı', 'Günlük bulmaca', 'Bereli ve gökkuşağı atkılı penguenle ana ekran'),
-        end_title='Bavulunu hazırla.', end_lead='İlk durak Antarktika. Gerisi yolda.',
-        footer='© 2026 Serhat Önal · Üşüyen ayaklar ve sıcak iglolar için özenle yapıldı.',
-    ),
-    'en': dict(
-        lang='en', other='tr', other_label='Türkçe', other_lang='tr',
-        title='Pengolo — a penguin puzzle trip around the world',
-        desc='Tap a penguin and it glides until something stops it. The journey starts with 90 puzzles in Antarctica; the rest of the world is next.',
-        nav=('Home', 'Support', 'Privacy'),
-        tagline='Slide. Bump.<br>Come home.',
-        lead='A cosy puzzle journey that starts on the ice. Tap a penguin and it glides until something stops it. Get everyone home, then set sail for the next continent.',
-        cta='Coming soon to the App Store',
-        facts=['90 puzzles', 'Daily puzzle', 'Two-player duels', 'Plays offline', 'Day and night themes', 'English &amp; Türkçe'],
-        alt_home='Home screen with a penguin in a beanie and rainbow scarf', alt_home_night='Home screen in the night theme',
-        tour_kicker='The big plan', tour_title='First Antarctica.<br>Then the whole world.',
-        tour_lead='The penguins are leaving home. The glaciers are only the first stop: every continent will bring its own scenery, its own colours and puzzles of its own. Finish Antarctica and the road just keeps going.',
-        now='Playable now', soon='Coming soon', stop='Stop {n}',
-        places=dict(
-            antarctica=('Antarctica', 'Where the journey begins. Three episodes, 90 puzzles: slippery ice, cracked ice that holds only once, and sleepy penguins waiting for a nudge.'),
-            desert=('The Desert', 'Hot sand, cool oases, a pyramid on the horizon. The penguins will slide down the dunes without taking their scarves off.'),
-            europe=('Europe', 'Green hills, stone towers, fields of tulips. Finding the right order is even sweeter in narrow streets.'),
-            americas=('The Americas', 'Red canyons and endless plains. A whole flock of penguins in cowboy hats heading home at sunset.'),
-            asia=('Asia', 'Cherry blossom, snowy peaks, red-roofed temples. Puzzles that look calm and reward a good think.'),
-            oceania=('Oceania', 'Palm trees, coral islands and the sound of waves. The sunniest stop of the trip.'),
-        ),
-        tour_note='New continents will arrive in updates. The order and contents of the stops may change along the way.',
-        how_title='How it plays',
-        features=[
-            ('02-level', 'A puzzle with five penguins on an ice board', 'One tap, one glide', 'Penguins only stop when they bump into something. The puzzle is the order: who goes first, who waits, and who becomes the wall someone else needs.'),
-            ('03-map', 'The map of Antarctica with numbered levels', 'Step by step across the map', 'Every continent is a map, every map has dozens of stops. Each episode adds one new rule, shown in a few seconds without a line of text.'),
-            ('05-cracked', 'A puzzle with cracked ice', 'Ice that holds only once', 'Cracked ice turns to water behind you. Sometimes it is a trap. Sometimes breaking it on purpose is the whole trick.'),
-            ('06-sleepy', 'A puzzle with a sleeping penguin', 'Wake up the sleepy ones', 'A sleeping penguin is just an obstacle until someone bumps into it. Once awake, it has a home of its own to reach.'),
-            ('07-duel', 'A duel against the computer', 'Duels on one phone', 'Play a friend face to face on the same device, or take on the computer at three difficulty levels. First to three wins.'),
-            ('08-profile', 'The wardrobe with hats for the penguin', 'Make the penguin yours', 'Hats, hair, glasses and a very showy rainbow scarf, all bought with coins you earn by playing. Everything is cosmetic; nothing buys an advantage.'),
-        ],
-        night_kicker='The second theme', night_title='Northern lights after dark',
-        night_lead='When the sun goes down, Pengolo follows: a deep blue sky, green and purple lights, and quiet falling snow. The theme follows your phone’s setting, or you can keep it on night or day all the time.',
-        night_alts=dict(home='Home screen in the night theme', level='A puzzle in the night theme', map='The map of Antarctica in the night theme', cracked='A cracked-ice puzzle in the night theme', duel='A duel in the night theme', profile='The wardrobe in the night theme', daily='The daily puzzle in the night theme', sleepy='A sleepy-penguin puzzle in the night theme'),
-        more_title='More from the game',
-        more_alts=('Level-complete card with three stars', 'The daily lucky wheel', 'The daily puzzle', 'Home screen with a penguin in a beanie and rainbow scarf'),
-        end_title='Pack your bags.', end_lead='First stop: Antarctica. The rest is on the way.',
-        footer='© 2026 Serhat Önal · Made with care for cold feet and warm igloos.',
-    ),
-}
+# Menüdeki sıra. Oyunun kendi dilleri (İngilizce, Türkçe) başta.
+LANGS = ['en', 'tr', 'es', 'de', 'fr', 'it', 'pt', 'ru', 'ja', 'ko']
+# <html lang> ve hreflang değeri, klasör adından farklıysa.
+HTML_LANG = {'pt': 'pt-BR'}
+# App Store bağlantısındaki ülke.
+STORE_COUNTRY = {'en': 'us', 'tr': 'tr', 'es': 'es', 'de': 'de', 'fr': 'fr', 'it': 'it', 'pt': 'br', 'ru': 'ru', 'ja': 'jp', 'ko': 'kr'}
+# Ekran görüntüleri ve paylaşım görseli yalnızca oyunun dillerinde var; diğerleri İngilizcesini kullanır.
+GAME_LANGS = ('en', 'tr')
 
 NIGHT = [('01-home', 'home'), ('02-level', 'level'), ('03-map', 'map'), ('07-duel', 'duel'), ('08-profile', 'profile'), ('05-cracked', 'cracked'), ('10-daily', 'daily')]
 
 
+def source(lang, name):
+    with open(os.path.join(SOURCES, lang, name), encoding='utf-8') as f:
+        return f.read()
+
+
+def load():
+    return {lang: json.loads(source(lang, 'strings.json')) for lang in LANGS}
+
+
+def html_lang(lang):
+    return HTML_LANG.get(lang, lang)
+
+
+def media_lang(lang):
+    return lang if lang in GAME_LANGS else 'en'
+
+
+def badge_width(lang):
+    """Rozetin genişliği dile göre değişir; dosyadan okunur (yükseklik 40 birim)."""
+    with open(os.path.join(DOCS, 'assets', f'appstore-badge-{lang}.svg'), encoding='utf-8') as f:
+        return float(re.search(r'viewBox="0 0 ([\d.]+) 40"', f.read()).group(1))
+
+
 def store_cta(lang, t):
-    if not APP_STORE_ID:
-        return f'<span class="cta soon">{t["cta"]}</span>'
-    alt, width = STORE_BADGE[lang]
-    url = f'https://apps.apple.com/{"tr" if lang == "tr" else "us"}/app/id{APP_STORE_ID}'
+    url = f'https://apps.apple.com/{STORE_COUNTRY[lang]}/app/id{APP_STORE_ID}'
     return (f'<a class="store-badge" href="{url}"><img src="../assets/appstore-badge-{lang}.svg" '
-            f'alt="{alt}" width="{width * 1.5:.0f}" height="60"></a>')
+            f'alt="{t["badge_alt"]}" width="{badge_width(lang) * 1.5:.0f}" height="60"></a>')
 
 
 def shot(lang, name, alt, cls='shot', lazy=True):
     lazy_attr = ' loading="lazy"' if lazy else ''
-    return f'<img class="{cls}" src="../assets/shots/{lang}/{name}.jpg" alt="{alt}" width="660" height="1434"{lazy_attr}>'
+    return f'<img class="{cls}" src="../assets/shots/{media_lang(lang)}/{name}.jpg" alt="{alt}" width="660" height="1434"{lazy_attr}>'
 
 
-def page(t):
-    lang = t['lang']
+def head(lang, texts, page, title, desc):
+    alternates = '\n'.join(
+        f'<link rel="alternate" hreflang="{html_lang(other)}" href="../{other}/{page}.html">' for other in LANGS if other != lang
+    )
+    return f'''<!doctype html>
+<html lang="{html_lang(lang)}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="https://serhaton.com/pengolo/assets/og-{media_lang(lang)}.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.png">
+<link rel="apple-touch-icon" href="../assets/icon.png">
+{alternates}
+<link rel="stylesheet" href="../assets/style.css?v={style_version()}">
+</head>'''
+
+
+def top(lang, texts, page, brand):
+    """Üst şerit: sayfalar ve aynı sayfanın diğer dillerine götüren dil menüsü."""
+    t = texts[lang]
+    links = ''.join(
+        f'<a href="{name}.html"' + (' aria-current="page"' if name == page else '') + f'>{label}</a>\n    '
+        for name, label in zip(('index', 'support', 'privacy'), t['nav'])
+    )
+    menu = ''.join(
+        f'<a href="../{other}/{page}.html" lang="{html_lang(other)}"' + (' aria-current="true"' if other == lang else '')
+        + f'>{texts[other]["label"]}</a>'
+        for other in LANGS
+    )
+    return f'''<header class="wrap top">
+  <a class="brand" href="index.html"><img src="../assets/icon.png" alt="" width="44" height="44">{brand}</a>
+  <nav class="nav" aria-label="Pengolo">
+    {links}<details class="langs"><summary aria-label="{t["languages_label"]}">{t["label"]}</summary><div class="langs-menu">{menu}</div></details>
+  </nav>
+</header>'''
+
+
+def footer(t):
+    return f'''<footer class="wrap">
+  <span class="grow">{t["footer"]}</span>
+  <a href="support.html">{t["nav"][1]}</a>
+  <a href="privacy.html">{t["nav"][2]}</a>
+</footer>
+</body>
+</html>
+'''
+
+
+def home_page(lang, texts):
+    t = texts[lang]
     cards = []
     for index, key in enumerate(ORDER):
-        name, body = t['places'][key]
+        name, body = t['places'][key]['name'], t['places'][key]['body']
         live = key == 'antarctica'
         badge = f'<span class="badge {"live" if live else "soon"}">{t["now"] if live else t["soon"]}</span>'
         cards.append(
@@ -242,10 +251,10 @@ def page(t):
         )
     features = '\n'.join(
         f'''  <article class="feature">
-    {shot(lang, name, alt)}
-    <div><h3>{title}</h3><p>{body}</p></div>
+    {shot(lang, f["shot"], f["alt"])}
+    <div><h3>{f["title"]}</h3><p>{f["body"]}</p></div>
   </article>'''
-        for name, alt, title, body in t['features']
+        for f in t['features']
     )
     night = '\n'.join('    ' + shot(lang, 'night-' + name, t['night_alts'][key], cls='') for name, key in NIGHT)
     more = '\n'.join(
@@ -253,35 +262,10 @@ def page(t):
         for name, alt in zip(('04-complete', '09-wheel', '10-daily', '01-home'), t['more_alts'])
     )
     facts = ''.join(f'<li>{fact}</li>' for fact in t['facts'])
-    home, support, privacy = t['nav']
-    return f'''<!doctype html>
-<html lang="{lang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{t["title"]}</title>
-<meta name="description" content="{t["desc"]}">
-<meta property="og:title" content="{t["title"]}">
-<meta property="og:description" content="{t["desc"]}">
-<meta property="og:image" content="https://serhaton.com/pengolo/assets/og-{lang}.png">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../assets/icon.png">
-<link rel="apple-touch-icon" href="../assets/icon.png">
-<link rel="alternate" hreflang="{t["other"]}" href="../{t["other"]}/index.html">
-<link rel="stylesheet" href="../assets/style.css?v={style_version()}">
-</head>
+    return f'''{head(lang, texts, 'index', t['title'], t['desc'])}
 <body>
 {PENGUIN_SYMBOL}
-<header class="wrap top">
-  <a class="brand" href="index.html"><img src="../assets/icon.png" alt="" width="44" height="44">{wordmark()}</a>
-  <nav class="nav" aria-label="Pengolo">
-    <a href="index.html" aria-current="page">{home}</a>
-    <a href="support.html">{support}</a>
-    <a href="privacy.html">{privacy}</a>
-    <a class="lang" href="../{t["other"]}/index.html" lang="{t["other_lang"]}">{t["other_label"]}</a>
-  </nav>
-</header>
+{top(lang, texts, 'index', wordmark())}
 <main>
 <section class="wrap hero">
   <div>
@@ -343,31 +327,71 @@ def page(t):
   </div>
 </section>
 </main>
-<footer class="wrap">
-  <span class="grow">{t["footer"]}</span>
-  <a href="support.html">{support}</a>
-  <a href="privacy.html">{privacy}</a>
-</footer>
+{footer(t)}'''
+
+
+def doc_page(lang, texts, page):
+    """Destek ve gizlilik: gövde scripts/site/<dil>/<sayfa>.html parçasından gelir."""
+    t = texts[lang]
+    body = source(lang, page + '.html')
+    # Çeviri olan gizlilik metinlerinde İngilizce sürümün geçerli olduğu notu, tarih satırının altında.
+    if page == 'privacy' and lang not in GAME_LANGS:
+        note = f'<p class="updated">{t["privacy_note"]} <a href="../en/privacy.html" lang="en">English</a></p>\n'
+        body, count = re.subn(r'(<p class="updated">.*?</p>\n)', lambda m: m.group(1) + note, body, count=1)
+        assert count == 1, (lang, 'tarih satırı yok')
+    return f'''{head(lang, texts, page, t[page + '_title'], t[page + '_desc'])}
+<body>
+{top(lang, texts, page, 'Pengolo')}
+<main class="wrap narrow"><article class="doc">
+{body}</article></main>
+{footer(t)}'''
+
+
+def root_page(texts):
+    """Tarayıcının diline göre yönlendirir; betik çalışmazsa dil düğmeleri görünür."""
+    buttons = ' &nbsp; '.join(
+        f'<a class="cta" href="{lang}/index.html" lang="{html_lang(lang)}">{texts[lang]["label"]}</a>' for lang in LANGS
+    )
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pengolo</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/style.css?v={style_version()}">
+<script>(function () {{
+  var langs = {json.dumps(LANGS)};
+  var mine = (navigator.languages || [navigator.language || 'en']).map(function (l) {{ return l.toLowerCase().slice(0, 2); }});
+  var pick = mine.filter(function (l) {{ return langs.indexOf(l) >= 0; }})[0] || 'en';
+  location.replace(pick + '/index.html');
+}})();</script>
+</head>
+<body>
+<main class="wrap narrow"><article class="doc" style="margin-top:40px;text-align:center">
+<img src="assets/icon.png" alt="" width="120" height="120" style="border-radius:27px">
+<h1>Pengolo</h1>
+<p style="line-height:3">{buttons}</p>
+</article></main>
 </body>
 </html>
 '''
 
 
+def write(path, html):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(html)
+    print(os.path.relpath(path, ROOT))
+
+
 def main():
-    for lang, text in TEXT.items():
-        path = os.path.join(DOCS, lang, 'index.html')
-        with open(path, 'w') as f:
-            f.write(page(text))
-        print(path)
-    # Elle yazılan sayfalar (gizlilik, destek, dil seçimi) da aynı sürümü kullanır.
-    version = style_version()
-    for name in ('index.html', 'tr/privacy.html', 'tr/support.html', 'en/privacy.html', 'en/support.html'):
-        path = os.path.join(DOCS, name)
-        with open(path) as f:
-            html = f.read()
-        html = re.sub(r'(assets/style\.css)(\?v=[0-9a-f]+)?"', r'\1?v=' + version + '"', html)
-        with open(path, 'w') as f:
-            f.write(html)
+    texts = load()
+    for lang in LANGS:
+        write(os.path.join(DOCS, lang, 'index.html'), home_page(lang, texts))
+        for page in ('support', 'privacy'):
+            write(os.path.join(DOCS, lang, page + '.html'), doc_page(lang, texts, page))
+    write(os.path.join(DOCS, 'index.html'), root_page(texts))
 
 
 if __name__ == '__main__':

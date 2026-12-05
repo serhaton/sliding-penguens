@@ -18,7 +18,7 @@ import type { CharacterId } from '@/data/characters';
 import { useTranslation } from '@/i18n';
 import { audio } from '@/services/audio';
 import { haptics } from '@/services/haptics';
-import { shareCard, type ViewHandle } from '@/services/share';
+import { levelShareText, shareCard, type ViewHandle } from '@/services/share';
 import { radii, s, shadows, spacing, useTheme } from '@/theme';
 
 import { CoinCounter } from './CoinCounter';
@@ -98,18 +98,22 @@ export function LevelComplete({
     return () => timers.forEach(clearTimeout);
   }, [stars]);
 
+  const shareText = () => levelShareText(title, stars, t('level.completeMoves', { n: moveCount }));
+
   const share = async () => {
     if (sharing) return;
     setSharing(true);
-    await shareCard(cardRef, SHARE_CARD_ASPECT);
+    await shareCard(cardRef, SHARE_CARD_ASPECT, shareText());
     setSharing(false);
   };
 
   useEffect(() => {
     if (!autoShare) return;
     // Kartın (ve içindeki penguenin) çizilmesi için kısa bir bekleme.
-    const timer = setTimeout(() => void shareCard(cardRef, SHARE_CARD_ASPECT), 1200);
+    const timer = setTimeout(() => void shareCard(cardRef, SHARE_CARD_ASPECT, shareText()), 1200);
     return () => clearTimeout(timer);
+    // Metin, kart açıkken değişmeyen sonuçtan üretilir; yalnızca `autoShare` tetikler.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoShare]);
 
   const watchAndDouble = async () => {

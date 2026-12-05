@@ -37,25 +37,32 @@ export async function captureCard(ref: CardRef, aspect: number): Promise<string>
   return uri.startsWith('file://') ? uri : `file://${uri}`;
 }
 
-/** Paylaşılan her şeyin yanında giden kısa metin: oyunun adı ve mağaza bağlantısı. */
+/** "Oyunu paylaş" metni: oyunun adı ve mağaza bağlantısı. */
 const appMessage = () => t('share.app', { url: links.share });
 
+/** Bölüm sonucunun metni: "Pengolo'da Bölüm 12: ★★★, 8 hamle. Sen de dene: …" */
+export const levelShareText = (title: string, stars: number, moves: string) =>
+  t('share.level', { title, stars: '★'.repeat(stars) + '☆'.repeat(Math.max(0, 3 - stars)), moves, url: links.share });
+
+/** Düello sonucunun metni: "Pengolo düellosu: 3 – 1. Sen de dene: …" */
+export const duelShareText = (score: string) => t('share.duel', { score, url: links.share });
+
 /**
- * Kartı, oyunun mağaza bağlantısını taşıyan metinle birlikte paylaşım menüsüyle
- * paylaşır. Paylaşım menüsü açıldıysa `true` döner. Metni gösterip göstermemek
+ * Kartı, sonucu ve oyunun mağaza bağlantısını taşıyan `text` ile birlikte paylaşım
+ * menüsüyle paylaşır. Paylaşım menüsü açıldıysa `true` döner. Metni gösterip göstermemek
  * hedef uygulamaya kalır (bazıları görsel varken metni atar).
  * Paylaşım asla oyunu bozmamalı: hata olursa sessizce `false` döner.
  */
-export async function shareCard(ref: CardRef, aspect: number): Promise<boolean> {
+export async function shareCard(ref: CardRef, aspect: number, text: string): Promise<boolean> {
   try {
     const uri = await captureCard(ref, aspect);
     // expo-sharing yalnızca dosya gönderir; görsel + metin için iOS'ta React
     // Native'in paylaşımı, Android'de oyunun yerel modülü kullanılır.
     if (Platform.OS === 'ios') {
-      await Share.share({ url: uri, message: appMessage() });
+      await Share.share({ url: uri, message: text });
       return true;
     }
-    if (native?.shareImageWithText && (await native.shareImageWithText(uri, appMessage()))) return true;
+    if (native?.shareImageWithText && (await native.shareImageWithText(uri, text))) return true;
     // Yerel modül yoksa (eski derleme) yalnızca görsel gider.
     if (!(await Sharing.isAvailableAsync())) return false;
     await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png' });

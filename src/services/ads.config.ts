@@ -26,8 +26,8 @@ const UNITS: Record<'ios' | 'android', AdUnits> = {
     interstitial: 'ca-app-pub-4475107857161348/7346580814',
   },
   android: {
-    rewarded: 'ca-app-pub-4475107857161348/9234101883',
-    interstitial: 'ca-app-pub-4475107857161348/2205659104',
+    rewarded: 'ca-app-pub-4475107857161348/7909655774',
+    interstitial: 'ca-app-pub-4475107857161348/7681765926',
   },
 };
 

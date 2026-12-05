@@ -66,8 +66,29 @@ function playerFor(name: SoundName): AudioPlayer {
   if (!player) {
     player = createAudioPlayer(SOURCES[name]);
     players.set(name, player);
+    rewindWhenDone(player);
   }
   return player;
+}
+
+/**
+ * Ses bitince oynatıcıyı hemen başa sarar: sıradaki çalma, başa sarmayı
+ * beklemeden anında başlar (bkz. `start`).
+ */
+function rewindWhenDone(player: AudioPlayer): void {
+  player.addListener('playbackStatusUpdate', (status) => {
+    if (status.didJustFinish) player.seekTo(0).catch(() => {});
+  });
+}
+
+/** Oynatıcı baştaysa hemen çalar; değilse önce başa sarar (yoksa sesin sonunda anında durur). */
+function start(player: AudioPlayer): void {
+  if (!player.playing && player.currentTime < 0.02) {
+    player.play();
+    return;
+  }
+  const go = () => player.play();
+  player.seekTo(0).then(go, go);
 }
 
 export const audio = {
@@ -84,11 +105,10 @@ export const audio = {
       if (!player) {
         player = createAudioPlayer(SOURCES.tick);
         tickPlayers[tickNext] = player;
+        rewindWhenDone(player);
       }
       tickNext = (tickNext + 1) % TICK_VOICES;
-      const voice = player;
-      const start = () => voice.play();
-      voice.seekTo(0).then(start, start);
+      start(player);
     } catch {
       // Ses asla oyunu bozmamalı.
     }
@@ -109,12 +129,7 @@ export const audio = {
     lastSoundAt = Date.now();
     try {
       configure();
-      const player = playerFor(name);
-      // Baştan çal. Başa sarma eşzamansızdır: bitmesini beklemeden `play()`
-      // çağrılırsa oynatıcı hâlâ sesin sonundadır ve anında durur (ses yalnızca
-      // ilk seferinde duyulur). Bu yüzden önce sar, sonra çal.
-      const start = () => player.play();
-      player.seekTo(0).then(start, start);
+      start(playerFor(name));
     } catch {
       // Ses asla oyunu bozmamalı.
     }

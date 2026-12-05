@@ -3,7 +3,7 @@
     "name": "Pengolo",
     "slug": "pengolo",
     "scheme": "pengolo",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -18,7 +18,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.serhatonal.pengoloGame",
-      "buildNumber": "11",
+      "buildNumber": "12",
       "supportsTablet": true,
       "requireFullScreen": true,
       "infoPlist": {
@@ -33,7 +33,7 @@
     },
     "android": {
       "package": "com.serhatonal.pengoloGame",
-      "versionCode": 13,
+      "versionCode": 14,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#4FA8FF"

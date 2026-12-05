@@ -14,16 +14,16 @@ Göndermeden önce doğrulanması gerekenler belgenin sonundaki [Kontrol listesi
 | SKU | `pengolo-ios` (yalnızca panelde görünür, istediğin gibi seçebilirsin) |
 | Birincil dil | English (U.S.) |
 | Ek dil | Turkish; 1.1.1 ile mağaza sayfası ayrıca İspanyolca (İspanya + Meksika), Almanca, Fransızca, İtalyanca, Portekizce (Brezilya), Rusça, Japonca, Korece |
-| Sürüm | 1.1.1 |
+| Sürüm | 1.1.2 |
 | Telif hakkı (Copyright) | `2026 Serhat Önal` |
 | Fiyat | Ücretsiz |
 
-## Mağaza sayfası dilleri (1.1.1)
+## Mağaza sayfası dilleri (1.1.1 ve sonrası)
 
 Oyunun kendisi yalnızca İngilizce ve Türkçe; aşağıdaki sekiz dilde yalnızca mağaza sayfası ve site çevrildi. Açıklamalar bunu açıkça söylüyor ("arayüz İngilizce ve Türkçe"). Bu dillerde ekran görüntüsü ve önizleme videosu yüklenmedi, App Store İngilizce olanları gösterir.
 
 - Metinlerin tek kaynağı: `scripts/appstore/metadata/<dil>.json` (ad, alt başlık, anahtar kelimeler, tanıtım metni, açıklama, yenilikler). Bu belgedeki İngilizce ve Türkçe metinler de orada.
-- Yükleme: `python3 scripts/appstore/metadata.py 1.1.1` (yalnızca denetim için `--check`). İncelemeye göndermez.
+- Yükleme: `python3 scripts/appstore/metadata.py 1.1.2` (yalnızca denetim için `--check`). İncelemeye göndermez.
 - İspanyolca metin `es-ES` ve `es-MX` dillerinin ikisine de yüklenir; `es-MX` olmazsa Latin Amerika mağazaları İngilizce gösterir.
 - Site sayfaları (`docs/1.0/<dil>/`) `python3 scripts/make-site.py` ile `scripts/site/<dil>/` altındaki metinlerden üretilir; destek, gizlilik ve pazarlama adresleri bu sayfalara gider.
 - Anahtar kelimeler bu dillerde arama önerisi taraması yapılmadan, tahmine dayanarak seçildi; çeviriler ana dili o olan biri tarafından okunmadı.
@@ -405,18 +405,16 @@ After purchase, the card in the Shop shows as owned. The purchase can be restore
 | Contact email | `serhaton@gmail.com` |
 | Contact phone | Kendi numaran |
 
-Notes (1.1.1 için; 3794 karakter; sınır 4000). Ekran kaydı eklenmiyor.
+Notes (1.1.2 için; 3749 karakter; sınır 4000). Ekran kaydı eklenmiyor.
 
 ```
 Pengolo is a sliding puzzle game. No account, login or server of our own; no setup is needed to review it.
 
-WHAT CHANGED SINCE 1.1.0 (this is 1.1.1)
-- Fix: signing in to Game Center from Settings could leave the game waiting forever if the sign-in sheet was dismissed. The row now shows "Signing in…" and always recovers.
-- Penguins start sliding on touch-down instead of touch-up.
-- Settings: new "Graphics" option (Auto / Light / Full). Light turns off the falling snow and idle animations. Settings rows are reordered: sound, language, theme, graphics first.
-- Smoother wardrobe and screen transitions.
-- Store page only: the App Store text is now also in Spanish, German, French, Italian, Portuguese (Brazil), Russian, Japanese and Korean. The game itself is still in English and Turkish only, and each of those descriptions says so. Screenshots and previews are unchanged.
-No new permissions, SDKs, purchases or external links.
+WHAT CHANGED SINCE 1.1.1 (this is 1.1.2)
+- Sharing a result (the share button on the level-complete and duel-complete cards) now sends the result image together with a short text: the level, stars, moves and a link to the game. The link is https://serhaton.com/sliding-penguens/get/, our own page, which forwards iPhone, iPad and Mac to this app's App Store page.
+- Settings: two new rows. "Share the game" opens the system share sheet with a short text and the same link. "Rate the game" opens this app's App Store page on the review form. The automatic rating prompt (SKStoreReviewController) is unchanged.
+- Sound effects start without delay.
+No new permissions, SDKs or purchases.
 
 1. TESTED ON
 Devices: iPhone 16, iOS 27.2; iPad Air (5th generation), iPadOS 27.2.1.
@@ -427,7 +425,7 @@ A casual puzzle game for a general audience. Not directed at children under 13; 
 
 3. HOW TO USE IT
 Tap a penguin and it slides the way it faces until it hits something. Get every penguin into the igloo of its own colour. On first launch the tour opens (tap "Skip" to pass it), then level 1 teaches the move without text.
-Home screen: Play, Duel, the button top left (Daily: puzzle and lucky wheel), penguin portrait bottom left (wardrobe, achievements, Game Center), Map bottom centre, bag bottom right (Shop), gear top right (sound, language, theme, graphics, larger symbols, Game Center, tour, privacy policy).
+Home screen: Play, Duel, the button top left (Daily: puzzle and lucky wheel), penguin portrait bottom left (wardrobe, achievements, Game Center), Map bottom centre, bag bottom right (Shop), gear top right (sound, language, theme, graphics, larger symbols, Game Center, tour, share, rate, privacy policy).
 
 4. EXTERNAL SERVICES
 - Google AdMob (with Google's consent message where required): ads.
@@ -438,7 +436,7 @@ No analytics SDK, backend, accounts or AI services.
 
 5. REGIONS AND CONTENT
 Works the same everywhere. The game is in English and Turkish; on devices set to another language it runs in English.
-All artwork, levels and sounds were made by the developer. No licensed material, user content or chat. The only ways out of the app are "Privacy policy" in Settings (opens Safari) and ads.
+All artwork, levels and sounds were made by the developer. No licensed material, user content or chat. The only ways out of the app are "Privacy policy" (opens Safari), "Rate the game" (opens the App Store) and the system share sheet, all started by the player, and ads.
 
 IN-APP PURCHASES
 All six are in the Shop: three consumable coin packs and three non-consumables (Welcome Pack, Aurora Bundle, No Ads). The Welcome Pack is shown only during the first 48 hours after first launch; reinstall the app if it is not visible. "Restore purchases" is at the bottom of the Shop. Coins buy cosmetic outfits only.

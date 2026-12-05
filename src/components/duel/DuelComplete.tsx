@@ -20,7 +20,7 @@ import { AppText, BigButton, IconButton, PressableScale, ScrimBleed } from '@/co
 import type { PenguinColor } from '@/engine';
 import { useTranslation } from '@/i18n';
 import { audio } from '@/services/audio';
-import { shareCard, type ViewHandle } from '@/services/share';
+import { duelShareText, shareCard, type ViewHandle } from '@/services/share';
 import { penguinColors, radii, s, shadows, spacing, useTheme } from '@/theme';
 
 export interface DuelCompleteProps {
@@ -70,7 +70,7 @@ export function DuelComplete({
   const share = async () => {
     if (sharing) return;
     setSharing(true);
-    await shareCard(cardRef, SHARE_CARD_ASPECT);
+    await shareCard(cardRef, SHARE_CARD_ASPECT, duelShareText(headline));
     setSharing(false);
   };
 

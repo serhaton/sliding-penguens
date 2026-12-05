@@ -80,6 +80,10 @@ export function ShareCard({ cardRef, title, stars, headline, caption, character 
             {caption}
           </AppText>
         </View>
+        {/* Görseli metinsiz gönderen uygulamalarda da oyunun nerede bulunduğu yazsın. */}
+        <AppText variant="caption" center color={c.textMuted} style={styles.footer}>
+          {t('share.cardFooter')}
+        </AppText>
       </View>
     </View>
   );
@@ -112,5 +116,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     gap: spacing.xs,
   },
+  footer: { marginTop: spacing.sm },
   stars: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end', gap: spacing.sm },
 });

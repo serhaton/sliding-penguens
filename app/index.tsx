@@ -7,14 +7,17 @@
  * İlk açılışta önce ekranları anlatan kısa tanıtım oynar (atlanabilir; Ayarlar'dan
  * tekrar izlenir), ardından menü gösterilmeden doğrudan 1. bölüm açılır: oyuncu
  * oynamayı oynayarak öğrenir. Geri dönünce bu ekranı görür.
+ *
+ * Android'de geri tuşu burada oyunu hemen kapatmaz: önce çıkış onayı sorulur.
  */
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { useEffect, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { BackHandler, Platform, StyleSheet, View } from 'react-native';
 
 import { CoinCounter } from '@/components/hud/CoinCounter';
 import { DailyButton } from '@/components/hud/DailyButton';
+import { ExitConfirm } from '@/components/hud/ExitConfirm';
 import { LoginReward } from '@/components/hud/LoginReward';
 import { Penguin, PenguinAvatar } from '@/components/penguin';
 import { AppText, BigButton, IconButton, PressableScale, Screen, Wordmark } from '@/components/ui';
@@ -85,6 +88,28 @@ export default function HomeScreen() {
       if (adsDue) void ads.warmUp();
     });
   }, [tourDone, giftShowing, progress.fresh, adsDue]);
+
+  // Android geri tuşu, yalnızca bu ekran öndeyken: açık kartı kapatır (önce hediye,
+  // sonra çıkış onayı); kart yoksa oyunu kapatmak yerine çıkış onayını açar.
+  const [exitOpen, setExitOpen] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'android') return;
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (giftShowing) {
+          giftDismissed = true;
+          setGiftOpen(false);
+        } else {
+          setExitOpen((open) => !open);
+        }
+        return true;
+      });
+      return () => {
+        subscription.remove();
+        setExitOpen(false);
+      };
+    }, [giftShowing]),
+  );
 
   // Penguen, başlıkla birlikte orta alana sığacak boyda çizilir. Kareye yakın
   // geniş ekranlarda (katlanır telefonların iç ekranı) tablet ölçüsü sığmaz ve
@@ -208,6 +233,8 @@ export default function HomeScreen() {
           }}
         />
       )}
+
+      {exitOpen && <ExitConfirm onStay={() => setExitOpen(false)} onLeave={() => BackHandler.exitApp()} />}
     </Screen>
   );
 }

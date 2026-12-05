@@ -29,6 +29,11 @@ export interface GameCenterNative {
   cloudReadAll?(prefix: string): Promise<Record<string, string>>;
   /** Kayıtlı oyunlar: tek kaydı yazar. Yazılamazsa hata fırlatır. */
   cloudWrite?(name: string, value: string): Promise<boolean>;
+  /**
+   * Görsel dosyasını metinle birlikte paylaşım menüsüne verir. Play Games'le ilgisi
+   * yok (bkz. isOtherAudioPlaying). Eski derlemelerde bulunmayabilir.
+   */
+  shareImageWithText?(fileUrl: string, text: string): Promise<boolean>;
 }
 
 export default requireOptionalNativeModule<GameCenterNative>('PenguinGameCenter');

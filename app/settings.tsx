@@ -1,6 +1,6 @@
 /**
  * Ayarlar: cihaza özel tercihler (dil, tema, ses, titreşim, semboller), iCloud
- * yedekleme durumu, Game Center girişi, tanıtımı yeniden izleme ve gizlilik
+ * yedekleme durumu, Game Center girişi, tanıtımı yeniden izleme, oyunu paylaşma ve puanlama, gizlilik
  * (gizlilik politikası, gereken bölgelerde reklam tercihleri). En altta sürüm
  * numarası yazar.
  */
@@ -17,7 +17,8 @@ import { showAdPrivacyOptions, useAdPrivacyOptions } from '@/services/ads';
 import { appVersion } from '@/services/appVersion';
 import { gameCenter, useGameCenter } from '@/services/gameCenter';
 import { haptics } from '@/services/haptics';
-import { links } from '@/services/links';
+import { links, openFirst } from '@/services/links';
+import { shareApp } from '@/services/share';
 import { useSettings } from '@/store/settings';
 import { radii, s, shadows, spacing, useTheme } from '@/theme';
 
@@ -237,6 +238,30 @@ export default function SettingsScreen() {
           >
             <AppText>{t('settings.tour')}</AppText>
             <Icon name="chevron.right" size={s(16)} weight="bold" tintColor={colors.textMuted} />
+          </PressableScale>
+        </Card>
+
+        {/* Oyunu arkadaşa gönderme ve mağazada puanlama. Puanlama mağaza sayfasını açar:
+            mağazanın uygulama içi penceresi kotalıdır, düğmeye bağlanınca çıkmayabilir. */}
+        <Card>
+          <PressableScale
+            pressScale={0.98}
+            accessibilityLabel={t('settings.share')}
+            onPress={() => void shareApp()}
+            style={styles.linkRow}
+          >
+            <AppText>{t('settings.share')}</AppText>
+            <Icon name="square.and.arrow.up" size={s(18)} weight="bold" tintColor={colors.textMuted} />
+          </PressableScale>
+          <PressableScale
+            pressScale={0.98}
+            accessibilityRole="link"
+            accessibilityLabel={t('settings.rate')}
+            onPress={() => void openFirst(links.rate)}
+            style={styles.linkRow}
+          >
+            <AppText>{t('settings.rate')}</AppText>
+            <Icon name="star.fill" size={s(18)} weight="bold" tintColor={colors.textMuted} />
           </PressableScale>
         </Card>
 

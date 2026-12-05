@@ -1,9 +1,13 @@
 package expo.modules.penguingamecenter
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.Context
+import android.content.Intent
 import android.media.AudioManager
+import android.net.Uri
 import android.util.Log
+import androidx.core.content.FileProvider
 import com.google.android.gms.games.PlayGames
 import com.google.android.gms.games.SnapshotsClient
 import com.google.android.gms.games.snapshot.SnapshotMetadataChange
@@ -11,6 +15,7 @@ import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
@@ -144,6 +149,36 @@ class PenguinGameCenterModule : Module() {
         true
       } catch (e: Exception) {
         Log.w(TAG, "show failed", e)
+        false
+      }
+    }
+
+    // Görseli metinle birlikte paylaşır (sonuç kartı + mağaza bağlantısı). Play Games'le
+    // ilgisi yok; oyunun tek yerel modülü bu olduğu için burada durur. expo-sharing
+    // yalnızca dosya gönderebildiği için gerekir; dosyayı onun FileProvider'ı açar.
+    AsyncFunction("shareImageWithText") { fileUrl: String, text: String ->
+      val current = appContext.currentActivity ?: return@AsyncFunction false
+      try {
+        val path = Uri.parse(fileUrl).path ?: return@AsyncFunction false
+        val uri = FileProvider.getUriForFile(current, current.packageName + ".SharingFileProvider", File(path))
+        val send = Intent(Intent.ACTION_SEND).apply {
+          type = "image/png"
+          putExtra(Intent.EXTRA_STREAM, uri)
+          putExtra(Intent.EXTRA_TEXT, text)
+          // Paylaşım menüsündeki önizleme ve okuma izni bu alandan gelir.
+          clipData = ClipData.newRawUri(null, uri)
+          addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        current.runOnUiThread {
+          try {
+            current.startActivity(Intent.createChooser(send, null))
+          } catch (e: Exception) {
+            Log.w(TAG, "shareImageWithText.startActivity failed", e)
+          }
+        }
+        true
+      } catch (e: Exception) {
+        Log.w(TAG, "shareImageWithText failed", e)
         false
       }
     }

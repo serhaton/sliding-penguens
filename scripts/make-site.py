@@ -2,7 +2,9 @@
 """
 Site sayfalarını üretir (geliştirici aracı): her dil için docs/1.0/<dil>/
 altında index.html, support.html ve privacy.html, bir de dil seçen kök
-docs/1.0/index.html. Bütün diller aynı iskeleti paylaşır.
+docs/1.0/index.html. Bütün diller aynı iskeleti paylaşır. Ayrıca oyundan
+paylaşılan bağlantının sayfası docs/get/index.html: açan cihaza göre App Store'a
+ya da Google Play'e yönlendirir.
 
 Metinler scripts/site/<dil>/ altında durur:
   strings.json   tanıtım sayfası, menü ve sayfa başlıkları
@@ -27,6 +29,8 @@ SOURCES = os.path.join(ROOT, 'scripts', 'site')
 # App Store Connect'teki Apple ID (App Information > Apple ID). Boşsa sayfalar "Yakında" yazar;
 # dolunca Apple'ın resmi "Download on the App Store" rozeti mağaza bağlantısıyla çıkar.
 APP_STORE_ID = '6836513717'
+PLAY_PACKAGE = 'com.serhatonal.pengoloGame'
+SITE_URL = 'https://serhaton.com/sliding-penguens'
 
 LETTER_COLORS = ['#2E86F5', '#FF8A3D', '#FF5470', '#FFB800', '#22C58B', '#8B6CF6']
 
@@ -378,6 +382,46 @@ def root_page(texts):
 '''
 
 
+def get_page():
+    """
+    Oyundan paylaşılan bağlantı (src/services/links.ts > share). Açan cihaz Android ise
+    Google Play'e, iPhone/iPad/Mac ise App Store'a gider; başka cihazda ve betik
+    çalışmazsa iki mağaza düğmesi görünür. og: etiketleri mesajlaşma uygulamalarındaki
+    önizleme içindir.
+    """
+    app_store = f'https://apps.apple.com/app/id{APP_STORE_ID}'
+    play = f'https://play.google.com/store/apps/details?id={PLAY_PACKAGE}'
+    desc = 'Slide, bump, come home. A penguin puzzle game.'
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pengolo</title>
+<meta name="description" content="{desc}">
+<meta property="og:title" content="Pengolo">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{SITE_URL}/1.0/assets/icon.png">
+<meta property="og:url" content="{SITE_URL}/get/">
+<link rel="icon" href="../1.0/assets/icon.png">
+<link rel="stylesheet" href="../1.0/assets/style.css?v={style_version()}">
+<script>(function () {{
+  var ua = navigator.userAgent || '';
+  if (/Android/i.test(ua)) location.replace({json.dumps(play)});
+  else if (/iPhone|iPad|iPod|Macintosh/i.test(ua)) location.replace({json.dumps(app_store)});
+}})();</script>
+</head>
+<body>
+<main class="wrap narrow"><article class="doc" style="margin-top:40px;text-align:center">
+<img src="../1.0/assets/icon.png" alt="" width="120" height="120" style="border-radius:27px">
+<h1>Pengolo</h1>
+<p style="line-height:3"><a class="cta" href="{app_store}">App Store</a> &nbsp; <a class="cta" href="{play}">Google Play</a></p>
+</article></main>
+</body>
+</html>
+'''
+
+
 def write(path, html):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8') as f:
@@ -392,6 +436,7 @@ def main():
         for page in ('support', 'privacy'):
             write(os.path.join(DOCS, lang, page + '.html'), doc_page(lang, texts, page))
     write(os.path.join(DOCS, 'index.html'), root_page(texts))
+    write(os.path.join(ROOT, 'docs', 'get', 'index.html'), get_page())
 
 
 if __name__ == '__main__':

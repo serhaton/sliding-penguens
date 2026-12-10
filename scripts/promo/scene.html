@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!--
+  Pengolo tanıtım videosunun sahnesi (geliştirici aracı). Her kare render(t) ile
+  1080×1920 tuvale çizilir; scripts/promo/render.mjs kareleri Chrome'dan alır.
+
+  Adres parametreleri:
+    lang     en | tr
+    assets   çalışma klasörü (file://…): sprites/, sprites/meta.json, land.js, clips/
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Nunito'; font-weight: 900; src: url('../../node_modules/@expo-google-fonts/nunito/900Black/Nunito_900Black.ttf'); }
+  @font-face { font-family: 'Nunito'; font-weight: 800; src: url('../../node_modules/@expo-google-fonts/nunito/800ExtraBold/Nunito_800ExtraBold.ttf'); }
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="timeline.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>

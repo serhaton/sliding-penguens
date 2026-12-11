@@ -164,7 +164,7 @@ footer .grow { margin-right: auto; }
 }
 
 /* Dil menüsü */
-.langs { position: relative; }
+.langs { position: relative; border-bottom: 0; padding-block: 0; }
 .langs summary { list-style: none; cursor: pointer; padding: 6px 12px; border: 2px solid var(--line); border-radius: 999px; font-weight: 800; font-size: 15px; color: var(--muted); white-space: nowrap; }
 .langs summary::-webkit-details-marker { display: none; }
 .langs summary::after { content: " ▾"; }
@@ -172,3 +172,10 @@ footer .grow { margin-right: auto; }
 .langs-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: grid; min-width: 170px; padding: 6px; background: var(--surface); border: 2px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
 .nav .langs-menu a { border-radius: 12px; padding: 7px 12px; }
 .nav .langs-menu a:hover, .nav .langs-menu a[aria-current="true"] { background: var(--sunken); }
+/* Dar ekranda üst şerit satırlara bölünür ve dil düğmesi sola düşebilir; sağa hizalı menü o zaman
+   ekranın solundan taşar. Menü düğmeye değil şeridin kendisine bağlanır ve ekran genişliğinde açılır. */
+@media (max-width: 600px) {
+  .top { position: relative; }
+  .langs { position: static; }
+  .langs-menu { left: 20px; right: 20px; top: calc(100% - 10px); min-width: 0; grid-template-columns: 1fr 1fr; }
+}

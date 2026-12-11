@@ -54,9 +54,9 @@ export const adsConfig = {
   startAfterLevel: 3,
   interstitial: {
     /** İlk bu kadar bölümde araya reklam girmez. */
-    freeLevels: 8,
+    freeLevels: 15,
     /** En az bu kadar bölüm bitirildikten sonra bir reklam. */
-    everyLevels: 2,
+    everyLevels: 4,
     /** İki reklam arasında en az bu kadar süre (ms). */
     minGapMs: 65_000,
   },

@@ -43,11 +43,12 @@ const slotA = (level: number, gen: GenParams, blocked: readonly [number, number]
 
 export const WORLD1_A_SLOTS: readonly Slot[] = [
   slotA(5, genA(5, 6, 3), [1, 1], 0.3),
-  slotA(6, genA(5, 6, 3), [2, 2], 0.5),
-  slotA(7, genA(6, 6, 4), [2, 2], 0.4),
-  slotA(8, genA(6, 6, 4), [2, 3], 0.8),
-  slotA(9, genA(6, 7, 5), [3, 3], 0.5),
-  slotA(10, genA(6, 7, 4, { twins: 1 }), [3, 4], 0.7),
+  // 1.2.0: oyuncular 6–10'u fazla kolay buldu; eğri bir basamak yukarı çekildi.
+  slotA(6, genA(6, 6, 4), [2, 2], 0.6),
+  slotA(7, genA(6, 7, 5), [2, 3], 0.6),
+  slotA(8, genA(6, 7, 5), [3, 3], 0.8),
+  slotA(9, genA(6, 8, 6), [3, 4], 0.6),
+  slotA(10, genA(6, 8, 5, { twins: 1 }), [4, 5], 0.8),
 ];
 
 // ---------------------------------------------------------------------------
@@ -85,10 +86,11 @@ const three = { candidates: 2500, maxStates: 4000, allowDeadEnds: true, maxSpins
 
 export const WORLD1_B_SLOTS: readonly Slot[] = [
   // Tek penguen: dönerek yuvayı bulma.
-  slotB(13, ONE, [3, 3], { candidates: 3000 }),
-  slotB(14, ONE, [4, 4], { candidates: 3000 }),
-  // İlk "park et, çarptır": iki penguen, en kolayı.
-  slotB(15, TWO, [3, 4], { ...two, minTeamwork: 1, pick: 0 }),
+  // 1.2.0: 13–15 bir basamak zorlaştı (oyuncular 15'e kadar fazla kolay buldu).
+  slotB(13, ONE, [4, 4], { candidates: 3000, pick: 0.7 }),
+  slotB(14, ONE, [5, 5], { candidates: 3000, pick: 0.7 }),
+  // İlk "park et, çarptır": iki penguen.
+  slotB(15, TWO, [4, 4], { ...two, minTeamwork: 1, pick: 0.7 }),
   slotB(16, TWO, [4, 4], { ...two, minTeamwork: 1 }),
   slotB(17, TWO, [5, 5], { ...two, minTeamwork: 1 }),
   slotB(18, TWO, [6, 6], { ...two, minTeamwork: 1 }),

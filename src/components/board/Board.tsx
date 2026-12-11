@@ -35,6 +35,7 @@ import { audio, type SoundName } from '@/services/audio';
 import { haptics } from '@/services/haptics';
 import { isTablet, s } from '@/theme';
 
+import { BoardEffects, EFFECT_MS, type BoardEffect } from './BoardEffects';
 import { BoardPenguin, type PenguinMover, type PenguinView } from './BoardPenguin';
 import { IglooSprite } from './IglooSprite';
 import { RockSprite } from './RockSprite';
@@ -147,6 +148,9 @@ export function Board({
    * sahibi durur. Dolu igloo kendi takımı için de engeldir; oyuncu bunu görmeli.
    */
   const [residents, setResidents] = useState(() => fullIgloos(state));
+  /** Kısa efektler: dönüş işareti, kırılan buz. */
+  const [effects, setEffects] = useState<readonly BoardEffect[]>([]);
+  const effectId = useRef(0);
 
   // Dönüş, önceki hamlenin animasyonu bittikten sonra başlar. `turned`, çizimin
   // şu an hangi yöne baktığıdır (penguenin bakış yönü buna göre düzeltilir).
@@ -200,6 +204,16 @@ export function Board({
     setViews((all) => (all[id] ? { ...all, [id]: { ...all[id], ...change } } : all));
   }, []);
 
+  /** Bir efekti hemen gösterir ve bitince kaldırır. */
+  const flash = useCallback(
+    (kind: BoardEffect['kind'], at: Vec) => {
+      const id = ++effectId.current;
+      setEffects((all) => [...all, { id, kind, x: at.x, y: at.y }]);
+      later(EFFECT_MS, () => setEffects((all) => all.filter((e) => e.id !== id)));
+    },
+    [later],
+  );
+
   // --- Sinyali canlandır ---
   useEffect(() => {
     const now = stateRef.current;
@@ -223,6 +237,7 @@ export function Board({
       setTrail(null);
       setParty(false);
       setResidents(fullIgloos(now));
+      setEffects([]);
       return;
     }
 
@@ -283,6 +298,8 @@ export function Board({
             : all;
         });
         later(OOPS_MS, () => patch(turn.penguinId, { mood: 'happy' }));
+        const turned = now.penguins.find((p) => p.id === turn.penguinId);
+        if (turned) flash('turn', turned);
         sfx('bump');
         buzz('bump');
         busyUntil.current = Date.now() + 120;
@@ -315,7 +332,9 @@ export function Board({
               next[event.y * cols + event.x] = 'water';
               return next;
             });
+            flash('crack', event);
             sfx('crack');
+            buzz('tap');
           });
           break;
 
@@ -343,8 +362,12 @@ export function Board({
         }
 
         // Çarpınca döner: yön oku çarpma anında yeni yönü gösterir.
+        // Başının üstünde kısa bir ↻: dönüşün saat yönünde olduğu görülsün.
         case 'turn':
-          later(ms, () => patch(id, { dir: event.to }));
+          later(ms, () => {
+            patch(id, { dir: event.to });
+            flash('turn', slide.to);
+          });
           break;
 
         // Uyuyan penguen çarpılınca şaşkınlıkla uyanır.
@@ -382,7 +405,7 @@ export function Board({
       }
     }
     // Yalnızca yeni sinyalde çalışır; durum ve geri çağrılar ref'ten okunur.
-  }, [signal, cols, patch, later, clearTimers, sfx, buzz]);
+  }, [signal, cols, patch, flash, later, clearTimers, sfx, buzz]);
 
   const handlePress = (e: GestureResponderEvent) => {
     if (Date.now() < busyUntil.current) return;
@@ -509,6 +532,8 @@ export function Board({
         </BoardLayer>
         </SceneFocus.Provider>
       </Canvas>
+
+      {effects.length > 0 && <BoardEffects effects={effects} cell={cell} left={padX} top={padTop} />}
 
       {showHand && hinted && !hinted.gone && (
         <TapHand left={padX + (hinted.x + 0.5) * cell} top={padTop + (hinted.y + 0.55) * cell} size={cell * 0.6} />

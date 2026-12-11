@@ -6,11 +6,22 @@
  *
  * Kartın kendisi sakin: yalnızca yumuşakça belirir, zıplamaz ya da kaymaz
  * (gözü yoruyordu). Hareket yalnızca yıldızlarda ve coin sayacında.
+ *
+ * Asıl hedef 3 yıldız: eksik bitince başlık sevinmez ("Az kaldı!", "Çok hamle
+ * oldu…") ve boş kalan yıldız, kazanılanlar yerine oturunca boynunu büküp sallanır.
  */
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import Animated, {
+  FadeIn,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSequence,
+  withTiming,
+  ZoomIn,
+} from 'react-native-reanimated';
 
 import { ShareCard, SHARE_CARD_ASPECT } from '@/components/share/ShareCard';
 import { AppText, BigButton, IconButton, PressableScale, ScrimBleed } from '@/components/ui';
@@ -30,6 +41,8 @@ export interface LevelCompleteProps {
   note?: string;
   /** Hamle sayısının altında küçük yönlendirme (ör. eksik yıldızlar haritadan tamamlanır). */
   tip?: string;
+  /** 3 yıldızdan az bitince: 3 yıldızın kaç hamle istediği ("3 yıldız için 5 hamle yeterliydi"). */
+  goal?: string;
   stars: number;
   moveCount: number;
   /** Bu sonuçla kazanılan coin. 0 ise (bölüm tekrar oynandıysa) sayaç gösterilmez. */
@@ -47,6 +60,8 @@ export interface LevelCompleteProps {
   upNext?: { icon: IconName; title: string; body: string };
   /** Verilirse ana butonun yanında küçük "Ana ekran" butonu görünür. */
   onHome?: () => void;
+  /** Notun altında ek satır (ör. günlük bulmacada "Serini hatırlatayım mı?"). */
+  extra?: ReactNode;
   /**
    * "2 katı": ödüllü videoyu gösterir ve ödülü cüzdana yazar; coin verildiyse
    * `true` döner. Verilmezse (reklam hazır değilse) buton hiç görünmez.
@@ -63,6 +78,7 @@ export function LevelComplete({
   title,
   note,
   tip,
+  goal,
   stars,
   moveCount,
   coins,
@@ -73,6 +89,7 @@ export function LevelComplete({
   next,
   upNext,
   onHome,
+  extra,
   onDouble,
   autoShare = false,
 }: LevelCompleteProps) {
@@ -95,6 +112,8 @@ export function LevelComplete({
         haptics.tap();
       }, FIRST_STAR_MS + i * STAR_DELAY_MS),
     );
+    // Eksik yıldız sallanırken hafif bir "olmadı" titreşimi.
+    if (stars < 3) timers.push(setTimeout(() => haptics.nope(), FIRST_STAR_MS + stars * STAR_DELAY_MS));
     return () => timers.forEach(clearTimeout);
   }, [stars]);
 
@@ -140,7 +159,7 @@ export function LevelComplete({
 
       <View style={[styles.card, shadows.lifted(colors.shadow), { backgroundColor: colors.surface }]}>
         <AppText variant="title" center>
-          {t('level.complete')}
+          {stars >= 3 ? t('level.complete') : stars === 2 ? t('level.completeClose') : t('level.completeFew')}
         </AppText>
 
         {/* Küçük paylaş ikonu: kartın köşesinde, dikkat dağıtmaz. */}
@@ -155,7 +174,11 @@ export function LevelComplete({
         <View style={styles.stars}>
           {[1, 2, 3].map((n) => (
             <View key={n} style={n === 2 && styles.middleStar}>
-              <Icon name="star.fill" size={s(56)} tintColor={colors.surfaceSunken} />
+              {n <= stars ? (
+                <Icon name="star.fill" size={s(56)} tintColor={colors.surfaceSunken} />
+              ) : (
+                <MissingStar delay={coinDelay + (n - stars - 1) * 120} color={colors.surfaceSunken} />
+              )}
               {n <= stars && (
                 <Animated.View
                   entering={ZoomIn.delay(FIRST_STAR_MS + (n - 1) * STAR_DELAY_MS)
@@ -175,6 +198,15 @@ export function LevelComplete({
           {t('level.completeMoves', { n: moveCount })}
         </AppText>
 
+        {goal && (
+          <View style={styles.tip}>
+            <Icon name="star.fill" size={s(16)} tintColor={colors.coin} />
+            <AppText variant="label" style={styles.tipText}>
+              {goal}
+            </AppText>
+          </View>
+        )}
+
         {tip && (
           <View style={styles.tip}>
             <Icon name="map.fill" size={s(16)} weight="bold" tintColor={colors.textMuted} />
@@ -190,6 +222,8 @@ export function LevelComplete({
             <AppText variant="label">{note}</AppText>
           </View>
         )}
+
+        {extra}
 
         {coins > 0 && (
           <View style={styles.coins}>
@@ -245,6 +279,25 @@ export function LevelComplete({
           </View>
         </View>
       </View>
+    </Animated.View>
+  );
+}
+
+/** Kazanılamayan yıldız: diğerleri yerine oturunca hafifçe çöker ve iki yana sallanır. */
+function MissingStar({ delay, color }: { delay: number; color: string }) {
+  const tilt = useSharedValue(0);
+  const sink = useSharedValue(0);
+  useEffect(() => {
+    const step = (to: number, duration = 140) => withTiming(to, { duration });
+    tilt.set(withDelay(delay, withSequence(step(-14), step(10), step(-6), step(0, 220))));
+    sink.set(withDelay(delay, withSequence(step(6, 180), step(3, 400))));
+  }, [delay, tilt, sink]);
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateY: sink.get() }, { rotate: `${tilt.get()}deg` }],
+  }));
+  return (
+    <Animated.View style={style}>
+      <Icon name="star.fill" size={s(56)} tintColor={color} />
     </Animated.View>
   );
 }

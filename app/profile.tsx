@@ -425,8 +425,8 @@ function Chip({
         styles.chip,
         shadows.soft(colors.shadow),
         {
-          backgroundColor: colors.surface,
-          borderColor: selected ? tone : colors.surface,
+          backgroundColor: colors.costumeTile,
+          borderColor: selected ? tone : colors.costumeTile,
         },
       ]}
     >

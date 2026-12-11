@@ -14,6 +14,7 @@ import { Icon } from '@/components/ui/Icon';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ReminderOffer } from '@/components/daily/ReminderOffer';
 import { LevelPlay } from '@/components/level/LevelPlay';
 import { Penguin } from '@/components/penguin';
 import { AppText, BigButton, IconButton, Screen } from '@/components/ui';
@@ -65,6 +66,9 @@ export default function DailyScreen() {
             <Icon name="flame.fill" size={s(18)} weight="bold" tintColor={colors.accent} />
             <AppText variant="label">{t('daily.streak', { n: streak })}</AppText>
           </View>
+          <View style={styles.reminder}>
+            <ReminderOffer />
+          </View>
         </View>
         <View style={styles.action}>
           {wheelWaiting ? (
@@ -94,21 +98,24 @@ export default function DailyScreen() {
       autoNext={demo ? 3000 : false}
       hasNext={false}
       // Çark bekliyorsa ana buton oraya götürür; ana ekran küçük buton olarak kalır.
-      complete={
-        wheelWaiting
+      complete={{
+        // Seriyi sürdürmek için akşam hatırlatması (kapalıysa teklif edilir).
+        extra: <ReminderOffer />,
+        ...(wheelWaiting
           ? {
               next: { title: t('daily.spin'), icon: 'arrow.triangle.2.circlepath', tone: 'accent' },
               upNext: { icon: 'sparkles', title: t('daily.nextWheel'), body: t('wheel.ready') },
               onHome: () => router.dismissTo('/'),
             }
-          : undefined
-      }
+          : {}),
+      }}
       onNext={() => (wheelWaiting ? toWheel() : router.dismissTo('/'))}
     />
   );
 }
 
 const styles = StyleSheet.create({
+  reminder: { alignSelf: 'stretch', marginTop: spacing.md },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg },
   streak: {
     flexDirection: 'row',

@@ -33,6 +33,12 @@ export interface ThemeColors {
   surface: string;
   /** Yüzeyin bir kademe koyusu: basılı hâl, ayraçlar, seçili olmayan sekmeler. */
   surfaceSunken: string;
+  /**
+   * Kostüm önizleme kartlarının zemini (dükkân vitrini, gardırop). Saçlar tüy
+   * renginde: gece yüzey rengiyle aynı lacivertte kayboluyordu, bu yüzden gece
+   * farklı bir ton (buzlu deniz mavisi); gündüz yüzeyle aynı.
+   */
+  costumeTile: string;
   /** Ana metin ve ikon rengi. */
   text: string;
   /** İkincil, daha sessiz metin. */
@@ -69,6 +75,7 @@ export const dayColors: ThemeColors = {
   bgBottom: '#E4F1FB',
   surface: '#FFFFFF',
   surfaceSunken: '#E3EEF7',
+  costumeTile: '#FFFFFF',
   text: '#1B2A4A',
   textMuted: '#6C7F9E',
   primary: '#2E86F5',
@@ -95,6 +102,7 @@ export const nightColors: ThemeColors = {
   bgBottom: '#182B52',
   surface: '#22386A',
   surfaceSunken: '#172848',
+  costumeTile: '#2F6E86',
   text: '#EDF4FF',
   textMuted: '#93A7CC',
   primary: '#4C9BFF',

@@ -14,7 +14,7 @@ Göndermeden önce doğrulanması gerekenler belgenin sonundaki [Kontrol listesi
 | SKU | `pengolo-ios` (yalnızca panelde görünür, istediğin gibi seçebilirsin) |
 | Birincil dil | English (U.S.) |
 | Ek dil | Turkish; 1.1.1 ile mağaza sayfası ayrıca İspanyolca (İspanya + Meksika), Almanca, Fransızca, İtalyanca, Portekizce (Brezilya), Rusça, Japonca, Korece |
-| Sürüm | 1.1.2 |
+| Sürüm | 1.2.0 |
 | Telif hakkı (Copyright) | `2026 Serhat Önal` |
 | Fiyat | Ücretsiz |
 
@@ -23,7 +23,7 @@ Göndermeden önce doğrulanması gerekenler belgenin sonundaki [Kontrol listesi
 Oyunun kendisi yalnızca İngilizce ve Türkçe; aşağıdaki sekiz dilde yalnızca mağaza sayfası ve site çevrildi. Açıklamalar bunu açıkça söylüyor ("arayüz İngilizce ve Türkçe"). Bu dillerde ekran görüntüsü ve önizleme videosu yüklenmedi, App Store İngilizce olanları gösterir.
 
 - Metinlerin tek kaynağı: `scripts/appstore/metadata/<dil>.json` (ad, alt başlık, anahtar kelimeler, tanıtım metni, açıklama, yenilikler). Bu belgedeki İngilizce ve Türkçe metinler de orada.
-- Yükleme: `python3 scripts/appstore/metadata.py 1.1.2` (yalnızca denetim için `--check`). İncelemeye göndermez.
+- Yükleme: `python3 scripts/appstore/metadata.py 1.2.0` (yalnızca denetim için `--check`). İncelemeye göndermez.
 - İspanyolca metin `es-ES` ve `es-MX` dillerinin ikisine de yüklenir; `es-MX` olmazsa Latin Amerika mağazaları İngilizce gösterir.
 - Site sayfaları (`docs/1.0/<dil>/`) `python3 scripts/make-site.py` ile `scripts/site/<dil>/` altındaki metinlerden üretilir; destek, gizlilik ve pazarlama adresleri bu sayfalara gider.
 - Anahtar kelimeler bu dillerde arama önerisi taraması yapılmadan, tahmine dayanarak seçildi; çeviriler ana dili o olan biri tarafından okunmadı.
@@ -389,7 +389,7 @@ Non-consumable. Permanently removes the interstitial ads that are shown between 
 
 Where to find it: launch the app, tap the bag icon in the bottom-right corner of the home screen (on iPad, the "Shop" tile), then look under "Special bundles".
 
-What it changes: without this purchase, an interstitial ad may appear between levels, starting after level 8 and at most once every two levels. After the purchase, these ads are never shown.
+What it changes: without this purchase, an interstitial ad may appear between levels, starting after level 15 and at most once every four levels. After the purchase, these ads are never shown.
 
 What it does not change: optional rewarded videos remain available. For example, the "x2" button on the level-complete card lets the player choose to watch a video to double the coins they just earned. These are always started by the player and are never shown automatically.
 
@@ -405,16 +405,17 @@ After purchase, the card in the Shop shows as owned. The purchase can be restore
 | Contact email | `serhaton@gmail.com` |
 | Contact phone | Kendi numaran |
 
-Notes (1.1.2 için; 3749 karakter; sınır 4000). Ekran kaydı eklenmiyor.
+Notes (1.2.0 için; 3784 karakter; sınır 4000). Ekran kaydı eklenmiyor.
 
 ```
 Pengolo is a sliding puzzle game. No account, login or server of our own; no setup is needed to review it.
 
-WHAT CHANGED SINCE 1.1.1 (this is 1.1.2)
-- Sharing a result (the share button on the level-complete and duel-complete cards) now sends the result image together with a short text: the level, stars, moves and a link to the game. The link is https://serhaton.com/sliding-penguens/get/, our own page, which forwards iPhone, iPad and Mac to this app's App Store page.
-- Settings: two new rows. "Share the game" opens the system share sheet with a short text and the same link. "Rate the game" opens this app's App Store page on the review form. The automatic rating prompt (SKStoreReviewController) is unchanged.
-- Sound effects start without delay.
-No new permissions, SDKs or purchases.
+WHAT CHANGED SINCE 1.1.2 (this is 1.2.0)
+- Optional daily reminder (local notification, expo-notifications). Off by default. The player turns it on with "Remind me" on the daily-puzzle result card, or in Settings > "Daily reminder"; only then does iOS ask for notification permission. It fires at 7 PM local time only on days the daily puzzle is unsolved, and stops after a few days without play. Scheduled on the device; no push service, no server, no data sent.
+- The 3-star goal is clearer during play and on the result card; a small card appears when no move can solve the level.
+- Some early levels were reworked.
+- Full-screen ads are less frequent (see ADS).
+No new SDKs or purchases.
 
 1. TESTED ON
 Devices: iPhone 16, iOS 27.2; iPad Air (5th generation), iPadOS 27.2.1.
@@ -442,10 +443,10 @@ IN-APP PURCHASES
 All six are in the Shop: three consumable coin packs and three non-consumables (Welcome Pack, Aurora Bundle, No Ads). The Welcome Pack is shown only during the first 48 hours after first launch; reinstall the app if it is not visible. "Restore purchases" is at the bottom of the Shop. Coins buy cosmetic outfits only.
 
 PERMISSIONS
-Only App Tracking Transparency, asked after level 3, not at launch. If declined, the game works the same. No microphone, camera, location, contacts, photos or notifications, and no background modes: audio plays only in the foreground, respects the silent switch, and music stays off while another app plays audio.
+Only App Tracking Transparency, asked after level 3, not at launch. If declined, the game works the same. Notifications only if the player turns on the daily reminder (see above). No microphone, camera, location, contacts or photos, and no background modes: audio plays only in the foreground, respects the silent switch, and music stays off while another app plays audio.
 
 ADS
-Ad loading starts after level 3; requests are limited to content rated G. Rewarded videos are optional and started by the player ("x2" on the level-complete card, one extra wheel spin a day). Full-screen ads can appear between adventure levels after level 8, at most once every two levels; never in duels or the daily puzzle. The app is in pre-order, so AdMob may return "no fill"; then video buttons are hidden and no ad appears.
+Ad loading starts after level 3; requests are limited to content rated G. Rewarded videos are optional and started by the player ("x2" on the level-complete card, one extra wheel spin a day). Full-screen ads can appear between adventure levels after level 15, at most once every four levels; never in duels or the daily puzzle. If AdMob returns "no fill", video buttons are hidden and no ad appears.
 
 LUCKY WHEEL
 One free spin a day gives coins or, rarely, an outfit. It cannot be bought.

@@ -47,6 +47,11 @@ export interface SettingsState {
   counters: Counters;
   /** Başlatılan düello sayısı: her maçta sıradaki tahta gelsin diye. */
   duelMatches: number;
+  /**
+   * Günlük bulmaca hatırlatması (yerel bildirim, akşam). Oyuncu açıkça ister:
+   * varsayılan kapalı. Sistem izni ayrıca sorulur (services/reminders.ts).
+   */
+  reminders: boolean;
 
   setLanguage: (language: LanguagePreference) => void;
   setTheme: (theme: ThemePreference) => void;
@@ -60,6 +65,7 @@ export interface SettingsState {
   /** İlk açılış zamanını bir kez kaydeder. */
   stampFirstRun: (now: number) => void;
   countDuelMatch: () => void;
+  setReminders: (on: boolean) => void;
   /** Bir başarım sayacını bir artırır. */
   bump: (counter: keyof Counters) => void;
 }
@@ -80,6 +86,7 @@ export const useSettings = create<SettingsState>()(
       firstRunAt: 0,
       counters: { noUndoWins: 0, duelBlocks: 0, hardCpuWins: 0 },
       duelMatches: 0,
+      reminders: false,
 
       setLanguage: (language) => set({ language }),
       setTheme: (theme) => set({ theme }),
@@ -92,13 +99,14 @@ export const useSettings = create<SettingsState>()(
       markTourDone: () => set({ tourDone: true }),
       stampFirstRun: (now) => set((s) => (s.firstRunAt > 0 ? s : { firstRunAt: now })),
       countDuelMatch: () => set((s) => ({ duelMatches: s.duelMatches + 1 })),
+      setReminders: (reminders) => set({ reminders }),
       bump: (counter) => set((s) => ({ counters: { ...s.counters, [counter]: s.counters[counter] + 1 } })),
     }),
     {
       name: 'settings.v1',
       storage: createJSONStorage(() => zustandKvStorage),
       // Yalnızca veriyi sakla; fonksiyonlar her açılışta yeniden kurulur.
-      partialize: ({ language, theme, graphics, music, sfx, haptics, largeSymbols, seenIntros, firstRunDone, tourDone, firstRunAt, counters, duelMatches }) => ({
+      partialize: ({ language, theme, graphics, music, sfx, haptics, largeSymbols, seenIntros, firstRunDone, tourDone, firstRunAt, counters, duelMatches, reminders }) => ({
         language,
         theme,
         graphics,
@@ -112,6 +120,7 @@ export const useSettings = create<SettingsState>()(
         firstRunAt,
         counters,
         duelMatches,
+        reminders,
       }),
     },
   ),

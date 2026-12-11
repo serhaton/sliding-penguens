@@ -18,6 +18,7 @@ import { IntroSplash } from '@/components/intro/IntroSplash';
 import { startAchievements } from '@/services/achievementSync';
 import { startDevRemote } from '@/services/devRemote';
 import { music } from '@/services/music';
+import { startReminders } from '@/services/reminders';
 import { startStore } from '@/services/store';
 import { useSettings } from '@/store/settings';
 import { motion, useTheme } from '@/theme';
@@ -35,6 +36,8 @@ export default function RootLayout() {
     void startStore();
     // Başarımlar ve Game Center skorları: durum değiştikçe eşitlenir.
     startAchievements();
+    // Günlük bulmaca hatırlatmaları: plan tazelenir, bildirime dokununca bulmaca açılır.
+    startReminders();
     // Yalnızca geliştirme: ekran görüntüsü otomasyonu için uzaktan kumanda.
     startDevRemote();
     // Fon müziği: açılış animasyonunun harf sesleri bittikten sonra ana tema başlar.

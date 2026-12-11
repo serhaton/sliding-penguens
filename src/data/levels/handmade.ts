@@ -3,7 +3,7 @@
  * ki kural kendini açıkça göstersin; gerisi üreticiden gelir.
  *
  *   handmadeA → Dünya 1, bölüm 1–4 (sabit yön)
- *   handmadeB → Dünya 1, bölüm 11–12 ("çarpınca dön")
+ *   handmadeB → Dünya 1, bölüm 11–12 ("çarpınca dön": kayaya, sonra duvara çarpıp dönmek)
  *   handmade2A → Macera 2, bölüm 31–32 (çatlak buz)
  *   handmade3A → Macera 3, bölüm 61 (uyuyan penguen)
  *
@@ -113,15 +113,16 @@ export const handmadeA: LevelDef[] = [
 const TURN = { turnOnBump: true } as const;
 
 export const handmadeB: LevelDef[] = [
-  // 11 — Dümdüz yuvaya (kural henüz devreye girmiyor).
+  // 11 — Kayaya çarpar, aşağı döner; ikinci dokunuşta yuvaya iner.
+  // (Bölüm 1'in kopyası olmasın: kural ilk bölümden görünür bir engelle gösterilir.)
   {
     id: 'b1',
     rules: TURN,
-    grid: ['.....', '.....', '.....', '.....', '.....'],
-    penguins: [{ id: 'piti', character: 'piti', color: 'blue', dir: 'right', x: 0, y: 2 }],
-    igloos: [{ color: 'blue', x: 4, y: 2 }],
-    par: 1,
-    solution: ['piti'],
+    grid: ['.....', '...#.', '.....', '.....', '.....'],
+    penguins: [{ id: 'piti', character: 'piti', color: 'blue', dir: 'right', x: 0, y: 1 }],
+    igloos: [{ color: 'blue', x: 2, y: 4 }],
+    par: 2,
+    solution: ['piti', 'piti'],
   },
   // 12 — Köşe: duvara çarpar, aşağı döner; ikinci dokunuşta yuvaya iner.
   {

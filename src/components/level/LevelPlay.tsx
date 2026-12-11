@@ -14,7 +14,9 @@ import { LevelComplete, type LevelCompleteProps } from '@/components/hud/LevelCo
 import { LevelHud } from '@/components/hud/LevelHud';
 import { MechanicIntroCard } from '@/components/hud/MechanicIntroCard';
 import { OfferSheet } from '@/components/hud/OfferSheet';
+import { StuckCard } from '@/components/hud/StuckCard';
 import { AppText, IconButton, Screen } from '@/components/ui';
+import { Icon } from '@/components/ui/Icon';
 import type { CharacterId } from '@/data/characters';
 import { getMechanic } from '@/data/mechanics';
 import { wallet } from '@/economy/wallet';
@@ -65,7 +67,7 @@ export function LevelPlay({
   /** 3 yıldızdan az bitirince kartta çıkan yönlendirme ("haritadan tamamlayabilirsin"). */
   starsTip?: string;
   /** Bitiş kartının ek seçenekleri: ana butonun yazısı, "sırada ne var" kutusu, ana ekran butonu. */
-  complete?: Pick<LevelCompleteProps, 'next' | 'upNext' | 'onHome'>;
+  complete?: Pick<LevelCompleteProps, 'next' | 'upNext' | 'onHome' | 'extra'>;
   /** "Devam" var mı? Yoksa buton ana ekrana döner. */
   hasNext: boolean;
   onNext: () => void;
@@ -181,6 +183,41 @@ export function LevelPlay({
     session.restart();
   };
 
+  // "Sıkıştın" kartı: çıkmaza her girişte bir kez. Oyuncu kapatırsa aynı
+  // çıkmazda bir daha açılmaz (alttaki küçük uyarı yine görünür); geri alıp
+  // çıkınca sıfırlanır. Kart kendisi, son hamlenin animasyonu bitince belirir.
+  const { stuck, stars, finished, par, moveCount } = session;
+  const [stuckDismissed, setStuckDismissed] = useState(false);
+  const [wasStuck, setWasStuck] = useState(stuck);
+  if (stuck !== wasStuck) {
+    setWasStuck(stuck);
+    if (!stuck) setStuckDismissed(false);
+  }
+
+  // 3. yıldız bu denemede kaybedildiği an kısa bir not: hedefin ne olduğu
+  // hatırlansın. Oyunu durdurmaz, birkaç saniyede kaybolur; geri alıp yıldız
+  // geri gelirse hemen kalkar.
+  const [goalLost, setGoalLost] = useState(false);
+  const [lastStars, setLastStars] = useState(stars);
+  if (stars !== lastStars) {
+    setLastStars(stars);
+    setGoalLost(lastStars === 3 && stars < 3);
+  }
+  useEffect(() => {
+    if (!goalLost) return;
+    const timer = setTimeout(() => setGoalLost(false), GOAL_LOST_MS);
+    return () => clearTimeout(timer);
+  }, [goalLost]);
+
+  /** Alttaki şeritte ne yazacak: sıkıştın uyarısı (eskisi gibi) her şeyden önce gelir. */
+  const notice: { key: string; icon?: 'star.fill'; text: string } | null = stuck
+    ? { key: 'stuck', text: t('level.stuck') }
+    : goalLost && !finished
+      ? { key: 'lost', icon: 'star.fill', text: t('level.goalLost', { n: par }) }
+      : moveCount === 0 && !finished && par > 0
+        ? { key: 'goal', icon: 'star.fill', text: t('level.goal', { n: par }) }
+        : null;
+
   return (
     <Screen>
       <LevelHud
@@ -220,18 +257,37 @@ export function LevelPlay({
             }}
           />
         )}
+
+        {/* Sıkışınca tahtanın üstünde net bir kart: oyun bitmedi, geri al ya da baştan başla. */}
+        {stuck && !stuckDismissed && !showIntro && (
+          <StuckCard
+            delayMs={STUCK_CARD_DELAY_MS}
+            canUndo={session.canUndo}
+            // Butona basınca kart her durumda kapanır: çıkmaz daha önceki bir hamlede
+            // başladıysa tek geri alma yetmez, hak bittiyse teklif açılır; ikisinde de
+            // kart üstte kalıyordu. Hâlâ çıkmazdaysa alttaki uyarı ve turuncu butonlar kalır.
+            onUndo={() => {
+              setStuckDismissed(true);
+              onUndo();
+            }}
+            onRestart={restart}
+            onClose={() => setStuckDismissed(true)}
+          />
+        )}
       </View>
 
-      {/* Sıkışınca nazik bir yönlendirme: kaybetmek yok. */}
+      {/* Alttaki şerit: hedef, kaçan yıldız ya da sıkıştın uyarısı. Kaybetmek yok. */}
       <View style={styles.notice}>
-        {session.stuck && (
+        {notice && (
           <Animated.View
+            key={notice.key}
             entering={FadeIn.duration(200)}
             exiting={FadeOut.duration(150)}
             style={[styles.noticePill, { backgroundColor: colors.surface }]}
           >
+            {notice.icon && <Icon name={notice.icon} size={s(14)} tintColor={colors.coin} />}
             <AppText variant="label" center>
-              {t('level.stuck')}
+              {notice.text}
             </AppText>
           </Animated.View>
         )}
@@ -282,6 +338,7 @@ export function LevelPlay({
           title={title}
           note={winNote?.(session.stars)}
           tip={session.stars < 3 ? starsTip : undefined}
+          goal={session.stars < 3 && par > 0 ? t('level.goalMissed', { n: par }) : undefined}
           {...complete}
           stars={session.stars}
           moveCount={session.moveCount}
@@ -298,6 +355,11 @@ export function LevelPlay({
   );
 }
 
+/** "Sıkıştın" kartı, son hamlenin kayması ve çarpması bitince açılır. */
+const STUCK_CARD_DELAY_MS = 900;
+/** "3. yıldız kaçtı" notu bu kadar ekranda kalır. */
+const GOAL_LOST_MS = 3500;
+
 const styles = StyleSheet.create({
   boardArea: {
     flex: 1,
@@ -307,6 +369,9 @@ const styles = StyleSheet.create({
   },
   notice: { minHeight: s(44), alignItems: 'center', justifyContent: 'center' },
   noticePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radii.pill,

@@ -74,10 +74,17 @@ function playerFor(name: SoundName): AudioPlayer {
 /**
  * Ses bitince oynatıcıyı hemen başa sarar: sıradaki çalma, başa sarmayı
  * beklemeden anında başlar (bkz. `start`).
+ *
+ * Önce `pause()`: Android'de (ExoPlayer) ses bitince "hazır olunca çal" açık
+ * kalır ve başa sarmak sesi kendiliğinden yeniden çalar; bitti → başa sar →
+ * çal → bitti… sonsuz döngüye giriyordu (açılıştaki yıldız sesi hiç susmuyordu).
+ * iOS'ta zararsız.
  */
 function rewindWhenDone(player: AudioPlayer): void {
   player.addListener('playbackStatusUpdate', (status) => {
-    if (status.didJustFinish) player.seekTo(0).catch(() => {});
+    if (!status.didJustFinish) return;
+    player.pause();
+    player.seekTo(0).catch(() => {});
   });
 }
 

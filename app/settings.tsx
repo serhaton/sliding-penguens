@@ -17,6 +17,7 @@ import { showAdPrivacyOptions, useAdPrivacyOptions } from '@/services/ads';
 import { appVersion } from '@/services/appVersion';
 import { gameCenter, useGameCenter } from '@/services/gameCenter';
 import { haptics } from '@/services/haptics';
+import { reminders } from '@/services/reminders';
 import { links, openFirst } from '@/services/links';
 import { shareApp } from '@/services/share';
 import { useSettings } from '@/store/settings';
@@ -117,6 +118,13 @@ export default function SettingsScreen() {
             label={t('settings.haptics')}
             value={settings.haptics}
             onToggle={() => settings.toggle('haptics')}
+          />
+          <ToggleRow
+            label={t('settings.reminders')}
+            hint={t('settings.remindersHint')}
+            value={settings.reminders}
+            // Açarken sistem izni sorulur; verilmezse anahtar kapalı kalır.
+            onToggle={() => (settings.reminders ? reminders.disable() : void reminders.enable())}
           />
         </Card>
 

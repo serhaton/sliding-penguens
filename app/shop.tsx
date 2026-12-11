@@ -172,7 +172,7 @@ export default function ShopScreen() {
                 key={item.id}
                 accessibilityLabel={`${t(item.nameKey)}, ${item.price} ${t('home.coins')}`}
                 onPress={() => router.push({ pathname: '/profile', params: { try: item.id } })}
-                style={[styles.showcase, shadows.soft(colors.shadow), { backgroundColor: colors.surface }]}
+                style={[styles.showcase, shadows.soft(colors.shadow), { backgroundColor: colors.costumeTile }]}
               >
                 <View pointerEvents="none">
                   <Penguin

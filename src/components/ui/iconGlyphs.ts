@@ -37,6 +37,8 @@ export const iconGlyphs = {
   'lock.fill': { material: 'lock', code: 0xe897 },
   'checkmark.circle.fill': { material: 'check_circle', code: 0xe86c },
   'xmark.circle.fill': { material: 'cancel', code: 0xe5c9 },
+  'exclamationmark.triangle.fill': { material: 'warning', code: 0xe002 },
+  'bell.fill': { material: 'notifications', code: 0xe7f4 },
   'equal.circle.fill': { material: 'equal', code: 0xf77b },
   'person.crop.circle.fill': { material: 'account_circle', code: 0xe853 },
   'person.2.fill': { material: 'group', code: 0xe7ef },

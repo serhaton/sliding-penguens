@@ -7,6 +7,7 @@
  * --times verilirse yalnızca o anlar çizilir (örnek kareler: t-0.30.png);
  * verilmezse bütün video 30 kare/sn çizilir (0001.png, 0002.png …).
  */
+import { Buffer } from 'node:buffer';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -22,6 +23,7 @@ const arg = (name, fallback) => {
 };
 const lang = arg('lang', 'en');
 const stores = arg('stores', 'soon');
+const video = arg('video', 'world');
 const assets = resolve(arg('assets'));
 const out = resolve(arg('out'));
 const fps = Number(arg('fps', '30'));
@@ -54,7 +56,8 @@ ws.addEventListener('message', (event) => {
   if (msg.id && waiting.has(msg.id)) {
     const { ok, fail } = waiting.get(msg.id);
     waiting.delete(msg.id);
-    msg.error ? fail(new Error(JSON.stringify(msg.error))) : ok(msg.result);
+    if (msg.error) fail(new Error(JSON.stringify(msg.error)));
+    else ok(msg.result);
   }
 });
 const send = (method, params = {}) =>
@@ -72,7 +75,7 @@ const evaluate = async (expression) => {
 await send('Page.enable');
 await send('Runtime.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 1080, height: 1920, deviceScaleFactor: 1, mobile: false });
-const url = `${pathToFileURL(join(HERE, 'scene.html')).href}?lang=${lang}&stores=${stores}&assets=${encodeURIComponent(pathToFileURL(assets).href)}`;
+const url = `${pathToFileURL(join(HERE, 'scene.html')).href}?lang=${lang}&video=${video}&stores=${stores}&assets=${encodeURIComponent(pathToFileURL(assets).href)}`;
 await send('Page.navigate', { url });
 for (let i = 0; i < 100; i++) {
   await sleep(100);

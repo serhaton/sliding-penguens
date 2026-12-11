@@ -45,3 +45,35 @@ def _sprites():
 
 
 SPRITES = _sprites()
+
+
+# ───────────── İkinci video: kostümler ("style") ─────────────
+# Piti'nin podyum kombinleri. Şapka ile saç aynı kombinde kullanılmaz.
+LOOKS = {
+    'star': {'hair': 'pompadour', 'glasses': 'shades', 'scarf': 'rainbow'},
+    'viking': {'hat': 'viking', 'glasses': 'goggles'},
+    'wizard': {'hat': 'wizard', 'glasses': 'round'},
+    'party': {'hat': 'party', 'glasses': 'hearts', 'scarf': 'candy'},
+    'punk': {'hair': 'mohawk', 'scarf': 'candy'},
+    'royal': {'hat': 'crown', 'glasses': 'monocle', 'scarf': 'gold'},
+}
+
+
+def _style_sprites():
+    out = []
+    # Kancadaki klon ordusu: kostümsüz Piti, önce sıkılmış sonra şaşkın.
+    for mood in ('sleepy', 'surprised', 'sad'):
+        for direction in ('down', 'left', 'right'):
+            out.append({'name': f'plain-{mood}-{direction}', 'character': 'piti', 'mood': mood,
+                        'pose': 'idle', 'direction': direction, 't': 1300})
+    for look, costume in LOOKS.items():
+        for mood in ('proud', 'excited', 'happy'):
+            out.append({'name': f'look-{look}-{mood}', 'character': 'piti', 'costume': costume,
+                        'mood': mood, 'pose': 'idle', 't': 1300})
+        for i in range(DANCE_FRAMES):
+            out.append({'name': f'look-{look}-dance-{i:02d}', 'character': 'piti', 'costume': costume,
+                        'mood': 'excited', 'pose': 'dance', 't': i * STEP})
+    return out
+
+
+STYLE_SPRITES = _style_sprites()

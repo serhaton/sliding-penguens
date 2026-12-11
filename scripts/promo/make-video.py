@@ -2,18 +2,24 @@
 """
 Pengolo tanıtım videosunu üretir (geliştirici aracı; Chrome, Node ve ffmpeg gerekir).
 
-  python3 scripts/promo/make-video.py <çalışma-klasörü> <çıktı-klasörü> [--langs tr,en] [--stores soon|both]
+  python3 scripts/promo/make-video.py <çalışma-klasörü> <çıktı-klasörü>
+      [--video world|style] [--langs tr,en] [--stores apple|soon|both]
+
+Videolar: world (dünya turu, timeline.js + scene.js) ve style (gardırop, timeline-style.js +
+style.js). --stores kapanıştaki mağaza satırını seçer: apple yalnız App Store, soon
+"Google Play'de çok yakında", both iki mağaza. Verilmezse videonun kendi varsayılanı.
 
 Çalışma klasöründe önceden hazırlanmış olması gerekenler:
   sprites/      export-sprites.py ile oyundan alınan penguen çizimleri
   land.js       kıta sınırları (Natural Earth 110m, window.LAND)
-  raw/          record-clips.py ile alınan oynanış kayıtları (<dil>-<bölüm>.mov)
+  raw/          record-clips.py ile alınan oynanış kayıtları (<dil>-<bölüm>.mov);
+                style için ayrıca gardırop kaydı (<dil>-wardrobe.mov)
 
 Adımlar: oynanış parçaları kare kare çıkarılır → sahne Chrome'da çizilir (render.mjs)
 → efekt sesleri timeline.js'teki işaretlere ve oynanıştaki hareketlere göre
 yerleştirilir, altına oyunun ana ezgisi konur → H.264/AAC MP4.
 
-Çıktı: <çıktı>/pengolo-promo-<dil>[-both].mp4 (1080×1920, 30 kare/sn)
+Çıktı: <çıktı>/pengolo-<promo|style>-<dil>[-soon|-both].mp4 (1080×1920, 30 kare/sn)
 """
 import json
 import os
@@ -29,8 +35,9 @@ FPS = 30
 
 # Videoya giren oynanış parçaları, dile göre: ham kaydın bölümü ve parçaları [(başlangıç sn, süre sn)].
 # Birden çok parça art arda eklenir (ör. kayıtta uzun bir bekleme atlanacaksa).
-# Kırpma: (sol, üst, genişlik) ham görüntünün oranı olarak; yükseklik 9:16'dan gelir.
-CROP = (0.04, 0.12, 0.92)
+# Kırpma: (sol, üst, genişlik, yükseklik/genişlik) ham görüntünün oranı olarak; size: çıkan kare.
+CROP = (0.04, 0.12, 0.92, 16 / 9)
+SIZE = (1080, 1920)
 CLIP_SOURCES = {
     'tr': {
         'clip1': {'level': 9, 'parts': [(2.35, 2.3)]},
@@ -59,30 +66,63 @@ CLIP_SOUNDS = {
 }
 
 
+# Gardırop videosu: kostüm denemelerinin oturmuş anları art arda (her biri bir dokunuş gibi görünür),
+# ardından ilk videodaki oynanış parçası. Gardırop kaydında üst yarı (penguen ve dolap) kırpılır.
+# Sıra: viking, büyücü, kalp gözlük, silindir, kayak gözlüğü (kare kare izlenerek seçildi).
+WARDROBE_CROP = (0.12, 0.048, 0.76, 0.92)
+WARDROBE_PARTS = {
+    'tr': [(5.4, 0.7), (7.4, 0.7), (10.0, 0.7), (15.6, 0.7), (17.6, 0.7)],
+    'en': [(5.4, 0.7), (7.8, 0.7), (10.7, 0.7), (15.6, 0.7), (17.6, 0.7)],
+}
+STYLE_SOURCES = {
+    lang: {
+        'wardrobe': {'raw': 'wardrobe', 'parts': WARDROBE_PARTS[lang], 'crop': WARDROBE_CROP, 'size': (900, 828)},
+        'play': CLIP_SOURCES[lang]['clip1'],
+    }
+    for lang in ('tr', 'en')
+}
+STYLE_SOUNDS = {
+    lang: {
+        'wardrobe': [(at, 'tap', 1.0) for at in (0.02, 0.72, 1.42, 2.12, 2.82)]
+        + [(at, 'star', 0.6) for at in (0.08, 0.78, 1.48, 2.18, 2.88)],
+        'play': CLIP_SOUNDS[lang]['clip1'],
+    }
+    for lang in ('tr', 'en')
+}
+
+VIDEOS = {
+    'world': {'timeline': 'timeline.js', 'sources': CLIP_SOURCES, 'sounds': CLIP_SOUNDS,
+              'stores': 'soon', 'name': 'pengolo-promo', 'music': 'home'},
+    'style': {'timeline': 'timeline-style.js', 'sources': STYLE_SOURCES, 'sounds': STYLE_SOUNDS,
+              'stores': 'apple', 'name': 'pengolo-style', 'music': 'shore'},
+}
+
+
 def option(name, fallback=None):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else fallback
 
 
-def timeline():
-    """timeline.js'i Node ile okur: T, CLIPS, SOUNDS."""
+def timeline(file):
+    """Zaman çizelgesini Node ile okur: T, CLIPS, SOUNDS."""
     script = (
         "global.window = {}; require(process.argv[1]);"
         "console.log(JSON.stringify(window.PROMO))"
     )
-    out = subprocess.run(['node', '-e', script, os.path.join(HERE, 'timeline.js')],
+    out = subprocess.run(['node', '-e', script, os.path.join(HERE, file)],
                          capture_output=True, text=True, check=True).stdout
     return json.loads(out)
 
 
-def extract_clips(work, lang, promo):
+def extract_clips(work, lang, promo, sources):
     for clip in promo['CLIPS']:
-        source = CLIP_SOURCES[lang][clip['name']]
-        raw = os.path.join(work, 'raw', f"{lang}-{source['level']}.mov")
+        source = sources[lang][clip['name']]
+        raw = os.path.join(work, 'raw', f"{lang}-{source.get('raw', source.get('level'))}.mov")
         folder = os.path.join(work, 'clips', lang, clip['name'])
         shutil.rmtree(folder, ignore_errors=True)
         os.makedirs(folder)
-        x, y, w = CROP
-        crop = f"crop=iw*{w}:iw*{w}*16/9:iw*{x}:ih*{y},scale=1080:1920:flags=lanczos"
+        x, y, w, aspect = source.get('crop', CROP)
+        sw, sh = source.get('size', SIZE)
+        crop = f"crop=iw*{w}:iw*{w}*{aspect:.4f}:iw*{x}:ih*{y},scale={sw}:{sh}:flags=lanczos"
         number = 1
         for start, length in source['parts']:
             subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', f'{start:.2f}', '-i', raw,
@@ -91,15 +131,15 @@ def extract_clips(work, lang, promo):
             number = len(os.listdir(folder)) + 1
 
 
-def soundtrack(promo, lang, out):
+def soundtrack(promo, lang, out, video):
     """Efektleri zamanına koyar, altına ana ezgiyi döşer."""
     total = promo['T']['total']
     cues = [tuple(c) for c in promo['SOUNDS']]
     for clip in promo['CLIPS']:
-        for at, name, level in CLIP_SOUNDS[lang][clip['name']]:
+        for at, name, level in video['sounds'][lang][clip['name']]:
             if at < clip['end'] - clip['start']:
                 cues.append((clip['start'] + at, name, level))
-    inputs = ['-i', os.path.join(SOUNDS, 'music-home.wav')]
+    inputs = ['-i', os.path.join(SOUNDS, f"music-{video['music']}.wav")]
     chains = [f'[0:a]aloop=loop=-1:size=2e9,atrim=0:{total:.2f},volume=0.55,'
               f'afade=t=in:d=0.4,afade=t=out:st={total - 1.2:.2f}:d=1.2[m]']
     labels = ['[m]']
@@ -118,27 +158,29 @@ def main():
     work = os.path.abspath(sys.argv[1])
     out = os.path.abspath(sys.argv[2])
     langs = option('--langs', 'tr,en').split(',')
-    stores = option('--stores', 'soon')
+    kind = option('--video', 'world')
+    video = VIDEOS[kind]
+    stores = option('--stores', video['stores'])
     os.makedirs(out, exist_ok=True)
-    promo = timeline()
+    promo = timeline(video['timeline'])
     for lang in langs:
-        extract_clips(work, lang, promo)
-        frames = os.path.join(work, f'frames-{lang}-full')
+        extract_clips(work, lang, promo, video['sources'])
+        frames = os.path.join(work, f'frames-{kind}-{lang}-full')
         shutil.rmtree(frames, ignore_errors=True)
-        render = ['node', os.path.join(HERE, 'render.mjs'), '--lang', lang, '--assets', work, '--out', frames]
-        if stores == 'both':
-            render += ['--stores', 'both']
+        render = ['node', os.path.join(HERE, 'render.mjs'), '--lang', lang, '--assets', work, '--out', frames,
+                  '--video', kind, '--stores', stores]
         subprocess.run(render, check=True)
-        audio = os.path.join(work, f'audio-{lang}.wav')
-        soundtrack(promo, lang, audio)
-        suffix = '-both' if stores == 'both' else ''
-        video = os.path.join(out, f'pengolo-promo-{lang}{suffix}.mp4')
+        audio = os.path.join(work, f'audio-{kind}-{lang}.wav')
+        soundtrack(promo, lang, audio, video)
+        # Dosya adı: videonun kendi varsayılan mağaza düzeninde ek yok (ilk videonun adları değişmesin).
+        suffix = '' if stores == video['stores'] else f'-{stores}'
+        result = os.path.join(out, f"{video['name']}-{lang}{suffix}.mp4")
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-framerate', str(FPS),
                         '-i', os.path.join(frames, '%04d.png'), '-i', audio,
                         '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-profile:v', 'high',
                         '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-shortest',
-                        '-movflags', '+faststart', video], check=True)
-        print('hazır:', video, flush=True)
+                        '-movflags', '+faststart', result], check=True)
+        print('hazır:', result, flush=True)
 
 
 if __name__ == '__main__':

@@ -5,6 +5,8 @@
 
   Adres parametreleri:
     lang     en | tr
+    video    world (varsayılan) | style
+    stores   apple | soon | both: kapanıştaki mağaza satırı
     assets   çalışma klasörü (file://…): sprites/, sprites/meta.json, land.js, clips/
 -->
 <html>
@@ -19,7 +21,12 @@
 </head>
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
-<script src="timeline.js"></script>
-<script src="scene.js"></script>
+<script src="kit.js"></script>
+<script>
+  // video=style: kostüm videosu; verilmezse ilk video (dünya turu).
+  const VIDEO = new URLSearchParams(location.search).get('video') === 'style' ? 'style' : 'world';
+  const files = VIDEO === 'style' ? ['timeline-style.js', 'style.js'] : ['timeline.js', 'scene.js'];
+  for (const f of files) document.write(`<script src="${f}"><\/script>`);
+</script>
 </body>
 </html>

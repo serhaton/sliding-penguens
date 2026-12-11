@@ -18,7 +18,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from sprites import SPRITES  # noqa: E402
+from sprites import SPRITES, STYLE_SPRITES  # noqa: E402
 
 PORT = 8799
 BUNDLE = 'com.serhatonal.pengoloGame'
@@ -28,7 +28,9 @@ def main():
     udid, out = sys.argv[1], sys.argv[2]
     only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
     os.makedirs(out, exist_ok=True)
-    wanted = [s for s in SPRITES if not only or s['name'] in only]
+    # --set style: ikinci videonun çizimleri.
+    pool = STYLE_SPRITES if '--set' in sys.argv and sys.argv[sys.argv.index('--set') + 1] == 'style' else SPRITES
+    wanted = [s for s in pool if not only or s['name'] in only]
     received = set()
     command = {'id': int(time.time()), 'route': '/dev/sprites'}
 

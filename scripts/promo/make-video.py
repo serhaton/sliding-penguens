@@ -90,11 +90,32 @@ STYLE_SOUNDS = {
     for lang in ('tr', 'en')
 }
 
+# Günlük videosu: telefonda günlük bulmacanın çözümü (hızlandırılmış) ve çarkın dönüş sonrası ekranı.
+# Kayıt: <dil>-daily.mov (record-clips.py --daily). Zamanlar kare kare izlenerek seçildi.
+# Bulmaca üç kat hızlı (12,6 sn → 4,2 sn), sonunda "Harika!" kartı; çark kesiti ödülün göründüğü andan başlar.
+DAILY_START = {'tr': {'puzzle': 1.8, 'wheel': 24.3}, 'en': {'puzzle': 2.3, 'wheel': 24.8}}
+DAILY_SOURCES = {
+    lang: {
+        'puzzle': {'raw': 'daily', 'parts': [(DAILY_START[lang]['puzzle'], 12.6)], 'speed': 3.0,
+                   'crop': (0.0, 0.07, 1.0, 1.52), 'size': (760, 1155)},
+        'wheel': {'raw': 'daily', 'parts': [(DAILY_START[lang]['wheel'], 2.8)],
+                  'crop': (0.0, 0.17, 1.0, 1.2), 'size': (820, 984)},
+    }
+    for lang in ('tr', 'en')
+}
+# Bulmacadaki altı hamle: kayıtta 1,75 sn arayla, üç kat hızda 0,58 sn arayla.
+DAILY_SOUNDS = {
+    lang: {'puzzle': [(0.4 + k * 0.583, 'slide', 0.8) for k in range(6)], 'wheel': []}
+    for lang in ('tr', 'en')
+}
+
 VIDEOS = {
     'world': {'timeline': 'timeline.js', 'sources': CLIP_SOURCES, 'sounds': CLIP_SOUNDS,
               'stores': 'soon', 'name': 'pengolo-promo', 'music': 'home'},
     'style': {'timeline': 'timeline-style.js', 'sources': STYLE_SOURCES, 'sounds': STYLE_SOUNDS,
               'stores': 'apple', 'name': 'pengolo-style', 'music': 'shore'},
+    'daily': {'timeline': 'timeline-daily.js', 'sources': DAILY_SOURCES, 'sounds': DAILY_SOUNDS,
+              'stores': 'both', 'name': 'pengolo-daily', 'music': 'waves'},
 }
 
 
@@ -122,11 +143,14 @@ def extract_clips(work, lang, promo, sources):
         os.makedirs(folder)
         x, y, w, aspect = source.get('crop', CROP)
         sw, sh = source.get('size', SIZE)
+        # speed: parça hızlandırılır (ör. 2.0 iki kat hızlı); kare hızı yine 30.
+        speed = source.get('speed', 1.0)
         crop = f"crop=iw*{w}:iw*{w}*{aspect:.4f}:iw*{x}:ih*{y},scale={sw}:{sh}:flags=lanczos"
         number = 1
         for start, length in source['parts']:
-            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', f'{start:.2f}', '-i', raw,
-                            '-t', f'{length:.2f}', '-vf', f'fps={FPS},{crop}', '-q:v', '2',
+            # Parçanın başlangıç ve süresi ham kayıttaki saniyedir (hızlandırmadan önce).
+            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', f'{start:.2f}', '-t', f'{length:.2f}',
+                            '-i', raw, '-vf', f'setpts=PTS/{speed},fps={FPS},{crop}', '-q:v', '2',
                             '-start_number', str(number), os.path.join(folder, '%04d.jpg')], check=True)
             number = len(os.listdir(folder)) + 1
 

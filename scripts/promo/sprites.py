@@ -77,3 +77,26 @@ def _style_sprites():
 
 
 STYLE_SPRITES = _style_sprites()
+
+
+# ───────────── Üçüncü video: günlük bulmaca ve şans çarkı ("daily") ─────────────
+SLEEP_FRAMES = 25   # 80 ms aralıkla 2 sn: uyku nefesinin bir turu
+WAVE_FRAMES = 20
+
+
+def _daily_sprites():
+    out = []
+    for mood in ('sleepy', 'sad', 'oops'):
+        out.append({'name': f'hero-idle-{mood}', **HERO, 'mood': mood, 'pose': 'idle', 't': 1300})
+    for i in range(SLEEP_FRAMES):
+        out.append({'name': f'hero-sleep-{i:02d}', **HERO, 'mood': 'sleepy', 'pose': 'sleep', 't': i * 80})
+    for i in range(WAVE_FRAMES):
+        out.append({'name': f'hero-wave-{i:02d}', **HERO, 'mood': 'happy', 'pose': 'wave', 't': i * STEP})
+    # Çarktan taç kazandıktan sonraki hâlleri (kraliyet kombini).
+    for mood in ('sad', 'sleepy', 'surprised', 'excited'):
+        out.append({'name': f'royal-{mood}', 'character': 'piti', 'costume': LOOKS['royal'],
+                    'mood': mood, 'pose': 'idle', 't': 1300})
+    return out
+
+
+DAILY_SPRITES = _daily_sprites()

@@ -4,6 +4,9 @@
  *
  *   pengolo://dev/seed?lang=tr
  *
+ *   pengolo://dev/seed?gate=1   → yıldız kapısını göstermek için: ilerlemenin
+ *   kaldığı bölgenin kalanını 1 yıldızla bitirir, kapıyı açık sayar ve haritayı açar.
+ *
  * Yalnızca boş bir simülatörde kullan: cüzdana gerçek kayıtlar yazar (yıldız,
  * coin, kostüm) ve iCloud açıksa bunlar eşitlenir.
  */
@@ -12,9 +15,11 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { AppText, Screen } from '@/components/ui';
+import { levelSections } from '@/data/levels';
 import { mechanics } from '@/data/mechanics';
 import { wallet } from '@/economy/wallet';
 import { addDays } from '@/game/daily';
+import { computeProgress } from '@/game/progress';
 import { todayKey } from '@/services/clock';
 import { devFlags } from '@/services/devFlags';
 import { useSettings } from '@/store/settings';
@@ -61,22 +66,42 @@ async function seed(
   for (let i = 0; i < 4; i++) await w.recordDuelResult(`seed-duel-${i}`, i === 3 ? 'loss' : 'win');
 }
 
+/** Yıldız kapısı önizlemesi: o anki bölgenin kalanını 1 yıldızla bitirir (bölge eksik yıldızla kapanır). */
+async function seedGate() {
+  const w = wallet();
+  const current = computeProgress(w.getSnapshot().state.stars).currentNumber;
+  const section = levelSections.find((sec) => current >= sec.first && current < sec.first + sec.levels.length);
+  if (!section) return;
+  for (let n = current; n < section.first + section.levels.length; n++) await w.recordLevelResult(String(n), 1);
+  // Kapı muafiyeti: önizlemede her kapı geçerli olsun.
+  useSettings.setState({ gateFreeUntil: 1 });
+}
+
 export default function SeedScreen() {
-  const { lang, theme, symbols, quiet } = useLocalSearchParams<{
+  const { lang, theme, symbols, quiet, gate } = useLocalSearchParams<{
     lang?: string;
     theme?: string;
     symbols?: string;
     quiet?: string;
+    gate?: string;
   }>();
   const [done, setDone] = useState(false);
 
   useEffect(() => {
     if (!__DEV__) return;
+    if (gate === '1') {
+      void seedGate().then(() => {
+        setDone(true);
+        router.dismissTo('/');
+        router.push('/map');
+      });
+      return;
+    }
     void seed(lang, theme, symbols, quiet).then(() => {
       setDone(true);
       router.dismissTo('/');
     });
-  }, [lang, theme, symbols, quiet]);
+  }, [lang, theme, symbols, quiet, gate]);
 
   return (
     <Screen>

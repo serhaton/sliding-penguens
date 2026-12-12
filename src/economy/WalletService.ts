@@ -14,14 +14,19 @@
  *  - Bulutta yalnızca kendi anahtarımıza yazarız; başka cihazların anahtarlarına
  *    asla dokunmayız.
  */
+import { track } from '@/services/analytics';
 import type { LocalStore, WalletBackend } from './backends/WalletBackend';
 import { economy, type AchievementId, type CpuDifficulty } from './economy.config';
 import { Ledger } from './ledger';
 import { mergeDocs, mergeOwnCopies } from './merge';
 import { docBytes, parseDoc, serializeDoc, utf8Bytes } from './migrate';
+import { EARN_TABLE_1_2, LEGACY_GRANT_VERSION } from './economy.legacy';
 import {
   computeBalance,
   cpuFirstWinKey,
+  grantKey,
+  hasGrant,
+  tableEarnings,
   dailyDuelKey,
   dailyPuzzleKey,
   levelReward,
@@ -241,6 +246,20 @@ export class WalletService {
     return true;
   }
 
+  /**
+   * Ödül tablosu düşürüldüyse (1.3.0), oyuncunun o güne kadar kazandıklarının
+   * eski ve yeni tablodaki farkını bir kez geri verir: kimsenin bakiyesi azalmaz.
+   * Tekrar çağırmak zararsızdır. Bulutla eşitlendikten sonra çağrılmalıdır ki
+   * diğer cihazlarda kazanılanlar da sayılsın. Dönen değer verilen coin.
+   */
+  async grantLegacyDifference(): Promise<number> {
+    const state = this.snapshot.state;
+    if (hasGrant(state.dailyClaims, LEGACY_GRANT_VERSION)) return 0;
+    const amount = Math.max(0, tableEarnings(state, EARN_TABLE_1_2) - tableEarnings(state));
+    // Fark 0 olsa da kayıt yazılır: telafinin yapıldığını gösterir (yeni oyuncu).
+    return this.claimSetMember('dailyClaims', grantKey(LEGACY_GRANT_VERSION, amount), amount, 'daily', 'grant', () => false);
+  }
+
   unlockAchievement(id: AchievementId): Promise<number> {
     return this.claimSetMember('achievements', id, economy.achievements[id], 'achievement', id, () =>
       this.snapshot.state.achievements.includes(id),
@@ -383,7 +402,7 @@ export class WalletService {
 
   /** Değişikliği önce yerele, sonra buluta yazar. */
   private async commit(next: DeviceDoc, entry: LedgerEntry | null): Promise<void> {
-    if (entry) this.ledger.add(entry);
+    if (entry && this.ledger.add(entry)) reportEntry(entry);
     this.saveLocal({ ...next, updatedAt: this.now() });
     this.refresh();
     await this.push();
@@ -441,4 +460,13 @@ export class WalletService {
     this.snapshot = this.buildSnapshot();
     for (const listener of this.listeners) listener();
   }
+}
+
+/** Ölçüm: coin akışı (kaynak başına ne kazanıldı, neye harcandı). */
+function reportEntry(entry: LedgerEntry): void {
+  if (entry.kind === 'cosmetic') track('cosmetic_bought', { item: entry.source, price: -entry.amount });
+  // Harcamada kaynak, alınan şeydir ('hint', 'undo'); kazançta ödülün türü.
+  const source = entry.kind === 'spend' ? entry.source : entry.kind;
+  if (entry.amount > 0) track('coins_earned', { source, amount: entry.amount });
+  else if (entry.amount < 0) track('coins_spent', { source, amount: -entry.amount });
 }

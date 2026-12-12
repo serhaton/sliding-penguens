@@ -52,6 +52,13 @@ export interface SettingsState {
    * varsayılan kapalı. Sistem izni ayrıca sorulur (services/reminders.ts).
    */
   reminders: boolean;
+  /**
+   * Yıldız kapılarından muaf son bölüm numarası: kapılar eklendiğinde (1.3.0)
+   * oyuncunun zaten ulaştığı bölüm. -1 = henüz kaydedilmedi. Bkz. game/progress.ts.
+   */
+  gateFreeUntil: number;
+  /** "Çarpınca dön" ↻ işaretinin kaç kez gösterildiği; sınırdan sonra gösterilmez. */
+  turnCuesShown: number;
 
   setLanguage: (language: LanguagePreference) => void;
   setTheme: (theme: ThemePreference) => void;
@@ -66,6 +73,10 @@ export interface SettingsState {
   stampFirstRun: (now: number) => void;
   countDuelMatch: () => void;
   setReminders: (on: boolean) => void;
+  /** Kapı muafiyetini bir kez kaydeder. */
+  stampGateFree: (levelNumber: number) => void;
+  /** ↻ işareti bir kez daha gösterildi. */
+  countTurnCue: () => void;
   /** Bir başarım sayacını bir artırır. */
   bump: (counter: keyof Counters) => void;
 }
@@ -87,6 +98,8 @@ export const useSettings = create<SettingsState>()(
       counters: { noUndoWins: 0, duelBlocks: 0, hardCpuWins: 0 },
       duelMatches: 0,
       reminders: false,
+      gateFreeUntil: -1,
+      turnCuesShown: 0,
 
       setLanguage: (language) => set({ language }),
       setTheme: (theme) => set({ theme }),
@@ -100,13 +113,15 @@ export const useSettings = create<SettingsState>()(
       stampFirstRun: (now) => set((s) => (s.firstRunAt > 0 ? s : { firstRunAt: now })),
       countDuelMatch: () => set((s) => ({ duelMatches: s.duelMatches + 1 })),
       setReminders: (reminders) => set({ reminders }),
+      stampGateFree: (levelNumber) => set((s) => (s.gateFreeUntil >= 0 ? s : { gateFreeUntil: levelNumber })),
+      countTurnCue: () => set((s) => ({ turnCuesShown: s.turnCuesShown + 1 })),
       bump: (counter) => set((s) => ({ counters: { ...s.counters, [counter]: s.counters[counter] + 1 } })),
     }),
     {
       name: 'settings.v1',
       storage: createJSONStorage(() => zustandKvStorage),
       // Yalnızca veriyi sakla; fonksiyonlar her açılışta yeniden kurulur.
-      partialize: ({ language, theme, graphics, music, sfx, haptics, largeSymbols, seenIntros, firstRunDone, tourDone, firstRunAt, counters, duelMatches, reminders }) => ({
+      partialize: ({ language, theme, graphics, music, sfx, haptics, largeSymbols, seenIntros, firstRunDone, tourDone, firstRunAt, counters, duelMatches, reminders, gateFreeUntil, turnCuesShown }) => ({
         language,
         theme,
         graphics,
@@ -121,6 +136,8 @@ export const useSettings = create<SettingsState>()(
         counters,
         duelMatches,
         reminders,
+        gateFreeUntil,
+        turnCuesShown,
       }),
     },
   ),

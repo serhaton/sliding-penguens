@@ -6,6 +6,24 @@ import { MemoryCloud, MemoryLocalStore, MemoryWalletBackend } from '../backends/
 import { economy } from '../economy.config';
 import { WalletService } from '../WalletService';
 
+// Bu testler mekanizmayı sınar (tekrar koruması, birleştirme, formül), sayıları değil:
+// ödül ayarı değişince kırılmasınlar diye 1.2.0'ın dondurulmuş tablosuyla koşarlar.
+jest.mock('../economy.config', () => {
+  const actual = jest.requireActual('../economy.config');
+  const { EARN_TABLE_1_2 } = jest.requireActual('../economy.legacy');
+  return {
+    economy: {
+      ...actual.economy,
+      level: EARN_TABLE_1_2.level,
+      dailyPuzzle: EARN_TABLE_1_2.dailyPuzzle,
+      loginStreak: EARN_TABLE_1_2.loginStreak,
+      duel: EARN_TABLE_1_2.duel,
+      achievements: EARN_TABLE_1_2.achievements,
+    },
+  };
+});
+
+
 interface Device {
   wallet: WalletService;
   backend: MemoryWalletBackend;

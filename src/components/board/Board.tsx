@@ -26,6 +26,7 @@ import Animated, {
 import { PenguinSprite } from '@/components/penguin';
 import { SceneFocus } from '@/components/sceneClock';
 
+import type { Costume } from '@/components/penguin/types';
 import type { CharacterId } from '@/data/characters';
 import type { Avatar } from '@/game/avatar';
 import { duelTeamColors } from '@/data/duel';
@@ -33,6 +34,7 @@ import type { CellType, GameState, Igloo, LevelDef, PenguinColor, Vec } from '@/
 import type { BoardSignal } from '@/game/useLevelSession';
 import { audio, type SoundName } from '@/services/audio';
 import { haptics } from '@/services/haptics';
+import { useSettings } from '@/store/settings';
 import { isTablet, s } from '@/theme';
 
 import { BoardEffects, EFFECT_MS, type BoardEffect } from './BoardEffects';
@@ -41,6 +43,9 @@ import { IglooSprite } from './IglooSprite';
 import { RockSprite } from './RockSprite';
 import { SnowTrail } from './SnowTrail';
 import { Tile } from './Tile';
+
+/** ↻ işaretinin toplam kaç dönüşte gösterileceği (bkz. cueTurn). */
+const TURN_CUE_LIMIT = 12;
 
 export interface BoardProps {
   level: LevelDef;
@@ -71,6 +76,12 @@ export interface BoardProps {
    * kostümleriyle. Atkı yine takım rengindedir. Verilmeyen takım sade kalır.
    */
   teamLooks?: Readonly<Record<number, Avatar>>;
+  /**
+   * Bütün penguenlerin kostümü (macera ve günlük bulmaca): oyuncunun profil
+   * penguenindeki şapka, saç ve gözlük. Karakterler ve atkı renkleri bölümün
+   * verdiği gibi kalır (renk, penguenin hangi yuvaya gideceğini söyler).
+   */
+  costume?: Costume;
   onTapPenguin: (penguinId: string) => void;
   /** Bölüm bitti ve son animasyon tamamlandı. */
   onFinished?: () => void;
@@ -125,6 +136,7 @@ export function Board({
   celebrate = false,
   flipped = false,
   teamLooks,
+  costume,
   onTapPenguin,
   onFinished,
 }: BoardProps) {
@@ -214,6 +226,21 @@ export function Board({
     [later],
   );
 
+  /**
+   * "Çarpınca dön" ↻ işareti: kural öğrenilene kadar gösterilir, sonra çıkmaz.
+   * Sessiz tahtalar (tanıtım kartları, tur) kuralı anlatır: orada hep gösterilir, sayılmaz.
+   */
+  const cueTurn = useCallback(
+    (at: Vec) => {
+      if (silentRef.current) return flash('turn', at);
+      const settings = useSettings.getState();
+      if (settings.turnCuesShown >= TURN_CUE_LIMIT) return;
+      settings.countTurnCue();
+      flash('turn', at);
+    },
+    [flash],
+  );
+
   // --- Sinyali canlandır ---
   useEffect(() => {
     const now = stateRef.current;
@@ -299,7 +326,7 @@ export function Board({
         });
         later(OOPS_MS, () => patch(turn.penguinId, { mood: 'happy' }));
         const turned = now.penguins.find((p) => p.id === turn.penguinId);
-        if (turned) flash('turn', turned);
+        if (turned) cueTurn(turned);
         sfx('bump');
         buzz('bump');
         busyUntil.current = Date.now() + 120;
@@ -366,7 +393,7 @@ export function Board({
         case 'turn':
           later(ms, () => {
             patch(id, { dir: event.to });
-            flash('turn', slide.to);
+            cueTurn(slide.to);
           });
           break;
 
@@ -405,7 +432,7 @@ export function Board({
       }
     }
     // Yalnızca yeni sinyalde çalışır; durum ve geri çağrılar ref'ten okunur.
-  }, [signal, cols, patch, flash, later, clearTimers, sfx, buzz]);
+  }, [signal, cols, patch, flash, cueTurn, later, clearTimers, sfx, buzz]);
 
   const handlePress = (e: GestureResponderEvent) => {
     if (Date.now() < busyUntil.current) return;
@@ -482,6 +509,7 @@ export function Board({
                   color={iglooColor(g)}
                   largeSymbol={largeSymbols}
                   look={g.team !== null ? teamLooks?.[g.team] : undefined}
+                  costume={costume}
                   dancing={false}
                 />
               </Flip>
@@ -501,6 +529,7 @@ export function Board({
                 color={iglooColor(g)}
                 largeSymbol={largeSymbols}
                 look={g.team !== null ? teamLooks?.[g.team] : undefined}
+                costume={costume}
                 dancing={state.teams.length === 1 || state.result?.winner === g.team}
                 sad={state.teams.length > 1 && state.result?.winner != null && state.result.winner !== g.team}
               />
@@ -520,7 +549,7 @@ export function Board({
                 view={view}
                 cell={cell}
                 character={teamLooks?.[p.team]?.character ?? (defs.get(p.id)?.character as CharacterId | undefined)}
-                costume={teamLooks?.[p.team]?.costume}
+                costume={teamLooks?.[p.team]?.costume ?? costume}
                 color={p.color}
                 largeSymbol={largeSymbols}
                 hinted={hintPenguinId === p.id}
@@ -575,6 +604,7 @@ function IglooParty({
   color,
   largeSymbol,
   look,
+  costume,
   dancing = true,
   sad = false,
 }: {
@@ -585,6 +615,8 @@ function IglooParty({
   largeSymbol: boolean;
   /** Takımın profil pengueni (düello). */
   look?: Avatar;
+  /** Takım görünümü yokken giyilen kostüm (macera). */
+  costume?: Costume;
   /** Dans etsin mi (bölüm sonu)? Kapalıyken yalnızca kapıda durur. */
   dancing?: boolean;
   /** Surat assın mı (düelloyu kaybeden takım)? */
@@ -605,7 +637,7 @@ function IglooParty({
         y={y + cell * 0.92 - size}
         size={size}
         character={look?.character}
-        costume={look?.costume}
+        costume={look?.costume ?? costume}
         color={color}
         pose={dancing ? 'dance' : 'idle'}
         mood={dancing ? 'excited' : sad ? 'sad' : 'happy'}

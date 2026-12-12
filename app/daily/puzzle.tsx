@@ -87,6 +87,7 @@ export default function DailyScreen() {
       key={level.id}
       level={level}
       title={t('home.daily')}
+      mode="daily"
       rewardFor={() => (solved ? 0 : economy.dailyPuzzle)}
       onWin={() => {
         setWonOn(today);

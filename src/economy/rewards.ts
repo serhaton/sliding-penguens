@@ -2,7 +2,7 @@
  * Bakiye formülü. Bakiye hiçbir yerde saklanmaz; her seferinde birleşik
  * veriden yeniden hesaplanır:
  *
- *   bakiye = bölümÖdülleri(stars) + günlükÖdüller(dailyClaims)
+ *   bakiye = bölümÖdülleri(stars) + günlükÖdüller(dailyClaims) + telafi(dailyClaims)
  *          + başarımÖdülleri(achievements) + düelloÖdülleri(duelRewards)
  *          + Σ adBonus + Σ purchases (iade edilenler hariç)
  *          − Σ spent − Σ kostüm bedelleri
@@ -13,15 +13,25 @@
 import { economy, type CpuDifficulty } from './economy.config';
 import type { MergedState } from './types';
 
-/** Bir bölümde `stars` yıldızla kazanılmış toplam coin (0 yıldız = oynanmamış). */
-export function levelReward(stars: number): number {
-  if (stars <= 0) return 0;
-  const s = Math.min(3, Math.floor(stars));
-  return economy.level.firstClear + s * economy.level.perStar + (s === 3 ? economy.level.threeStarBonus : 0);
+/** Oynayarak kazanılan ödüllerin tablosu (ekonomi ayarının kazanç kısmı). */
+export interface EarnTable {
+  level: { firstClear: number; perStar: number; threeStarBonus: number };
+  dailyPuzzle: number;
+  loginStreak: readonly number[];
+  wheel: { segments: readonly { id: string; coins: number }[]; itemFallback: number; spinsPerDay: number };
+  duel: { cpuFirstWin: Readonly<Record<string, number>>; dailyWin: number; dailyWinLimit: number };
+  achievements: Readonly<Record<string, number>>;
 }
 
-export function levelRewards(stars: Record<string, number>): number {
-  return Object.values(stars).reduce((sum, s) => sum + levelReward(s), 0);
+/** Bir bölümde `stars` yıldızla kazanılmış toplam coin (0 yıldız = oynanmamış). */
+export function levelReward(stars: number, table: EarnTable = economy): number {
+  if (stars <= 0) return 0;
+  const s = Math.min(3, Math.floor(stars));
+  return table.level.firstClear + s * table.level.perStar + (s === 3 ? table.level.threeStarBonus : 0);
+}
+
+export function levelRewards(stars: Record<string, number>, table: EarnTable = economy): number {
+  return Object.values(stars).reduce((sum, s) => sum + levelReward(s, table), 0);
 }
 
 // --- Günlük kayıt anahtarları ---
@@ -38,9 +48,37 @@ export const wheelKey = (date: string, spin: number, prize: string) => `wheel:${
 export const WHEEL_ITEM_FALLBACK = 'itemc';
 
 /** Bir çark ödülünün coin karşılığı (kostüm ve bilinmeyen kimlik 0). */
-export function wheelCoins(prize: string): number {
-  if (prize === WHEEL_ITEM_FALLBACK) return economy.wheel.itemFallback;
-  return economy.wheel.segments.find((segment) => segment.id === prize)?.coins ?? 0;
+export function wheelCoins(prize: string, table: EarnTable = economy): number {
+  if (prize === WHEEL_ITEM_FALLBACK) return table.wheel.itemFallback;
+  return table.wheel.segments.find((segment) => segment.id === prize)?.coins ?? 0;
+}
+
+/**
+ * Telafi kaydı: ödül tablosu düşürüldüğünde oyuncunun o güne kadar kazandıklarının
+ * eski ve yeni tablodaki farkı ('grant:1.3.0:1840'). Günlük kayıtların arasında
+ * durur: küme olduğu için cihazlar arasında birleşir; aynı sürüm için iki cihaz
+ * farklı tutar yazdıysa büyük olanı sayılır (bir kez). Eski sürümler bu kaydı
+ * tanımaz ve yok sayar.
+ */
+export const grantKey = (version: string, amount: number) => `grant:${version}:${Math.max(0, Math.floor(amount))}`;
+
+/** Bu sürümün telafisi kaydedilmiş mi? */
+export function hasGrant(claims: readonly string[], version: string): boolean {
+  return claims.some((claim) => claim.startsWith(`grant:${version}:`));
+}
+
+/** Telafi kayıtlarının toplamı: sürüm başına en büyük tutar. */
+export function grantRewards(claims: readonly string[]): number {
+  const grants = new Map<string, number>();
+  for (const claim of claims) {
+    const [kind, version, amount] = claim.split(':');
+    if (kind !== 'grant' || !version) continue;
+    const coins = Number(amount);
+    if (Number.isFinite(coins) && coins > 0) grants.set(version, Math.max(grants.get(version) ?? 0, Math.floor(coins)));
+  }
+  let total = 0;
+  for (const coins of grants.values()) total += coins;
+  return total;
 }
 
 /**
@@ -49,7 +87,7 @@ export function wheelCoins(prize: string): number {
  * verilir, büyük olanı. Çark da öyle: iki cihaz aynı günün aynı çevirmesini
  * ayrı ayrı yaptıysa çevirme başına tek ödül sayılır, büyük olanı.
  */
-export function dailyRewards(claims: readonly string[]): number {
+export function dailyRewards(claims: readonly string[], table: EarnTable = economy): number {
   const puzzles = new Set<string>();
   const logins = new Map<string, number>();
   const spins = new Map<string, number>();
@@ -58,26 +96,25 @@ export function dailyRewards(claims: readonly string[]): number {
     if (!date) continue;
     if (kind === 'wheel') {
       const spin = Number(day);
-      if (!prize || !(spin >= 1 && spin <= economy.wheel.spinsPerDay)) continue;
+      if (!prize || !(spin >= 1 && spin <= table.wheel.spinsPerDay)) continue;
       const key = `${date}:${spin}`;
-      spins.set(key, Math.max(spins.get(key) ?? 0, wheelCoins(prize)));
+      spins.set(key, Math.max(spins.get(key) ?? 0, wheelCoins(prize, table)));
     }
     if (kind === 'daily') puzzles.add(date);
     if (kind === 'login') {
-      const index = Math.min(economy.loginStreak.length, Math.max(1, Number(day) || 1));
-      logins.set(date, Math.max(logins.get(date) ?? 0, economy.loginStreak[index - 1]!));
+      const index = Math.min(table.loginStreak.length, Math.max(1, Number(day) || 1));
+      logins.set(date, Math.max(logins.get(date) ?? 0, table.loginStreak[index - 1]!));
     }
   }
-  let total = puzzles.size * economy.dailyPuzzle;
+  let total = puzzles.size * table.dailyPuzzle;
   for (const reward of logins.values()) total += reward;
   for (const reward of spins.values()) total += reward;
   return total;
 }
 
-export function achievementRewards(ids: readonly string[]): number {
-  const table: Record<string, number> = economy.achievements;
+export function achievementRewards(ids: readonly string[], table: EarnTable = economy): number {
   // Bilinmeyen kimlik (daha yeni bir sürümün başarımı) 0 sayılır.
-  return [...new Set(ids)].reduce((sum, id) => sum + (table[id] ?? 0), 0);
+  return [...new Set(ids)].reduce((sum, id) => sum + (table.achievements[id] ?? 0), 0);
 }
 
 // --- Düello ödül kimlikleri ---
@@ -86,17 +123,17 @@ export const cpuFirstWinKey = (difficulty: CpuDifficulty) => `cpu-${difficulty}-
 /** `n`: o günün kaçıncı ödüllü galibiyeti (1–dailyWinLimit). */
 export const dailyDuelKey = (date: string, n: number) => `daily-duel-${date}-${n}`;
 
-export function duelRewards(ids: readonly string[]): number {
+export function duelRewards(ids: readonly string[], table: EarnTable = economy): number {
   let total = 0;
   for (const id of new Set(ids)) {
     const cpu = /^cpu-(\w+)-first-win$/.exec(id);
     if (cpu) {
-      total += (economy.duel.cpuFirstWin as Record<string, number>)[cpu[1]!] ?? 0;
+      total += table.duel.cpuFirstWin[cpu[1]!] ?? 0;
       continue;
     }
     const daily = /^daily-duel-\d{4}-\d{2}-\d{2}-(\d+)$/.exec(id);
-    if (daily && Number(daily[1]) >= 1 && Number(daily[1]) <= economy.duel.dailyWinLimit) {
-      total += economy.duel.dailyWin;
+    if (daily && Number(daily[1]) >= 1 && Number(daily[1]) <= table.duel.dailyWinLimit) {
+      total += table.duel.dailyWin;
     }
   }
   return total;
@@ -121,13 +158,21 @@ export interface Balance {
   spent: number;
 }
 
+/** Tablodan hesaplanan kazanç: bölüm + günlük + başarım + düello (telafi ve reklam hariç). */
+export function tableEarnings(
+  state: Pick<MergedState, 'stars' | 'dailyClaims' | 'achievements' | 'duelRewards'>,
+  table: EarnTable = economy,
+): number {
+  return (
+    levelRewards(state.stars, table) +
+    dailyRewards(state.dailyClaims, table) +
+    achievementRewards(state.achievements, table) +
+    duelRewards(state.duelRewards, table)
+  );
+}
+
 export function computeBalance(state: MergedState): Balance {
-  const earned =
-    levelRewards(state.stars) +
-    dailyRewards(state.dailyClaims) +
-    achievementRewards(state.achievements) +
-    duelRewards(state.duelRewards) +
-    state.adBonus;
+  const earned = tableEarnings(state) + grantRewards(state.dailyClaims) + state.adBonus;
   const purchased = purchasedCoins(state);
   const spent = state.spent + Object.values(state.cosmetics).reduce((sum, paid) => sum + paid, 0);
   const raw = earned + purchased - spent;

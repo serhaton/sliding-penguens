@@ -25,7 +25,6 @@ import Animated, {
 
 import { ShareCard, SHARE_CARD_ASPECT } from '@/components/share/ShareCard';
 import { AppText, BigButton, IconButton, PressableScale, ScrimBleed } from '@/components/ui';
-import type { CharacterId } from '@/data/characters';
 import { useTranslation } from '@/i18n';
 import { audio } from '@/services/audio';
 import { haptics } from '@/services/haptics';
@@ -47,8 +46,6 @@ export interface LevelCompleteProps {
   moveCount: number;
   /** Bu sonuçla kazanılan coin. 0 ise (bölüm tekrar oynandıysa) sayaç gösterilmez. */
   coins: number;
-  /** Paylaşım kartındaki penguen. */
-  character?: CharacterId;
   /** Sıradaki bölüm var mı? Yoksa buton ana ekrana döner. */
   hasNext: boolean;
   onNext: () => void;
@@ -82,7 +79,6 @@ export function LevelComplete({
   stars,
   moveCount,
   coins,
-  character,
   hasNext,
   onNext,
   onReplay,
@@ -154,7 +150,6 @@ export function LevelComplete({
         title={title}
         stars={stars}
         caption={t('level.completeMoves', { n: moveCount })}
-        character={character}
       />
 
       <View style={[styles.card, shadows.lifted(colors.shadow), { backgroundColor: colors.surface }]}>

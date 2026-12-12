@@ -11,6 +11,7 @@ import type { LevelDef } from '@/engine';
 import { computeProgress } from '../progress';
 
 jest.mock('@/economy/wallet', () => ({ useWallet: jest.fn() }));
+jest.mock('@/store/settings', () => ({ useSettings: jest.fn() }));
 
 const levels = ['1', '2', '3', '4'].map((id) => ({ id }) as LevelDef);
 

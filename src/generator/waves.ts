@@ -27,6 +27,13 @@ export interface WaveSpec {
   sleepers?: number;
   /** Bu dalgada çatlaklar bulmacayı değiştirmeli. */
   cracksMatter?: boolean;
+  /**
+   * Rastgele dokunan oyuncunun bitirme oranı en çok bu kadar olsun (0–1). Alt sınır
+   * bunun `RANDOM_BAND` katıdır: dalga hedeften çok daha zor da çıkmasın, eğri düzgün insin.
+   */
+  maxRandomSolve?: number;
+  /** İlk hamlelerin en çok bu kadarı (0–1) en iyi çözüme götürsün. */
+  maxOptimalFirst?: number;
 }
 
 export interface WaveLevelParams {
@@ -41,6 +48,8 @@ export interface WaveLevelParams {
   rules?: LevelDef['rules'];
   /** Dalga başına denenecek yerleşim sayısı (verilmezse penguen sayısına göre). */
   triesPerWave?: number;
+  /** Varsayılan deneme sayısının çarpanı: sıkı koşullu (zor) dalgalar için yükseltilir. */
+  triesScale?: number;
   /** Ölçümde gezilecek en fazla durum. */
   maxStates?: number;
 }
@@ -62,6 +71,8 @@ const DEFAULT_TRIES: Record<number, number> = { 1: 300, 2: 5000, 3: 1200 };
  * durma" sayısı en çok 1 eksik olabilir. Tam uyan yerleşim her zaman önceliklidir.
  */
 const PAR_SLACK = 2;
+/** Rastgele oyuncu oranının alt sınırı, üst sınırın bu katıdır. */
+const RANDOM_BAND = 0.4;
 const TEAMWORK_SLACK = 1;
 
 const COLORS: readonly PenguinColor[] = ['blue', 'red', 'yellow', 'green', 'orange', 'purple'];
@@ -117,7 +128,7 @@ export function generateWaveLevel(rng: Rng, params: WaveLevelParams): WaveLevel 
     let found: { penguins: PenguinDef[]; metrics: Metrics } | null = null;
     /** Hedef par aralığını kaçıran ama diğer koşullara uyan en yakın yerleşim. */
     let nearest: { penguins: PenguinDef[]; metrics: Metrics; miss: number; signature: string } | null = null;
-    const tries = params.triesPerWave ?? DEFAULT_TRIES[spec.penguins] ?? 1000;
+    const tries = params.triesPerWave ?? (DEFAULT_TRIES[spec.penguins] ?? 1000) * (params.triesScale ?? 1);
 
     for (let attempt = 0; attempt < tries && !found; attempt++) {
       const waveColors = rng.shuffle(colors).slice(0, spec.penguins);
@@ -143,6 +154,9 @@ export function generateWaveLevel(rng: Rng, params: WaveLevelParams): WaveLevel 
       if (m.spins > (spec.maxSpins ?? 0)) continue;
       if (!spec.allowDeadEnds && m.deadEnds !== 0) continue;
       if (spec.cracksMatter && !m.cracksMatter) continue;
+      if (m.randomSolve > (spec.maxRandomSolve ?? 1)) continue;
+      if (spec.maxRandomSolve !== undefined && spec.maxRandomSolve < 1 && m.randomSolve < spec.maxRandomSolve * RANDOM_BAND) continue;
+      if (m.optimalFirstRatio > (spec.maxOptimalFirst ?? 1)) continue;
       const teamworkMiss = Math.max(0, (spec.minTeamwork ?? 0) - m.teamwork);
       // Park gerektiren dalgada en az bir park hamlesi şart; fazlası gevşetilebilir.
       if (teamworkMiss > TEAMWORK_SLACK || ((spec.minTeamwork ?? 0) > 0 && m.teamwork === 0)) continue;

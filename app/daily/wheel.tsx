@@ -10,6 +10,7 @@
  * Çevirdikten sonra ana buton günlük turu sürdürür: bulmaca çözülmediyse oraya,
  * çözüldüyse Günlük sayfasına döner. Videolu ek çevirme küçük bir seçenek olarak kalır.
  */
+import { track } from '@/services/analytics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -128,6 +129,7 @@ export default function WheelScreen() {
     const fallback = segment.id === 'item' && !cosmetic;
     setHeldBalance(balance.display);
     const saved = await wallet().claimWheel(today, number, fallback ? WHEEL_ITEM_FALLBACK : segment.id, cosmetic?.id);
+    if (saved) track('wheel_spin', { spin: number, prize: fallback ? WHEEL_ITEM_FALLBACK : segment.id });
     if (!saved) {
       setHeldBalance(null);
       setPhase('idle');

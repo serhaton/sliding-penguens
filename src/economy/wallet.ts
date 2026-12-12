@@ -60,7 +60,8 @@ export function startWallet(): void {
   if (started) return;
   started = true;
   const service = wallet();
-  void service.start();
+  // İlk eşitlemeden sonra: ödül tablosu düşürüldüyse eski kazançların farkı bir kez verilir.
+  void service.start().then(() => service.grantLegacyDifference());
   AppState.addEventListener('change', (state) => {
     if (state === 'active') void service.sync();
   });

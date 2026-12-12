@@ -26,6 +26,7 @@ import { useTranslation, type TranslationKey } from '@/i18n';
 import { devFlags } from '@/services/devFlags';
 import { haptics } from '@/services/haptics';
 import { buy, restore, useStore } from '@/services/store';
+import { track } from '@/services/analytics';
 import { useSettings } from '@/store/settings';
 import { isTablet, radii, s, shadows, spacing, useTheme } from '@/theme';
 
@@ -36,6 +37,7 @@ const NOTICE_MS = 2600;
 const SHOWCASE = 3;
 
 export default function ShopScreen() {
+  useEffect(() => track('shop_view', { from: 'app' }), []);
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { prices, entitlements, simulated, ready } = useStore();

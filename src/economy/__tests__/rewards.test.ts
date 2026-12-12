@@ -13,11 +13,29 @@ import {
 } from '../rewards';
 import { emptyDoc, SCHEMA_VERSION, type DeviceDoc } from '../types';
 
+// Bu testler mekanizmayı sınar (tekrar koruması, birleştirme, formül), sayıları değil:
+// ödül ayarı değişince kırılmasınlar diye 1.2.0'ın dondurulmuş tablosuyla koşarlar.
+jest.mock('../economy.config', () => {
+  const actual = jest.requireActual('../economy.config');
+  const { EARN_TABLE_1_2 } = jest.requireActual('../economy.legacy');
+  return {
+    economy: {
+      ...actual.economy,
+      level: EARN_TABLE_1_2.level,
+      dailyPuzzle: EARN_TABLE_1_2.dailyPuzzle,
+      loginStreak: EARN_TABLE_1_2.loginStreak,
+      duel: EARN_TABLE_1_2.duel,
+      achievements: EARN_TABLE_1_2.achievements,
+    },
+  };
+});
+
+
 const doc = (change: Partial<DeviceDoc> = {}): DeviceDoc => ({ ...emptyDoc(0), ...change });
 
 describe('bölüm ödülleri', () => {
   it('ilk bitirme 10, yıldız başına 5, ilk 3 yıldız +10', () => {
-    expect([0, 1, 2, 3].map(levelReward)).toEqual([0, 15, 20, 35]);
+    expect([0, 1, 2, 3].map((stars) => levelReward(stars))).toEqual([0, 15, 20, 35]);
   });
 
   it('yıldız artınca yalnızca fark kazanılır (1★ → 3★ = +20)', () => {

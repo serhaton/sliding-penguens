@@ -41,6 +41,7 @@ import { useDuelSession } from '@/game/useDuelSession';
 import { useTranslation } from '@/i18n';
 import { audio } from '@/services/audio';
 import { todayKey } from '@/services/clock';
+import { track } from '@/services/analytics';
 import { withoutScarf } from '@/game/avatar';
 import { useAvatar } from '@/game/useAvatar';
 import { useSettings } from '@/store/settings';
@@ -156,6 +157,7 @@ function DuelMatch({
     setShowResult(true);
     if (!cpu || demo || champion === null) return;
     const outcome = champion === HUMAN_TEAM ? 'win' : 'loss';
+    track('duel_end', { mode: cpu, result: outcome });
     void (async () => {
       await wallet().recordDuelResult(matchId, outcome);
       if (outcome !== 'win') return;

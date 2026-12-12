@@ -11,7 +11,9 @@
  *                (düşükse rastgele dokunmak yıldız kaybettirir),
  *  - deadEnds  : kilitlenme tuzakları.
  */
-import { computeSlide, createGame, applyMove, legalMoves, replay, type LevelDef } from '@/engine';
+import { computeSlide, createGame, applyMove, legalMoves, replay, type GameState, type LevelDef } from '@/engine';
+
+import { createRng } from './rng';
 import { analyzeLevel, solve } from '@/solver';
 
 export interface Metrics {
@@ -46,11 +48,45 @@ export interface Metrics {
   cracksMatter: boolean;
   /** En iyi çözümde uyandırılan penguen sayısı. */
   wakes: number;
+  /**
+   * Rastgele dokunan bir oyuncunun bölümü "makul sürede" (par'ın iki katı hamlede)
+   * bitirme oranı (0–1). Yüksekse bölüm düşünmeden de geçilir: par uzun olsa bile
+   * kolaydır. Zorluğun oyuncunun hissettiğine en yakın ölçütü budur.
+   */
+  randomSolve: number;
   /** Tek sayılık zorluk puanı (yalnızca sıralama için). */
   difficulty: number;
 }
 
 export const MEASURE_MAX_STATES = 30_000;
+
+/** Rastgele oyuncu benzetimi: deneme sayısı ve hamle bütçesi (par'ın katı). */
+const RANDOM_WALKS = 80;
+const RANDOM_BUDGET = 2;
+
+/**
+ * Rastgele dokunan oyuncu benzetimi. Tohum bölümün içeriğinden türetilir:
+ * aynı bölüm her ölçümde aynı sonucu verir.
+ */
+function randomSolveRate(level: LevelDef, start: GameState, par: number): number {
+  let seed = 2166136261;
+  for (const ch of JSON.stringify([level.grid, level.penguins, level.igloos])) {
+    seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619);
+  }
+  const rng = createRng(seed >>> 0);
+  const budget = par * RANDOM_BUDGET;
+  let wins = 0;
+  for (let walk = 0; walk < RANDOM_WALKS; walk++) {
+    let state = start;
+    for (let move = 0; move < budget && !state.result; move++) {
+      const moves = legalMoves(state);
+      if (moves.length === 0) break;
+      state = applyMove(state, moves[rng.int(0, moves.length - 1)]!).state;
+    }
+    if (state.result) wins++;
+  }
+  return wins / RANDOM_WALKS;
+}
 
 /**
  * Bölüm geçersiz, çözümsüz ya da ölçülemeyecek kadar büyükse null.
@@ -97,6 +133,8 @@ export function measure(level: LevelDef, maxStates: number = MEASURE_MAX_STATES)
     cracksMatter = plain.status !== 'solved' || plain.par !== solved.par;
   }
 
+  const randomSolve = randomSolveRate(level, start, solved.par);
+
   const penguins = start.penguins.length;
   const extraTaps = solved.par - penguins;
   const difficulty =
@@ -107,7 +145,9 @@ export function measure(level: LevelDef, maxStates: number = MEASURE_MAX_STATES)
     Math.log2(analysis.states) * 0.4 +
     cracks * 0.5 +
     wakes * 0.5 +
-    (!analysis.truncated && analysis.deadEnds > 0 ? 2 + Math.min(3, analysis.losingFirstMoves) : 0);
+    (!analysis.truncated && analysis.deadEnds > 0 ? 2 + Math.min(3, analysis.losingFirstMoves) : 0) +
+    // Düşünmeden geçilemeyen bölüm, aynı uzunluktaki bir bölümden belirgin biçimde zordur.
+    (1 - randomSolve) * 8;
 
   return {
     par: solved.par,
@@ -125,6 +165,7 @@ export function measure(level: LevelDef, maxStates: number = MEASURE_MAX_STATES)
     cracks,
     cracksMatter,
     wakes,
+    randomSolve,
     difficulty: Math.round(difficulty * 10) / 10,
   };
 }

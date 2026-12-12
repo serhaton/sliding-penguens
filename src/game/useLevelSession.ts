@@ -7,7 +7,6 @@
  */
 import { useCallback, useMemo, useState } from 'react';
 
-import { economy } from '@/economy/economy.config';
 import {
   canUndo,
   createGame,
@@ -50,9 +49,7 @@ export interface LevelSession {
   par: number;
   /** Şu anki hamle sayısıyla alınacak yıldız. */
   stars: Stars;
-  /** Kalan geri alma hakkı. 0 ise geri almak için yeni hak gerekir (`buyUndos`). */
-  undosLeft: number;
-  /** Geri alınacak bir hamle var (hak kalmamış olsa da). */
+  /** Geri alınacak bir hamle var. Hak sayımı ekranda yapılır (bkz. game/helps.ts). */
   canUndo: boolean;
   /** Hiçbir penguen kıpırdayamıyor ya da buradan çözüm yok. */
   stuck: boolean;
@@ -67,10 +64,8 @@ export interface LevelSession {
   /** İpucuyla işaretlenen penguen. */
   hintPenguinId: string | null;
   tap: (penguinId: string) => void;
-  /** Bir hakkı kullanıp son hamleyi geri alır; hak yoksa hiçbir şey yapmaz. */
+  /** Son hamleyi geri alır. Hakkı çağıran düşer. */
   undo: () => void;
-  /** Yeni `count` hak ekler ve birini hemen kullanır (coin ya da videoyla alındıktan sonra). */
-  buyUndos: (count: number) => void;
   restart: () => void;
   /**
    * İpucu var mı diye bakar, göstermez (ödeme sorulmadan önce).
@@ -92,7 +87,6 @@ export function useLevelSession(level: LevelDef): LevelSession {
 
   const [history, setHistory] = useState<History>(() => createHistory(createGame(stageLevel(level, 0))));
   const [signal, setSignal] = useState<BoardSignal>({ id: 0, kind: 'reset' });
-  const [undosLeft, setUndosLeft] = useState<number>(economy.freeUndosPerLevel);
   const [hintPenguinId, setHintPenguinId] = useState<string | null>(null);
   /** İpucu "buradan çözüm yok" dediyse. */
   const [deadEnd, setDeadEnd] = useState(false);
@@ -146,13 +140,12 @@ export function useLevelSession(level: LevelDef): LevelSession {
 
   // Geri al yalnızca içinde bulunulan dalgayı etkiler.
   const undo = useCallback(() => {
-    if (!canUndo(history) || undosLeft <= 0 || waveDone) return;
+    if (!canUndo(history) || waveDone) return;
     setHistory(undoHistory(history));
-    setUndosLeft((n) => n - 1);
     setHintPenguinId(null);
     setDeadEnd(false);
     setSignal((s) => ({ id: s.id + 1, kind: 'reset' }));
-  }, [history, undosLeft, waveDone]);
+  }, [history, waveDone]);
 
   // Baştan başla bölümü ilk dalgadan yeniden açar. Yalnızca o anki dalga
   // sıfırlansaydı önceki dalgaların hamleleri sayaçta kalır, ilk dalgadaki bir
@@ -162,23 +155,10 @@ export function useLevelSession(level: LevelDef): LevelSession {
     else setHistory(createHistory(createGame(stageLevel(level, 0))));
     setWave(0);
     setEarlierMoves(0);
-    setUndosLeft(economy.freeUndosPerLevel);
     setHintPenguinId(null);
     setDeadEnd(false);
     setSignal((s) => ({ id: s.id + 1, kind: 'reset', appear: wave > 0 }));
   }, [history, level, wave]);
-
-  const buyUndos = useCallback(
-    (count: number) => {
-      if (!canUndo(history) || waveDone || count <= 0) return;
-      setHistory(undoHistory(history));
-      setUndosLeft(count - 1);
-      setHintPenguinId(null);
-      setDeadEnd(false);
-      setSignal((s) => ({ id: s.id + 1, kind: 'reset' }));
-    },
-    [history, waveDone],
-  );
 
   const checkHint = useCallback((): 'move' | 'deadEnd' | 'none' => {
     const result = getHint({ state, solution: stage.solution, played: history.moves });
@@ -202,7 +182,6 @@ export function useLevelSession(level: LevelDef): LevelSession {
     moveCount,
     par,
     stars: starsFor(moveCount, par),
-    undosLeft,
     canUndo: canUndo(history) && !waveDone,
     stuck: !waveDone && (deadEnd || unwinnable || isStuck(state)),
     finished,
@@ -213,7 +192,6 @@ export function useLevelSession(level: LevelDef): LevelSession {
     hintPenguinId,
     tap,
     undo,
-    buyUndos,
     restart,
     checkHint,
     hint,

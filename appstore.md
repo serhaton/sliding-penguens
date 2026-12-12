@@ -14,7 +14,7 @@ Göndermeden önce doğrulanması gerekenler belgenin sonundaki [Kontrol listesi
 | SKU | `pengolo-ios` (yalnızca panelde görünür, istediğin gibi seçebilirsin) |
 | Birincil dil | English (U.S.) |
 | Ek dil | Turkish; 1.1.1 ile mağaza sayfası ayrıca İspanyolca (İspanya + Meksika), Almanca, Fransızca, İtalyanca, Portekizce (Brezilya), Rusça, Japonca, Korece |
-| Sürüm | 1.2.0 |
+| Sürüm | 1.3.0 |
 | Telif hakkı (Copyright) | `2026 Serhat Önal` |
 | Fiyat | Ücretsiz |
 
@@ -23,9 +23,9 @@ Göndermeden önce doğrulanması gerekenler belgenin sonundaki [Kontrol listesi
 Oyunun kendisi yalnızca İngilizce ve Türkçe; aşağıdaki sekiz dilde yalnızca mağaza sayfası ve site çevrildi. Açıklamalar bunu açıkça söylüyor ("arayüz İngilizce ve Türkçe"). Bu dillerde ekran görüntüsü ve önizleme videosu yüklenmedi, App Store İngilizce olanları gösterir.
 
 - Metinlerin tek kaynağı: `scripts/appstore/metadata/<dil>.json` (ad, alt başlık, anahtar kelimeler, tanıtım metni, açıklama, yenilikler). Bu belgedeki İngilizce ve Türkçe metinler de orada.
-- Yükleme: `python3 scripts/appstore/metadata.py 1.2.0` (yalnızca denetim için `--check`). İncelemeye göndermez.
+- Yükleme: `python3 scripts/appstore/metadata.py 1.3.0` (yalnızca denetim için `--check`). İncelemeye göndermez.
 - İspanyolca metin `es-ES` ve `es-MX` dillerinin ikisine de yüklenir; `es-MX` olmazsa Latin Amerika mağazaları İngilizce gösterir.
-- Site sayfaları (`docs/1.0/<dil>/`) `python3 scripts/make-site.py` ile `scripts/site/<dil>/` altındaki metinlerden üretilir; destek, gizlilik ve pazarlama adresleri bu sayfalara gider.
+- Site sayfaları (`docs/1.3/<dil>/`; 1.2 ve öncesi `docs/1.0/` altında olduğu gibi kalır) `python3 scripts/make-site.py` ile `scripts/site/<dil>/` altındaki metinlerden üretilir; destek, gizlilik ve pazarlama adresleri bu sayfalara gider.
 - Anahtar kelimeler bu dillerde arama önerisi taraması yapılmadan, tahmine dayanarak seçildi; çeviriler ana dili o olan biri tarafından okunmadı.
 
 | Dil | Ad (30) | Alt başlık (30) |
@@ -188,13 +188,15 @@ Pengolo ücretsizdir. İsteğe bağlı uygulama içi satın alımlar içerir ve 
 
 ## Adresler
 
-Sayfalar şu an `serhaton.com/sliding-penguens/1.0/` altında yayında. Yol değişirse (örneğin `serhaton.com/pengolo`) bu üç adres de, oyunun Ayarlar'daki "Gizlilik politikası" satırının kullandığı `src/services/links.ts` de güncellenmeli (bu ikincisi yeni derleme ister).
+1.3.0 ile site sürümlü oldu: sayfalar `serhaton.com/sliding-penguens/1.3/` altında. 1.3.0 Firebase Analytics getirdiği için gizlilik metni değişti; eski sürümlerin (1.2 ve öncesi) uygulama içinden açtığı `1.0` sayfaları dokunulmadan kalır ve o sürümler için doğru olmaya devam eder. Uygulama içi adres `src/services/links.ts`, mağaza adresleri `scripts/appstore/metadata.py` (SITE) ve site üreticisi `scripts/make-site.py` (SITE_VERSION) aynı sürümü göstermeli.
 
 | Alan | English | Türkçe |
 |---|---|---|
-| Marketing URL | `https://serhaton.com/sliding-penguens/1.0/en/index.html` | `https://serhaton.com/sliding-penguens/1.0/tr/index.html` |
-| Privacy Policy URL | `https://serhaton.com/sliding-penguens/1.0/en/privacy.html` | `https://serhaton.com/sliding-penguens/1.0/tr/privacy.html` |
-| Support URL | `https://serhaton.com/sliding-penguens/1.0/en/support.html` | `https://serhaton.com/sliding-penguens/1.0/tr/support.html` |
+| Marketing URL | `https://serhaton.com/sliding-penguens/1.3/en/index.html` | `https://serhaton.com/sliding-penguens/1.3/tr/index.html` |
+| Privacy Policy URL | `https://serhaton.com/sliding-penguens/1.3/en/privacy.html` | `https://serhaton.com/sliding-penguens/1.3/tr/privacy.html` |
+| Support URL | `https://serhaton.com/sliding-penguens/1.3/en/support.html` | `https://serhaton.com/sliding-penguens/1.3/tr/support.html` |
+
+Diğer diller aynı kalıpla (`/1.3/<dil>/…`); `metadata.py` hepsini yükler. Privacy Policy URL App Privacy sayfasında da girilir.
 
 ## Kategori
 
@@ -224,7 +226,7 @@ Beklenen sonuç: 4+. Panelde burada olmayan bir soru çıkarsa cevap büyük ola
 
 ## Uygulama gizliliği (App Privacy)
 
-Oyunda veri toplayan tek şey AdMob ve onun izin ekranı (UMP). Oyunun kendi sunucusu yok; ilerleme cihazda ve oyuncunun kendi iCloud'unda durur, satın alımlar ve Game Center Apple üzerinden yürür. Bunlar beyan edilmez.
+Oyunda veri toplayanlar AdMob ve onun izin ekranı (UMP), 1.3.0'dan itibaren de Google Analytics for Firebase. Oyunun kendi sunucusu yok; ilerleme cihazda ve oyuncunun kendi iCloud'unda durur, satın alımlar ve Game Center Apple üzerinden yürür. Bunlar beyan edilmez.
 
 ### 1. Başlangıç
 
@@ -273,6 +275,7 @@ Product Personalization ve Other Purposes hiçbirinde işaretlenmez.
 
 ### Notlar
 
+- **1.3.0 / Firebase Analytics:** yeni tür eklemek gerekmiyor. Firebase'in topladıkları (rastgele uygulama kimliği → Device ID; oyun olayları → Product Interaction; IP'den yaklaşık konum → Coarse Location; tanılama → Other Diagnostic Data) yukarıdaki türlerin içinde ve hepsinde **Analytics** amacı zaten işaretli. Yalnızca panelde yanıtların böyle kaydedilmiş olduğuna bak; değişiklik yaptıysan **Publish**. Kaynak: derlenmiş uygulamadaki Firebase bildirimleri (12 Aralık 2026; FirebaseInstallations: Other Diagnostic Data, Analytics, bağlı değil, izleme yok). IDFA'yı Firebase yalnızca izleme izni verilirse görür, bu da Device ID'nin mevcut "Used for tracking: Yes" yanıtının içinde.
 - **Mağazada görünüm:** "Data Used to Track You: Identifiers" ve "Data Linked to You: Location, Identifiers, Usage Data" etiketleri çıkar. Reklamlı ücretsiz oyunlarda olağan görünüm budur.
 - **İzleme "Yes" olduğu için:** oyunun izleme izni penceresini göstermesi gerekir; oyun bunu gösteriyor.
 - **Konum izni yok:** "Coarse Location" oyunun konum izni istediği anlamına gelmez; AdMob IP adresinden yaklaşık bölge çıkarır.
@@ -405,48 +408,50 @@ After purchase, the card in the Shop shows as owned. The purchase can be restore
 | Contact email | `serhaton@gmail.com` |
 | Contact phone | Kendi numaran |
 
-Notes (1.2.0 için; 3784 karakter; sınır 4000). Ekran kaydı eklenmiyor.
+Notes (1.3.0 için; 3909 karakter; sınır 4000). Ekran kaydı eklenmiyor. Metnin tek kaynağı `scripts/appstore/review-notes.txt`.
 
 ```
 Pengolo is a sliding puzzle game. No account, login or server of our own; no setup is needed to review it.
 
-WHAT CHANGED SINCE 1.1.2 (this is 1.2.0)
-- Optional daily reminder (local notification, expo-notifications). Off by default. The player turns it on with "Remind me" on the daily-puzzle result card, or in Settings > "Daily reminder"; only then does iOS ask for notification permission. It fires at 7 PM local time only on days the daily puzzle is unsolved, and stops after a few days without play. Scheduled on the device; no push service, no server, no data sent.
-- The 3-star goal is clearer during play and on the result card; a small card appears when no move can solve the level.
-- Some early levels were reworked.
-- Full-screen ads are less frequent (see ADS).
-No new SDKs or purchases.
+WHAT CHANGED SINCE 1.2.0 (this is 1.3.0)
+- New SDK: Google Analytics for Firebase. It sends anonymous gameplay events (levels, moves, hints, coins, screens). No name, email or typed text; the advertising identifier only if the player allows tracking. Declared in App Privacy and the privacy policy.
+- Daily help allowance: 3 free hints and 5 free undos per day. Then an optional rewarded video or coins. Restart is always free.
+- Star gates: the map is split into areas of 10 levels. To enter the next area the player needs 27 of 30 stars in the previous area (21 of 30 after a multi-wave area). Levels already reached before this update stay open.
+- The penguins on the board wear the player's chosen outfit; share cards show the player's penguin.
+- Levels 21-90 and coin rewards were rebalanced; existing players get a one-time top-up so no one loses coins.
+No new in-app purchases.
 
 1. TESTED ON
-Devices: iPhone 16, iOS 27.2; iPad Air (5th generation), iPadOS 27.2.1.
-Simulators: iPhone 17 and 17 Pro Max, iOS 26.2; iPad Pro 13-inch (M5), iPadOS 26.2.
+Devices: iPhone 16, iOS 27.2.1; iPad Air (5th generation), iPadOS 27.2.1.
+Simulator: iPhone 18 Pro.
 
 2. WHAT THE APP IS
 A casual puzzle game for a general audience. Not directed at children under 13; not in Kids. 90 adventure levels, a daily puzzle, and duels for two on one device or against the computer.
 
 3. HOW TO USE IT
 Tap a penguin and it slides the way it faces until it hits something. Get every penguin into the igloo of its own colour. On first launch the tour opens (tap "Skip" to pass it), then level 1 teaches the move without text.
-Home screen: Play, Duel, the button top left (Daily: puzzle and lucky wheel), penguin portrait bottom left (wardrobe, achievements, Game Center), Map bottom centre, bag bottom right (Shop), gear top right (sound, language, theme, graphics, larger symbols, Game Center, tour, share, rate, privacy policy).
+Home screen: Play, Duel, the button top left (Daily: puzzle and lucky wheel), penguin portrait bottom left (wardrobe, achievements, Game Center), Map bottom centre, bag bottom right (Shop), gear top right (sound, language, theme, graphics, larger symbols, daily reminder, Game Center, tour, share, rate, privacy policy).
 
 4. EXTERNAL SERVICES
 - Google AdMob (with Google's consent message where required): ads.
+- Google Analytics for Firebase: anonymous gameplay statistics (see above).
 - Apple StoreKit: six in-app purchases.
 - Apple Game Center: optional; 18 achievements and 3 leaderboards.
 - Apple iCloud key-value storage: progress and purchases, so they survive a reinstall. We cannot access this data.
-No analytics SDK, backend, accounts or AI services.
+No backend, accounts or AI services.
 
 5. REGIONS AND CONTENT
 Works the same everywhere. The game is in English and Turkish; on devices set to another language it runs in English.
-All artwork, levels and sounds were made by the developer. No licensed material, user content or chat. The only ways out of the app are "Privacy policy" (opens Safari), "Rate the game" (opens the App Store) and the system share sheet, all started by the player, and ads.
+All artwork, levels and sounds were made by the developer. No licensed material, user content or chat. Links out: privacy policy, rating and the share sheet, all started by the player, and ads.
 
 IN-APP PURCHASES
-All six are in the Shop: three consumable coin packs and three non-consumables (Welcome Pack, Aurora Bundle, No Ads). The Welcome Pack is shown only during the first 48 hours after first launch; reinstall the app if it is not visible. "Restore purchases" is at the bottom of the Shop. Coins buy cosmetic outfits only.
+All six are in the Shop: three consumable coin packs and three non-consumables (Welcome Pack, Aurora Bundle, No Ads). The Welcome Pack is shown only during the first 48 hours after first launch; reinstall the app if it is not visible. "Restore purchases" is at the bottom of the Shop. Coins buy cosmetic outfits, and extra hints or undos once the free daily ones are used; they never unlock levels or star gates.
 
 PERMISSIONS
-Only App Tracking Transparency, asked after level 3, not at launch. If declined, the game works the same. Notifications only if the player turns on the daily reminder (see above). No microphone, camera, location, contacts or photos, and no background modes: audio plays only in the foreground, respects the silent switch, and music stays off while another app plays audio.
+Only App Tracking Transparency, asked after level 3, not at launch. If declined, the game works the same. Notifications only if the player turns on the daily reminder. No microphone, camera, location, contacts or photos, and no background modes.
 
 ADS
-Ad loading starts after level 3; requests are limited to content rated G. Rewarded videos are optional and started by the player ("x2" on the level-complete card, one extra wheel spin a day). Full-screen ads can appear between adventure levels after level 15, at most once every four levels; never in duels or the daily puzzle. If AdMob returns "no fill", video buttons are hidden and no ad appears.
+Ad loading starts after level 3; requests are limited to content rated G. Rewarded videos are optional and started by the player (extra hint or undo, "x2" on the level-complete card, one extra wheel spin a day). Full-screen ads can appear between adventure levels after level 15, at most once every four levels; never in duels or the daily puzzle. If AdMob returns "no fill", video buttons are hidden and no ad appears.
 
 LUCKY WHEEL
 One free spin a day gives coins or, rarely, an outfit. It cannot be bought.

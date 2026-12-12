@@ -1,0 +1,46 @@
+Pengolo is a sliding puzzle game. No account, login or server of our own; no setup is needed to review it.
+
+WHAT CHANGED SINCE 1.2.0 (this is 1.3.0)
+- New SDK: Google Analytics for Firebase. It sends anonymous gameplay events (levels, moves, hints, coins, screens). No name, email or typed text; the advertising identifier only if the player allows tracking. Declared in App Privacy and the privacy policy.
+- Daily help allowance: 3 free hints and 5 free undos per day. Then an optional rewarded video or coins. Restart is always free.
+- Star gates: the map is split into areas of 10 levels. To enter the next area the player needs 27 of 30 stars in the previous area (21 of 30 after a multi-wave area). Levels already reached before this update stay open.
+- The penguins on the board wear the player's chosen outfit; share cards show the player's penguin.
+- Levels 21-90 and coin rewards were rebalanced; existing players get a one-time top-up so no one loses coins.
+No new in-app purchases.
+
+1. TESTED ON
+Devices: iPhone 16, iOS 27.2.1; iPad Air (5th generation), iPadOS 27.2.1.
+Simulator: iPhone 18 Pro.
+
+2. WHAT THE APP IS
+A casual puzzle game for a general audience. Not directed at children under 13; not in Kids. 90 adventure levels, a daily puzzle, and duels for two on one device or against the computer.
+
+3. HOW TO USE IT
+Tap a penguin and it slides the way it faces until it hits something. Get every penguin into the igloo of its own colour. On first launch the tour opens (tap "Skip" to pass it), then level 1 teaches the move without text.
+Home screen: Play, Duel, the button top left (Daily: puzzle and lucky wheel), penguin portrait bottom left (wardrobe, achievements, Game Center), Map bottom centre, bag bottom right (Shop), gear top right (sound, language, theme, graphics, larger symbols, daily reminder, Game Center, tour, share, rate, privacy policy).
+
+4. EXTERNAL SERVICES
+- Google AdMob (with Google's consent message where required): ads.
+- Google Analytics for Firebase: anonymous gameplay statistics (see above).
+- Apple StoreKit: six in-app purchases.
+- Apple Game Center: optional; 18 achievements and 3 leaderboards.
+- Apple iCloud key-value storage: progress and purchases, so they survive a reinstall. We cannot access this data.
+No backend, accounts or AI services.
+
+5. REGIONS AND CONTENT
+Works the same everywhere. The game is in English and Turkish; on devices set to another language it runs in English.
+All artwork, levels and sounds were made by the developer. No licensed material, user content or chat. Links out: privacy policy, rating and the share sheet, all started by the player, and ads.
+
+IN-APP PURCHASES
+All six are in the Shop: three consumable coin packs and three non-consumables (Welcome Pack, Aurora Bundle, No Ads). The Welcome Pack is shown only during the first 48 hours after first launch; reinstall the app if it is not visible. "Restore purchases" is at the bottom of the Shop. Coins buy cosmetic outfits, and extra hints or undos once the free daily ones are used; they never unlock levels or star gates.
+
+PERMISSIONS
+Only App Tracking Transparency, asked after level 3, not at launch. If declined, the game works the same. Notifications only if the player turns on the daily reminder. No microphone, camera, location, contacts or photos, and no background modes.
+
+ADS
+Ad loading starts after level 3; requests are limited to content rated G. Rewarded videos are optional and started by the player (extra hint or undo, "x2" on the level-complete card, one extra wheel spin a day). Full-screen ads can appear between adventure levels after level 15, at most once every four levels; never in duels or the daily puzzle. If AdMob returns "no fill", video buttons are hidden and no ad appears.
+
+LUCKY WHEEL
+One free spin a day gives coins or, rarely, an outfit. It cannot be bought.
+
+The Home Screen name is "Pengolo", the first word of the store name.

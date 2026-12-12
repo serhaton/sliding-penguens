@@ -1,16 +1,20 @@
 """AAB'yi Play'de bir test track'ine yükler ve yayınlar.
 
   python3 -I scripts/play/play_upload.py ~/.android-keys/play-publisher.json \\
-      android/app/build/outputs/bundle/release/app-release.aab internal "<en-US notu>" "<tr-TR notu>"
+      android/app/build/outputs/bundle/release/app-release.aab internal "<en-US notu>" "<tr-TR notu>" [draft]
 
-Track: internal | alpha (closed testing) | beta (open testing). Production için
-service account'un izni yok (bilerek).
+Track: internal | alpha (closed testing) | beta (open testing) | production.
+Son argüman `draft` verilirse sürüm taslak olarak kalır: Play Console'da incelemeye
+gönderip yayına almak geliştiricinin elinde olur (production için böyle kullanılır).
+Notlar dosya yoluyla da verilebilir (@dosya).
 """
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEY, AAB, TRACK, NOTE_EN, NOTE_TR = sys.argv[1:6]
+STATUS = 'draft' if sys.argv[6:7] == ['draft'] else 'completed'
+NOTE_EN, NOTE_TR = [open(n[1:]).read().strip() if n.startswith('@') else n for n in (NOTE_EN, NOTE_TR)]
 sys.argv = ['x', KEY, 'com.serhatonal.pengoloGame', '/nonexistent']
 exec(open(os.path.join(HERE, 'play_listing.py')).read().split("edit = call('POST'")[0])
 
@@ -22,7 +26,7 @@ code = str(bundle['versionCode'])
 print('versionCode', code)
 call('PUT', f'{E}/tracks/{TRACK}', {'track': TRACK, 'releases': [{
     'versionCodes': [code],
-    'status': 'completed',
+    'status': STATUS,
     'releaseNotes': [{'language': 'en-US', 'text': NOTE_EN}, {'language': 'tr-TR', 'text': NOTE_TR}],
 }]})
 print('commit:', call('POST', f'{E}:commit'))

@@ -13,6 +13,7 @@
  *    ürünler" listesinde durur. Liste her açılışta mağazadan yenilenir:
  *    ürün iade edildiyse listeden düşer, yeni cihazda kendiliğinden geri gelir.
  */
+import { track } from '@/services/analytics';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -117,7 +118,9 @@ export async function buy(id: ProductId): Promise<BuyResult> {
   await startStore();
   const product = getProduct(id);
   if (!backend || !product || !useStore.getState().prices[id]) return { status: 'failed' };
-  return backend.buy(storeId(id));
+  const result = await backend.buy(storeId(id));
+  track('purchase', { product: id, status: result.status });
+  return result;
 }
 
 /**

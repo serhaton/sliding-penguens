@@ -6,10 +6,11 @@
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/ui/Icon';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { AppText, IconButton, PressableScale, Screen, Segmented } from '@/components/ui';
+import { ShareCard, SHARE_CARD_ASPECT } from '@/components/share/ShareCard';
 import { useWallet } from '@/economy/wallet';
 import { useTranslation } from '@/i18n';
 import { serviceText } from '@/i18n/platform';
@@ -19,7 +20,7 @@ import { gameCenter, useGameCenter } from '@/services/gameCenter';
 import { haptics } from '@/services/haptics';
 import { reminders } from '@/services/reminders';
 import { links, openFirst } from '@/services/links';
-import { shareApp } from '@/services/share';
+import { shareApp, type ViewHandle } from '@/services/share';
 import { useSettings } from '@/store/settings';
 import { radii, s, shadows, spacing, useTheme } from '@/theme';
 
@@ -72,6 +73,7 @@ function ToggleRow({
 
 export default function SettingsScreen() {
   const { t, language } = useTranslation();
+  const shareRef = useRef<ViewHandle>(null);
   const { colors } = useTheme();
   const adPrivacyOptions = useAdPrivacyOptions();
   const settings = useSettings();
@@ -90,6 +92,8 @@ export default function SettingsScreen() {
 
   return (
     <Screen narrow>
+      {/* "Oyunu paylaş" görseli: ekranın dışında çizilir. */}
+      <ShareCard cardRef={shareRef} caption={t('share.appCard')} />
       <View style={styles.header}>
         <IconButton icon="chevron.left" label={t('common.back')} onPress={() => router.back()} />
         <AppText variant="heading" accessibilityRole="header">
@@ -255,7 +259,7 @@ export default function SettingsScreen() {
           <PressableScale
             pressScale={0.98}
             accessibilityLabel={t('settings.share')}
-            onPress={() => void shareApp()}
+            onPress={() => void shareApp({ ref: shareRef, aspect: SHARE_CARD_ASPECT })}
             style={styles.linkRow}
           >
             <AppText>{t('settings.share')}</AppText>

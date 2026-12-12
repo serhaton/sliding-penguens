@@ -85,6 +85,24 @@ export const levels: readonly LevelDef[] = levelSections.flatMap((section) => se
  */
 export const FORGIVING_LEVELS = 19;
 
+/**
+ * Yıldız kapısı: bir bölgeden sonrakine geçmek için o bölgede toplanması gereken
+ * yıldız oranı (0–1; bölge 10 bölüm, en çok 30 yıldız). Oyuncu eksik yıldızlarını
+ * tamamlamak için bölümleri yeniden oynar.
+ *
+ * Eşik bölge türüne göredir, çünkü 3 yıldızın bedeli çok farklıdır:
+ *  - A ve B (tek tahta): 3 yıldız 6–14 hamleyi hatasız yapmaktır → 30'da 27.
+ *  - C (dalgalı): 30–50 hamlenin tamamı hatasız olmalıdır → 30'da 21.
+ * Sayılar oyuncu benzetimiyle seçildi (1.3.0): her kapı aşağı yukarı aynı emeği
+ * ister. Gerçek veri (ölçümdeki `gate_blocked`) gelince yeniden ayarlanır.
+ */
+export const GATE_STAR_RATIO: Readonly<Record<LevelSection['key'], number>> = { A: 0.9, B: 0.9, C: 0.7 };
+
+/** `key` türündeki `count` bölümlük bir bölgeden çıkmak için gereken yıldız. */
+export function gateStars(key: LevelSection['key'], count: number): number {
+  return Math.ceil(count * 3 * GATE_STAR_RATIO[key]);
+}
+
 export function getLevel(id: string): LevelDef | undefined {
   return levels.find((level) => level.id === id);
 }

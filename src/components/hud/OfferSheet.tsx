@@ -79,6 +79,10 @@ export function OfferSheet({ offer, videoReady, onPay, onClose }: OfferSheetProp
           </View>
         </View>
 
+        <AppText variant="caption" muted>
+          {t('offer.dailyOut')}
+        </AppText>
+
         <View style={styles.options}>
           <PressableScale
             accessibilityLabel={`${offer.price} ${t('home.coins')}`}

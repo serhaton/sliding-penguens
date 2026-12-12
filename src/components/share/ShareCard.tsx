@@ -10,8 +10,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { Penguin } from '@/components/penguin';
 import { AppText, Wordmark } from '@/components/ui';
-import type { CharacterId } from '@/data/characters';
 import type { PenguinColor } from '@/engine';
+import { withoutScarf } from '@/game/avatar';
+import { useAvatar } from '@/game/useAvatar';
 import { useTranslation } from '@/i18n';
 import type { CardRef } from '@/services/share';
 import { dayColors, radii, spacing } from '@/theme';
@@ -24,21 +25,23 @@ export const SHARE_CARD_ASPECT = SHARE_CARD_HEIGHT / SHARE_CARD_WIDTH;
 export interface ShareCardProps {
   /** Görüntüsü alınacak kök görünüm. */
   cardRef: CardRef;
-  /** Büyük başlık: "Bölüm 12" ya da "Düello". */
-  title: string;
+  /** Büyük başlık: "Bölüm 12" ya da "Düello". Oyunun kendisi paylaşılırken yok. */
+  title?: string;
   /** Yıldızlar (bölüm sonucu). Verilmezse gösterilmez. */
   stars?: number;
   /** Yıldızların yerine büyük bir yazı (düello skoru: "3 – 1"). */
   headline?: string;
   /** Alt satır: "8 hamle" ya da "Kazandım!". */
   caption: string;
-  character?: CharacterId;
-  /** Penguenin atkı rengi (düelloda takım rengi). */
+  /** Penguenin atkı rengi (düelloda takım rengi). Verilirse özel atkı takılmaz. */
   color?: PenguinColor;
 }
 
-export function ShareCard({ cardRef, title, stars, headline, caption, character = 'piti', color }: ShareCardProps) {
+/** Karttaki penguen her zaman oyuncunun profil penguenidir: karakteri ve kostümleriyle. */
+export function ShareCard({ cardRef, title, stars, headline, caption, color }: ShareCardProps) {
   const { t } = useTranslation();
+  const profile = useAvatar();
+  const avatar = color ? withoutScarf(profile) : profile;
   const c = dayColors;
 
   return (
@@ -52,13 +55,15 @@ export function ShareCard({ cardRef, title, stars, headline, caption, character 
         <Wordmark text={t('app.name')} variant="heading" />
 
         <View style={styles.penguin}>
-          <Penguin character={character} color={color} size={170} pose="dance" mood="excited" interactive={false} />
+          <Penguin character={avatar.character} costume={avatar.costume} color={color} size={170} pose="dance" mood="excited" interactive={false} />
         </View>
 
         <View style={[styles.panel, { backgroundColor: c.surface }]}>
-          <AppText variant="title" center color={c.text}>
-            {title}
-          </AppText>
+          {title !== undefined && (
+            <AppText variant="title" center color={c.text}>
+              {title}
+            </AppText>
+          )}
           {stars !== undefined && (
             <View style={styles.stars}>
               {[1, 2, 3].map((n) => (

@@ -18,6 +18,7 @@
  * Geliştirme sürümünde Google'ın test birimleri kullanılır. Yerel modülü
  * olmayan eski bir geliştirme derlemesinde kısa bir bekleme reklamı taklit eder.
  */
+import { track } from './analytics';
 import { Platform, TurboModuleRegistry } from 'react-native';
 import { create } from 'zustand';
 
@@ -163,6 +164,7 @@ export const ads = {
       let earned = false;
       const done = () => {
         music.hold(false);
+        track('ad_rewarded', { earned });
         resolve(earned);
         // Sıradaki video için önden yükle.
         loadRewarded();
@@ -197,6 +199,7 @@ export const ads = {
     interstitialReady = false;
     levelsSinceLast = 0;
     lastInterstitialAt = Date.now();
+    track('ad_interstitial', { level: levelNumber });
 
     return new Promise<void>((resolve) => {
       const done = () => {

@@ -70,7 +70,7 @@ export function DuelComplete({
   const share = async () => {
     if (sharing) return;
     setSharing(true);
-    await shareCard(cardRef, SHARE_CARD_ASPECT, duelShareText(headline));
+    await shareCard(cardRef, SHARE_CARD_ASPECT, duelShareText(headline), 'duel');
     setSharing(false);
   };
 

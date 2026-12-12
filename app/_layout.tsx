@@ -5,7 +5,7 @@
  * MMKV'den senkron okunuyor. Yalnızca kısa açılış animasyonu (IntroSplash) oynar. Ekranlardan bağımsız servisler burada başlatılır (cüzdan ve
  * iCloud birleştirme, satın alma dinleyicisi; ileride Game Center girişi).
  */
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
@@ -15,7 +15,10 @@ import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 import { startWallet } from '@/economy/wallet';
 import { AchievementToast } from '@/components/hud/AchievementToast';
 import { IntroSplash } from '@/components/intro/IntroSplash';
+import { stampGateExemption } from '@/game/progress';
 import { startAchievements } from '@/services/achievementSync';
+import { trackScreen } from '@/services/analytics';
+import { startAnalytics } from '@/services/analytics.firebase';
 import { startDevRemote } from '@/services/devRemote';
 import { music } from '@/services/music';
 import { startReminders } from '@/services/reminders';
@@ -32,6 +35,10 @@ export default function RootLayout() {
   // Ekranlardan bağımsız servisler: uygulama açılır açılmaz başlar.
   useEffect(() => {
     startWallet();
+    // Ölçüm: adsız oyun olayları Firebase Analytics'e gider.
+    startAnalytics();
+    // Yıldız kapıları: bu sürümden önce ulaşılan bölümler kapıdan muaf tutulur.
+    stampGateExemption();
     // Mağaza: yarım kalan satın alımlar teslim edilir, sahiplik yenilenir.
     void startStore();
     // Başarımlar ve Game Center skorları: durum değiştikçe eşitlenir.
@@ -46,6 +53,13 @@ export default function RootLayout() {
     useSettings.getState().stampFirstRun(Date.now());
     return () => clearTimeout(musicTimer);
   }, []);
+
+  // Ekran görüntülemeleri: bölüm kimliği ekran adına girmez.
+  const pathname = usePathname();
+  useEffect(() => {
+    const parts = pathname.split('/').filter(Boolean);
+    trackScreen(parts[0] === 'level' ? 'level' : parts.join('_') || 'home');
+  }, [pathname]);
 
   // Ekran geçişlerinde arkadan beyaz bir zemin görünmesin.
   useEffect(() => {

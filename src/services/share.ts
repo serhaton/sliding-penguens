@@ -11,6 +11,7 @@ import { captureRef } from 'react-native-view-shot';
 import { t } from '@/i18n';
 
 import native from '../../modules/game-center/src/PenguinGameCenterModule';
+import { track } from './analytics';
 import { links } from './links';
 
 /** Görüntüsü alınacak görünümün ref'i: `useRef<ViewHandle>(null)`. */
@@ -53,7 +54,13 @@ export const duelShareText = (score: string) => t('share.duel', { score, url: li
  * hedef uygulamaya kalır (bazıları görsel varken metni atar).
  * Paylaşım asla oyunu bozmamalı: hata olursa sessizce `false` döner.
  */
-export async function shareCard(ref: CardRef, aspect: number, text: string): Promise<boolean> {
+export async function shareCard(
+  ref: CardRef,
+  aspect: number,
+  text: string,
+  kind: 'level' | 'duel' | 'app' = 'level',
+): Promise<boolean> {
+  track('share', { kind });
   try {
     const uri = await captureCard(ref, aspect);
     // expo-sharing yalnızca dosya gönderir; görsel + metin için iOS'ta React
@@ -77,7 +84,9 @@ export async function shareCard(ref: CardRef, aspect: number, text: string): Pro
  * bağlantısıyla açılır (oyuncu göndermeden önce metni değiştirebilir).
  * Hata olursa sessizce `false` döner.
  */
-export async function shareApp(): Promise<boolean> {
+export async function shareApp(card?: { ref: CardRef; aspect: number }): Promise<boolean> {
+  // Kart verildiyse oyuncunun pengueniyle bir görsel de gider; olmazsa yalnızca metin.
+  if (card && (await shareCard(card.ref, card.aspect, appMessage(), 'app'))) return true;
   try {
     await Share.share({ message: appMessage() });
     return true;

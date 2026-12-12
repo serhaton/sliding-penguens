@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Site sayfalarını üretir (geliştirici aracı): her dil için docs/1.0/<dil>/
+Site sayfalarını üretir (geliştirici aracı): her dil için docs/<sürüm>/<dil>/
 altında index.html, support.html ve privacy.html, bir de dil seçen kök
-docs/1.0/index.html. Bütün diller aynı iskeleti paylaşır. Ayrıca oyundan
+docs/<sürüm>/index.html. Bütün diller aynı iskeleti paylaşır. Ayrıca oyundan
 paylaşılan bağlantının sayfası docs/get/index.html: açan cihaza göre App Store'a
 ya da Google Play'e yönlendirir.
 
@@ -22,7 +22,10 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCS = os.path.join(ROOT, 'docs', '1.0')
+# Site sürümü: her oyun sürümünün gizlilik ve destek sayfaları kendi klasöründe
+# durur, eski sürümlerin bağlandığı sayfalar değişmez (1.3.0 ile Firebase Analytics geldi).
+SITE_VERSION = '1.3'
+DOCS = os.path.join(ROOT, 'docs', SITE_VERSION)
 SOURCES = os.path.join(ROOT, 'scripts', 'site')
 
 # Addaki harflerin renkleri (uygulamadaki Wordmark ile aynı sıra).
@@ -401,10 +404,10 @@ def get_page():
 <meta name="description" content="{desc}">
 <meta property="og:title" content="Pengolo">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="{SITE_URL}/1.0/assets/icon.png">
+<meta property="og:image" content="{SITE_URL}/{SITE_VERSION}/assets/icon.png">
 <meta property="og:url" content="{SITE_URL}/get/">
-<link rel="icon" href="../1.0/assets/icon.png">
-<link rel="stylesheet" href="../1.0/assets/style.css?v={style_version()}">
+<link rel="icon" href="../{SITE_VERSION}/assets/icon.png">
+<link rel="stylesheet" href="../{SITE_VERSION}/assets/style.css?v={style_version()}">
 <script>(function () {{
   var ua = navigator.userAgent || '';
   if (/Android/i.test(ua)) location.replace({json.dumps(play)});
@@ -413,7 +416,7 @@ def get_page():
 </head>
 <body>
 <main class="wrap narrow"><article class="doc" style="margin-top:40px;text-align:center">
-<img src="../1.0/assets/icon.png" alt="" width="120" height="120" style="border-radius:27px">
+<img src="../{SITE_VERSION}/assets/icon.png" alt="" width="120" height="120" style="border-radius:27px">
 <h1>Pengolo</h1>
 <p style="line-height:3"><a class="cta" href="{app_store}">App Store</a> &nbsp; <a class="cta" href="{play}">Google Play</a></p>
 </article></main>

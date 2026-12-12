@@ -7,7 +7,7 @@ import { Linking, Platform } from 'react-native';
 import type { Language } from '@/i18n';
 
 const SITE_ROOT = 'https://serhaton.com/sliding-penguens';
-const SITE = `${SITE_ROOT}/1.0`;
+const SITE = `${SITE_ROOT}/1.3`;
 const APP_STORE = 'https://apps.apple.com/app/id6836513717';
 const PLAY_PACKAGE = 'com.serhatonal.pengoloGame';
 const PLAY_STORE = `https://play.google.com/store/apps/details?id=${PLAY_PACKAGE}`;

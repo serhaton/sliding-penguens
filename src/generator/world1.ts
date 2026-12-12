@@ -103,13 +103,26 @@ export const WORLD1_B_SLOTS: readonly Slot[] = [
 // C — dalgalı uzun bölümler (21–30)
 // ---------------------------------------------------------------------------
 
+/**
+ * 1.3.0: zorluk artık "rastgele dokunan oyuncunun bitirme oranı"yla (`r`) ölçülür;
+ * uzun çözüm tek başına zorluk değildir. Bölgenin ilk iki bölümü tanıtımdır,
+ * sonra her bölümde `r` düşer: düşünmeden geçilen dalga kalmaz.
+ */
 const solo = (min: number, max: number): WaveSpec => ({ penguins: 1, par: [min, max] });
-const duo = (min: number, max: number, minTeamwork = 1): WaveSpec => ({ penguins: 2, par: [min, max], minTeamwork });
-const trio = (min: number, max: number): WaveSpec => ({
+const duo = (min: number, max: number, r = 1, minTeamwork = 1): WaveSpec => ({
+  penguins: 2,
+  par: [min, max],
+  minTeamwork,
+  maxRandomSolve: r,
+  // Sıkı dalgalarda çıkmaz serbest: oyun fark edip "geri al" der.
+  allowDeadEnds: r < 0.7,
+});
+const trio = (min: number, max: number, r = 1): WaveSpec => ({
   penguins: 3,
   par: [min, max],
   minTeamwork: 1,
   maxSpins: 1,
+  maxRandomSolve: r,
   allowDeadEnds: true,
 });
 
@@ -127,20 +140,21 @@ const waves = (
   colors,
   rules: TURN,
   maxStates: 4000,
+  triesScale: 4,
   waves: specs,
 });
 
 export const WORLD1_C_LEVELS: readonly (WaveLevelParams & { level: number })[] = [
+  // Tanıtım: dalgaların nasıl işlediğini gösterir.
   waves(21, 5, 6, 3, [solo(1, 2), solo(2, 3), duo(3, 4), duo(4, 5)]),
-  waves(22, 5, 6, 3, [duo(3, 4), duo(4, 4), duo(4, 5), duo(5, 6)]),
-  waves(23, 5, 6, 3, [duo(4, 5), duo(4, 5), duo(5, 6), duo(5, 6), duo(6, 7, 2)]),
-  waves(24, 6, 6, 4, [duo(3, 4), duo(4, 5), duo(5, 5), duo(5, 6), duo(6, 7, 2)]),
-  // Rahatlatıcı: kısa ve kolay.
-  waves(25, 5, 6, 3, [solo(2, 3), duo(3, 4), duo(4, 5), duo(4, 5)]),
-  waves(26, 6, 6, 4, [duo(4, 5), duo(5, 6), trio(5, 6), duo(5, 6), duo(6, 7, 2)]),
-  waves(27, 6, 7, 4, [duo(4, 5), duo(5, 6), trio(5, 6), duo(5, 6), trio(6, 7)]),
-  waves(28, 6, 7, 4, [duo(5, 6), trio(5, 6), duo(6, 7, 2), trio(6, 7), duo(6, 8, 2)]),
-  waves(29, 6, 7, 4, [duo(5, 6), trio(5, 6), duo(6, 7, 2), trio(6, 7), trio(7, 8)]),
-  // Dünya finali.
-  waves(30, 6, 8, 5, [duo(4, 5), duo(5, 6), trio(6, 7), duo(6, 7, 2), trio(7, 8), trio(8, 9)]),
+  waves(22, 5, 6, 3, [duo(3, 4), duo(4, 5), duo(4, 5, 0.65), duo(5, 6, 0.65)]),
+  waves(23, 5, 6, 3, [duo(4, 5, 0.65), duo(4, 5, 0.65), duo(5, 6, 0.6), duo(5, 6, 0.6), duo(6, 7, 0.6, 2)]),
+  waves(24, 6, 6, 4, [duo(4, 5, 0.55), duo(5, 6, 0.55), duo(5, 6, 0.5), duo(6, 7, 0.5), duo(6, 7, 0.5, 2)]),
+  waves(25, 6, 6, 4, [duo(5, 6, 0.5), duo(5, 6, 0.45), trio(5, 6, 0.5), duo(6, 7, 0.45), duo(6, 7, 0.45, 2)]),
+  waves(26, 6, 6, 4, [duo(5, 6, 0.45), duo(5, 6, 0.4), trio(5, 7, 0.45), duo(6, 7, 0.4), duo(6, 8, 0.4, 2)]),
+  waves(27, 6, 7, 4, [duo(5, 6, 0.4), duo(6, 7, 0.35), trio(6, 7, 0.4), duo(6, 7, 0.35), trio(6, 8, 0.4)]),
+  waves(28, 6, 7, 4, [duo(5, 6, 0.35), trio(6, 7, 0.35), duo(6, 7, 0.3, 2), trio(6, 8, 0.35), duo(7, 8, 0.3, 2)]),
+  waves(29, 6, 7, 4, [duo(6, 7, 0.3), trio(6, 7, 0.3), duo(6, 8, 0.3, 2), trio(7, 8, 0.3), trio(7, 9, 0.3)]),
+  // Macera finali.
+  waves(30, 6, 8, 5, [duo(5, 6, 0.3), duo(6, 7, 0.25), trio(6, 7, 0.3), duo(6, 8, 0.25, 2), trio(7, 8, 0.25), trio(8, 10, 0.25)]),
 ];

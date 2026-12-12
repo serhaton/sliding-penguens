@@ -10,6 +10,7 @@ import { LevelPlay } from '@/components/level/LevelPlay';
 import { AppText, IconButton, Screen } from '@/components/ui';
 import { getLevel, levelNumber, nextLevel } from '@/data/levels';
 import { wallet } from '@/economy/wallet';
+import { progressOf } from '@/game/progress';
 import { useTranslation } from '@/i18n';
 import { ads } from '@/services/ads';
 import { adsConfig } from '@/services/ads.config';
@@ -64,7 +65,10 @@ export default function LevelRoute() {
       hasNext={!!nextId}
       onNext={() => {
         const go = () => {
-          if (nextId) router.replace({ pathname: '/level/[id]', params: { id: nextId } });
+          // Sıradaki bölüm yıldız kapısının ardındaysa haritaya dönülür.
+          const gate = progressOf(wallet().getSnapshot().state.stars).gate;
+          if (nextId && gate?.levelId === nextId) router.replace('/map');
+          else if (nextId) router.replace({ pathname: '/level/[id]', params: { id: nextId } });
           else router.dismissTo('/');
         };
         // Üç yıldızlı bir bitirişten sonra puanlama isteği; o geçişte reklam çıkmaz.

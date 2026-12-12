@@ -49,3 +49,6 @@ store-previews/
 
 # Yerel modüllerin Gradle derleme çıktıları
 /modules/*/android/build/
+
+# Firebase yapılandırması (depo herkese açık; anahtarlar depoya girmesin)
+/firebase/

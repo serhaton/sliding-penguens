@@ -2,6 +2,7 @@
 import { ICloudKVSWalletBackend, type ICloudChangeReason, type ICloudStore } from '../backends/ICloudKVSWalletBackend';
 import { MemoryLocalStore } from '../backends/MemoryWalletBackend';
 import { WalletService } from '../WalletService';
+import { levelReward } from '../rewards';
 
 /** NSUbiquitousKeyValueStore'un davranışını taklit eden sahte depo. */
 function fakeStore() {
@@ -99,7 +100,7 @@ describe('cüzdan + iCloud deposu', () => {
 
     fake.arrive('dev.v1.ipad', JSON.stringify({ schemaVersion: 1, stars: { '2': 3 }, purchases: { tx: 500 } }));
     await settle();
-    expect(wallet.getSnapshot().balance.raw).toBe(35 + 35 + 500);
+    expect(wallet.getSnapshot().balance.raw).toBe(levelReward(3) * 2 + 500);
     // iPad'in anahtarına dokunulmadı.
     expect(JSON.parse(fake.data.get('dev.v1.ipad')!).stars).toEqual({ '2': 3 });
   });
@@ -112,13 +113,13 @@ describe('cüzdan + iCloud deposu', () => {
     await wallet.start();
     await wallet.recordLevelResult('1', 3);
     expect(wallet.getSnapshot()).toMatchObject({ cloudAvailable: false, pendingSync: true });
-    expect(wallet.getSnapshot().balance.raw).toBe(35);
+    expect(wallet.getSnapshot().balance.raw).toBe(levelReward(3));
     expect(fake.data.has('dev.v1.phone')).toBe(false);
 
     fake.state.signedIn = true;
     await wallet.sync();
     expect(wallet.getSnapshot()).toMatchObject({ cloudAvailable: true, pendingSync: false });
-    expect(wallet.getSnapshot().balance.raw).toBe(70);
+    expect(wallet.getSnapshot().balance.raw).toBe(levelReward(3) * 2);
     expect(fake.data.has('dev.v1.phone')).toBe(true);
   });
 

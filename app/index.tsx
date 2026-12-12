@@ -58,7 +58,9 @@ export default function HomeScreen() {
   const starCount = `${progress.totalStars} / ${progress.maxStars}`;
   const mapLabel = `${t('home.map')}, ${t('map.stars', { n: progress.totalStars, max: progress.maxStars })}`;
 
-  const play = () => router.push({ pathname: '/level/[id]', params: { id: progress.currentId } });
+  // Yıldız kapısındaysa bölüm değil harita açılır: kapı ve eksik yıldızlar orada görünür.
+  const play = () =>
+    progress.gate ? router.push('/map') : router.push({ pathname: '/level/[id]', params: { id: progress.currentId } });
 
   // İlk açılış: doğrudan 1. bölüm. Bir kez yapılır; ilerlemesi olan oyuncuya
   // (ör. iCloud'dan geri yüklenen) hiç yapılmaz.

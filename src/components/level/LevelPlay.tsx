@@ -5,7 +5,7 @@
  * gövdeyi kullanır; ödülün ne olduğunu ve sonra nereye gidileceğini çağıran söyler.
  */
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
@@ -17,16 +17,20 @@ import { OfferSheet } from '@/components/hud/OfferSheet';
 import { StuckCard } from '@/components/hud/StuckCard';
 import { AppText, IconButton, Screen } from '@/components/ui';
 import { Icon } from '@/components/ui/Icon';
-import type { CharacterId } from '@/data/characters';
 import { getMechanic } from '@/data/mechanics';
 import { wallet } from '@/economy/wallet';
 import type { LevelDef } from '@/engine';
 import { musicTrackFor } from '@/game/music';
+import { withoutScarf } from '@/game/avatar';
+import { useAvatar } from '@/game/useAvatar';
+import { freeHintsLeft, undosLeft as helpUndosLeft, useHelps } from '@/game/helps';
 import { offers, payFor, type OfferKind, type PayMethod } from '@/game/offers';
 import { useLevelSession } from '@/game/useLevelSession';
 import { useTranslation } from '@/i18n';
 import { ads, useRewardedReady } from '@/services/ads';
+import { track as report, type LevelMode } from '@/services/analytics';
 import { audio } from '@/services/audio';
+import { todayKey } from '@/services/clock';
 import { music } from '@/services/music';
 import { useSettings } from '@/store/settings';
 import { radii, s, spacing, useTheme } from '@/theme';
@@ -52,6 +56,7 @@ export function LevelPlay({
   autoNext = false,
   autoShare = false,
   initialOffer = null,
+  mode = 'adventure',
 }: {
   level: LevelDef;
   /** Başlık: "Bölüm 7", "Günlük bulmaca". */
@@ -81,6 +86,8 @@ export function LevelPlay({
   autoShare?: boolean;
   /** Yalnızca geliştirme: ekran bu teklif açık olarak gelir. */
   initialOffer?: OfferKind | null;
+  /** Ölçüm için: macera bölümü mü, günlük bulmaca mı. */
+  mode?: LevelMode;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -108,6 +115,36 @@ export function LevelPlay({
 
   useEffect(() => audio.preload(), []);
 
+  // Ölçüm: deneme sayısı, bu denemede kullanılan yardımlar ve bölümde geçen süre.
+  const stats = useRef({ attempt: 1, hints: 0, undos: 0, startedAt: 0, moves: 0, done: false });
+  const seconds = () => Math.round((Date.now() - stats.current.startedAt) / 1000);
+  useEffect(() => {
+    const s = stats.current;
+    s.startedAt = Date.now();
+    report('level_start', { level: level.id, mode, attempt: 1 });
+    return () => {
+      if (!s.done) {
+        const spent = Math.round((Date.now() - s.startedAt) / 1000);
+        report('level_quit', { level: level.id, mode, moves: s.moves, attempt: s.attempt, seconds: spent });
+      }
+    };
+  }, [level.id, mode]);
+  useEffect(() => {
+    stats.current.moves = session.moveCount;
+  }, [session.moveCount]);
+  useEffect(() => {
+    if (session.stuck) report('level_stuck', { level: level.id, mode, moves: stats.current.moves });
+  }, [session.stuck, level.id, mode]);
+  const helpUsed = (kind: OfferKind, method: 'free' | PayMethod) => {
+    if (kind === 'hint') stats.current.hints++;
+    else stats.current.undos++;
+    report('help_used', { kind, method, level: level.id });
+  };
+  const openOffer = (kind: OfferKind) => {
+    report('help_offer', { kind, level: level.id });
+    setOffer(kind);
+  };
+
   // Fon müziği: bölüm ekrandayken o bölgenin ezgisi çalar, çıkınca ana temaya
   // dönülür. Aynı bölgede art arda bölümlerde ezgi kesilmeden devam eder.
   const track = musicTrackFor(level);
@@ -134,6 +171,9 @@ export function LevelPlay({
   // Öğretici: ilk bölümde, ilk hamleden önce dokunulacak penguen parlar.
   const tutorial = teach && session.moveCount === 0 && !session.finished;
   const firstMove = level.waveSolutions?.[0]?.[0] ?? level.solution?.[0] ?? null;
+  // Tahtadaki penguenler oyuncunun kostümünü giyer; atkı bölümün rengini taşır.
+  const profile = useAvatar();
+  const boardCostume = useMemo(() => withoutScarf(profile).costume, [profile]);
   const hintId = session.hintPenguinId ?? (tutorial ? firstMove : null);
 
   useEffect(() => {
@@ -149,19 +189,32 @@ export function LevelPlay({
     return (await wallet().addAdBonus(`double:${level.id}:${session.stars}`, reward)) > 0;
   };
 
-  // Geri al: ücretsiz hak varsa hemen; yoksa yeni hak teklif edilir.
+  // Günlük yardım hakları (bölümler arasında ortak; her gün yenilenir).
+  const helps = useHelps();
+  const today = todayKey();
+  const undosLeft = helpUndosLeft(helps, today);
+  const hintsLeft = freeHintsLeft(helps, today);
+
+  // Geri al: hak varsa hemen; yoksa yeni hak teklif edilir.
   const onUndo = () => {
-    if (session.undosLeft > 0) {
+    if (!session.canUndo) return;
+    if (useHelps.getState().useUndo()) {
       setUndoUsed(true);
+      helpUsed('undo', 'free');
       session.undo();
-    } else setOffer('undo');
+    } else openOffer('undo');
   };
 
   // İpucu: önce gösterilecek bir hamle var mı diye bakılır. Çıkmazdaysa
   // "sıkıştın" uyarısı açılır ve ücret alınmaz; ipucu zaten açıksa tekrar sorulmaz.
   const onHint = () => {
     if (session.hintPenguinId) return;
-    if (session.checkHint() === 'move') setOffer('hint');
+    if (session.checkHint() !== 'move') return;
+    // Günün ücretsiz hakkı varsa sorulmadan gösterilir.
+    if (useHelps.getState().useHint()) {
+      helpUsed('hint', 'free');
+      session.hint();
+    } else openOffer('hint');
   };
 
   /** Teklifin bedelini alır; ödeme tamamlanınca yardımı verir. */
@@ -169,10 +222,14 @@ export function LevelPlay({
     if (!offer) return false;
     const paid = await payFor(offers[offer], method, level.id);
     if (!paid) return false;
+    helpUsed(offer, method);
     if (offer === 'hint') session.hint();
     else {
+      // Paket eklenir, biri hemen kullanılır.
+      useHelps.getState().addUndos(offers.undo.amount);
+      useHelps.getState().useUndo();
       setUndoUsed(true);
-      session.buyUndos(offers.undo.amount);
+      session.undo();
     }
     return true;
   };
@@ -180,6 +237,9 @@ export function LevelPlay({
   const restart = () => {
     setUndoUsed(false);
     setShowComplete(false);
+    const s = stats.current;
+    stats.current = { ...s, attempt: s.attempt + 1, hints: 0, undos: 0, done: false };
+    report('level_start', { level: level.id, mode, attempt: s.attempt + 1 });
     session.restart();
   };
 
@@ -241,6 +301,7 @@ export function LevelPlay({
             hintPenguinId={hintId}
             showHand={tutorial}
             largeSymbols={largeSymbols}
+            costume={boardCostume}
             celebrate={session.finished}
             onTapPenguin={session.tap}
             onFinished={() => {
@@ -251,6 +312,18 @@ export function LevelPlay({
               }
               // İlerleme ve coinler cüzdana yazılır (aynı bölüm tekrar coin vermez).
               // Kazanç önce hesaplanır: kayıttan sonra sorulsa 0 çıkardı.
+              stats.current.done = true;
+              report('level_complete', {
+                level: level.id,
+                mode,
+                stars: session.stars,
+                moves: session.moveCount,
+                par,
+                hints: stats.current.hints,
+                undos: stats.current.undos,
+                attempt: stats.current.attempt,
+                seconds: seconds(),
+              });
               setReward(rewardFor(session.stars));
               onWin(session.stars, { undoUsed });
               setShowComplete(true);
@@ -298,7 +371,7 @@ export function LevelPlay({
           icon="arrow.uturn.backward"
           label={t('level.undo')}
           // Hak bitince rozet "+" olur: dokununca yeni hak teklif edilir.
-          badge={session.undosLeft > 0 ? session.undosLeft : '+'}
+          badge={undosLeft > 0 ? undosLeft : '+'}
           size={s(64)}
           disabled={!session.canUndo}
           tint={session.stuck ? colors.accent : undefined}
@@ -307,6 +380,8 @@ export function LevelPlay({
         <IconButton
           icon="lightbulb.fill"
           label={t('level.hint')}
+          // Günün ücretsiz ipuçları; bitince "+" (coin ya da video).
+          badge={hintsLeft > 0 ? hintsLeft : '+'}
           size={s(64)}
           disabled={session.finished || session.betweenWaves}
           onPress={onHint}
@@ -343,7 +418,6 @@ export function LevelPlay({
           stars={session.stars}
           moveCount={session.moveCount}
           coins={reward}
-          character={level.penguins[0]?.character as CharacterId | undefined}
           hasNext={hasNext}
           onReplay={replayable ? restart : undefined}
           onNext={onNext}

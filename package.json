@@ -1,11 +1,13 @@
 {
   "name": "pengolo",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/material-symbols": "^0.4.54",
     "@expo-google-fonts/nunito": "^0.4.2",
     "@nauverse/expo-cloud-settings": "^1.3.5",
+    "@react-native-firebase/analytics": "^27.2.0",
+    "@react-native-firebase/app": "^27.2.0",
     "@shopify/react-native-skia": "2.14.0",
     "expo": "~58.0.25",
     "expo-asset": "~58.0.21",

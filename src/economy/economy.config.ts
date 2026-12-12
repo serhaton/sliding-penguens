@@ -5,24 +5,33 @@
  * Dikkat: bölüm, günlük, başarım ve düello coinleri ayrı bir sayaçta tutulmaz,
  * her seferinde bu tablodan yeniden hesaplanır. Yani buradaki bir ödülü
  * değiştirmek, o ödülü daha önce kazanmış oyuncuların bakiyesini de değiştirir.
+ * Ödülleri düşürürken eski tabloyu economy.legacy.ts'e taşı: aradaki fark
+ * oyuncuya bir kez geri verilir (bkz. `WalletService.grantLegacyDifference`).
+ *
+ * 1.3.0: kazanç kısıldı (bölüm 35 → 12, başarımlar ve günlük ödüller kabaca
+ * yarıya). Oyuncular 90 bölümü bir günde bitirip kataloğun dörtte birini
+ * alabiliyordu; coin paketlerinin anlamı kalmamıştı.
  */
 export const economy = {
-  /** Her bölümde ücretsiz geri alma hakkı. */
-  freeUndosPerLevel: 3,
+  /**
+   * Günlük ücretsiz yardım hakları (bölüme değil güne bağlı; bkz. game/helps.ts).
+   * Bitince coin ya da ödüllü videoyla yenisi alınır.
+   */
+  dailyFree: { hints: 3, undos: 5 },
 
   // --- Kazanma ---
   level: {
     /** Bölümü ilk kez bitirme. */
-    firstClear: 10,
+    firstClear: 4,
     /** O bölümde ilk kez kazanılan her yıldız. */
-    perStar: 5,
+    perStar: 2,
     /** İlk kez 3 yıldız. */
-    threeStarBonus: 10,
+    threeStarBonus: 2,
   },
   /** Günlük bulmaca. */
-  dailyPuzzle: 50,
+  dailyPuzzle: 30,
   /** Günlük giriş serisi: 7 günlük döngü, 7. gün büyük ödül. */
-  loginStreak: [10, 15, 20, 25, 30, 40, 100],
+  loginStreak: [5, 10, 10, 15, 15, 20, 50],
   /**
    * Şans çarkı (Günlük sayfası): günde bir çevirme, istenirse bir ödüllü
    * videoyla bir çevirme daha. Dilimler çarktaki sırayla yazılır; `weight`
@@ -49,38 +58,38 @@ export const economy = {
   },
   duel: {
     /** Bilgisayara karşı her zorlukta ilk galibiyet. */
-    cpuFirstWin: { easy: 30, medium: 60, hard: 120 },
+    cpuFirstWin: { easy: 20, medium: 40, hard: 80 },
     /** Günün ilk galibiyetleri için küçük ödül; günde en fazla bu kadar kez. */
-    dailyWin: 15,
+    dailyWin: 10,
     dailyWinLimit: 3,
   },
   /** Başarımlar: tek seferlik ödüller. (Game Center kimlikleri 17. aşamada eşlenir.) */
   achievements: {
-    'first-igloo': 20,
-    'levels-10': 50,
-    'levels-30': 100,
-    'levels-60': 150,
-    'levels-90': 250,
-    'three-stars-10': 50,
-    'three-stars-50': 200,
-    'no-undo-10': 75,
-    'turn-master': 100,
-    'cracked-ice-master': 100,
-    'sleepy-friend': 100,
-    'streak-7': 100,
-    'streak-30': 300,
-    'first-duel-win': 50,
-    'beat-hard-cpu': 150,
-    'duel-wins-25': 200,
-    'block-3': 75,
-    'collector-5': 100,
+    'first-igloo': 10,
+    'levels-10': 25,
+    'levels-30': 50,
+    'levels-60': 75,
+    'levels-90': 150,
+    'three-stars-10': 25,
+    'three-stars-50': 100,
+    'no-undo-10': 40,
+    'turn-master': 50,
+    'cracked-ice-master': 50,
+    'sleepy-friend': 50,
+    'streak-7': 75,
+    'streak-30': 200,
+    'first-duel-win': 25,
+    'beat-hard-cpu': 75,
+    'duel-wins-25': 100,
+    'block-3': 40,
+    'collector-5': 50,
   },
 
   // --- Harcama ---
   prices: {
-    hint: 60,
+    hint: 100,
     /** Ekstra geri alma paketi ve içindeki hak sayısı. */
-    undoPack: 30,
+    undoPack: 60,
     undoPackSize: 3,
   },
 

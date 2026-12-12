@@ -18,7 +18,7 @@ import subprocess
 import sys
 
 APP = '6836513717'
-SITE = 'https://serhaton.com/sliding-penguens/1.0'
+SITE = 'https://serhaton.com/sliding-penguens/1.3'
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'metadata')
 
 # Dil dosyası → App Store Connect dilleri. İspanyolca metin hem İspanya hem

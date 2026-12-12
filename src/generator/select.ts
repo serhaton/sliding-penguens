@@ -30,6 +30,12 @@ export interface Slot {
    * "ilk hamlede gerçek bir seçim var" demektir.
    */
   maxOptimalFirst?: number;
+  /**
+   * Rastgele dokunan oyuncunun bitirme oranı bu aralıkta olsun (0–1; bkz.
+   * `Metrics.randomSolve`). Üst sınır "düşünmeden geçilmesin" demektir; alt sınır
+   * tanıtım bölümlerinin fazla sertleşmesini önler.
+   */
+  randomSolve?: Range;
   /** Bu yuvanın havuzu için aday sayısı (verilmezse genel ayar). */
   candidates?: number;
   /** Ölçümde gezilecek en fazla durum (verilmezse ölçümün varsayılanı). */
@@ -106,6 +112,7 @@ export function selectLevels(
       if (metrics.cracks < (slot.minCracks ?? 0)) return false;
       if (slot.cracksMatter && !metrics.cracksMatter) return false;
       if (metrics.optimalFirstRatio > (slot.maxOptimalFirst ?? 1)) return false;
+      if (slot.randomSolve && !within(metrics.randomSolve, slot.randomSolve)) return false;
       // Çıkmaz yasaksa, çıkmaz olmadığı kanıtlanmış olmalı (bilinmiyor = -1 de elenir).
       if (!slot.allowDeadEnds && metrics.deadEnds !== 0) return false;
       return true;

@@ -8,16 +8,22 @@ import { StyleSheet, View } from 'react-native';
 import { CoinCounter } from '@/components/hud/CoinCounter';
 import { WorldMap } from '@/components/map/WorldMap';
 import { AppText, IconButton, Screen } from '@/components/ui';
+import { Icon } from '@/components/ui/Icon';
 import { antarctica } from '@/data/continents';
 import { getLevel, levels } from '@/data/levels';
 import { useProgress } from '@/game/progress';
 import { useAvatar } from '@/game/useAvatar';
 import { useTranslation } from '@/i18n';
+import { track } from '@/services/analytics';
+import { haptics } from '@/services/haptics';
+import { radii, s, shadows, spacing, useTheme } from '@/theme';
 
 export default function MapScreen() {
   const { t } = useTranslation();
   const progress = useProgress();
   const avatar = useAvatar();
+  const { colors } = useTheme();
+  const gate = progress.gate;
   // Oyuncunun kaldığı macera ve o maceradaki yıldızları.
   const current = getLevel(progress.currentId);
   const episode = antarctica.episodes.find((e) => e.id === current?.world) ?? antarctica.episodes[0]!;
@@ -55,8 +61,30 @@ export default function MapScreen() {
         character={avatar.character}
         costume={avatar.costume}
         stayFar={__DEV__ && overview === '1'}
-        onOpenLevel={(id) => router.push({ pathname: '/level/[id]', params: { id } })}
+        onOpenLevel={(id) => {
+          // Kapının önündeki bölüm açılmaz: neden açılmadığı alttaki kartta yazar.
+          if (gate?.levelId === id) {
+            haptics.nope();
+            track('gate_blocked', { section: `${gate.from}-${gate.to}`, stars: gate.have, needed: gate.need });
+            return;
+          }
+          router.push({ pathname: '/level/[id]', params: { id } });
+        }}
       />
+      {gate && (
+        <View
+          pointerEvents="none"
+          style={[styles.gate, shadows.lifted(colors.shadow), { backgroundColor: colors.surface }]}
+        >
+          <Icon name="star.fill" size={s(26)} tintColor={colors.coin} />
+          <View style={styles.gateTexts}>
+            <AppText variant="label">{t('map.gateTitle', { have: gate.have, need: gate.need })}</AppText>
+            <AppText variant="caption" muted>
+              {t('map.gateBody', { from: gate.from, to: gate.to })}
+            </AppText>
+          </View>
+        </View>
+      )}
     </Screen>
   );
 }
@@ -66,4 +94,16 @@ const styles = StyleSheet.create({
   side: { flex: 1, alignItems: 'flex-start' },
   right: { alignItems: 'flex-end' },
   title: { alignItems: 'center' },
+  gate: {
+    position: 'absolute',
+    left: spacing.lg,
+    right: spacing.lg,
+    bottom: spacing.xl,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radii.lg,
+  },
+  gateTexts: { flex: 1 },
 });

@@ -3,7 +3,7 @@
     "name": "Pengolo",
     "slug": "pengolo",
     "scheme": "pengolo",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -18,7 +18,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.serhatonal.pengoloGame",
-      "buildNumber": "13",
+      "buildNumber": "14",
       "supportsTablet": true,
       "requireFullScreen": true,
       "infoPlist": {
@@ -29,11 +29,12 @@
       "appleTeamId": "UL2V6DD422",
       "entitlements": {
         "com.apple.developer.game-center": true
-      }
+      },
+      "googleServicesFile": "./firebase/GoogleService-Info.plist"
     },
     "android": {
       "package": "com.serhatonal.pengoloGame",
-      "versionCode": 15,
+      "versionCode": 16,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#4FA8FF"
@@ -45,7 +46,8 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW"
-      ]
+      ],
+      "googleServicesFile": "./firebase/google-services.json"
     },
     "plugins": [
       "expo-router",
@@ -113,6 +115,9 @@
         {
           "android": {
             "extraProguardRules": "# AdMob, WorkManager'in eski bir surumunu getirir; R8 onun veritabani sinifinin kurucusunu siler ve uygulama acilista coker.\n-keep class * extends androidx.room.RoomDatabase { <init>(); }"
+          },
+          "ios": {
+            "useFrameworks": "dynamic"
           }
         }
       ],
@@ -150,7 +155,9 @@
         {
           "userTrackingPermission": "This lets the ads you see be more relevant. The game works the same either way."
         }
-      ]
+      ],
+      "@react-native-firebase/app",
+      "@react-native-firebase/analytics"
     ],
     "experiments": {
       "typedRoutes": true

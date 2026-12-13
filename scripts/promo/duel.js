@@ -560,6 +560,8 @@
     else window.KIT.drawEndCard(ctx, t, { e0: T.end[0], TX, dancers: DANCERS });
   }
 
+  // Mağaza görselleri (scripts/promo/shots.js) aynı kovboyları kullanır.
+  window.DUEL_ART = { cowboy };
   window.render = window.KIT.makeRender(draw);
   window.loadPromo = async function loadPromo() {
     await window.KIT.loadFonts();

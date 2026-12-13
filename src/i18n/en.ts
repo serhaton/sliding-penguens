@@ -261,6 +261,7 @@ export const en: Translations = {
   'cosmetic.gold': 'Golden scarf',
   'cosmetic.rainbow': 'Rainbow scarf',
   'cosmetic.aurora': 'Aurora scarf',
+  'ads.failed': "The video couldn't load. Check your internet connection.",
   'shop.title': 'Shop',
   'shop.coins': 'Coin packs',
   'shop.specials': 'Special bundles',

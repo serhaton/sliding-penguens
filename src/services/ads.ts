@@ -42,8 +42,18 @@ interface AdsState {
   rewardedReady: boolean;
   /** Oyuncunun bölgesinde reklam rızası sonradan değiştirilebilmeli mi (ör. AB)? */
   privacyOptions: boolean;
+  /**
+   * Son ödüllü video gösterilemediğinde artan sayaç (ör. bağlantı reklam
+   * yüklendikten sonra koptu). Ekrandaki "video yüklenemedi" notunu tetikler.
+   */
+  rewardedFailures: number;
 }
-const useAds = create<AdsState>(() => ({ rewardedReady: false, privacyOptions: false }));
+const useAds = create<AdsState>(() => ({ rewardedReady: false, privacyOptions: false, rewardedFailures: 0 }));
+
+/** Oyuncuya "video yüklenemedi" notu gösterilsin. */
+function reportRewardedFailure(): void {
+  useAds.setState((s) => ({ rewardedFailures: s.rewardedFailures + 1 }));
+}
 
 let gma: Gma | null = null;
 /** Yerel modül yok (eski geliştirme derlemesi): reklamlar taklit edilir. */
@@ -151,18 +161,25 @@ export const ads = {
   /**
    * Ödüllü videoyu gösterir. Oyuncu sonuna kadar izlediyse `true` döner;
    * kapattıysa ya da reklam gösterilemediyse `false`. Asla hata fırlatmaz.
+   * Gösterilemediyse (oyuncu kapatmadıysa) ekranda "video yüklenemedi" notu çıkar.
    */
   showRewarded(): Promise<boolean> {
     if (fake) return new Promise((resolve) => setTimeout(() => resolve(true), FAKE_AD_MS));
     const ad = rewarded;
-    if (!gma || !ad) return Promise.resolve(false);
+    if (!gma || !ad) {
+      reportRewardedFailure();
+      return Promise.resolve(false);
+    }
     const { RewardedAdEventType, AdEventType } = gma;
     rewarded = null;
     useAds.setState({ rewardedReady: false });
 
     return new Promise<boolean>((resolve) => {
       let earned = false;
+      let finished = false;
       const done = () => {
+        if (finished) return;
+        finished = true;
         music.hold(false);
         track('ad_rewarded', { earned });
         resolve(earned);
@@ -175,7 +192,14 @@ export const ads = {
         earned = true;
       });
       ad.addAdEventListener(AdEventType.CLOSED, done);
-      ad.show().catch(done);
+      // Video hiç açılamadı: oyuncu kapatmadı, bağlantı ya da reklam sorunu.
+      const failed = () => {
+        if (finished) return;
+        reportRewardedFailure();
+        done();
+      };
+      ad.addAdEventListener(AdEventType.ERROR, failed);
+      ad.show().catch(failed);
     });
   },
 
@@ -226,6 +250,11 @@ export function showAdPrivacyOptions(): Promise<void> {
 /** "Reklam tercihleri" satırı gösterilsin mi? Yalnızca rıza formunun gerektiği bölgelerde. */
 export function useAdPrivacyOptions(): boolean {
   return useAds((s) => s.privacyOptions);
+}
+
+/** Ödüllü video gösterilemediğinde artan sayaç (bkz. AdNoticeToast). */
+export function useRewardedFailures(): number {
+  return useAds((s) => s.rewardedFailures);
 }
 
 /** Ödüllü video hazır mı; hazır olunca bileşeni yeniden çizer. */

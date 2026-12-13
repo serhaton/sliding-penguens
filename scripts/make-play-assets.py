@@ -123,9 +123,28 @@ def feature_graphics(icon):
         store.save(canvas.convert('RGB'), os.path.join(OUT, LOCALE[lang], 'images', 'featureGraphic.png'))
 
 
+# Karakterli görseller (1.3.1): scripts/promo/render-shots.mjs --size 1080x1920 --prefix android- çıktısı.
+ART = os.path.join(ROOT, 'store-previews', 'promo-work', 'shots-art-play')
+ART_SHOTS = ['level', 'duel', 'daily', 'wheel', 'map', 'cracked', 'sleepy', 'profile']
+
+
+def art_shots():
+    for lang, locale in LOCALE.items():
+        folder = os.path.join(OUT, locale, 'images', 'phoneScreenshots')
+        for name in os.listdir(folder):
+            if name.endswith('.png'):
+                os.remove(os.path.join(folder, name))
+        for i, name in enumerate(ART_SHOTS, 1):
+            image = Image.open(os.path.join(ART, lang, name + '.png')).convert('RGB')
+            store.save(image, os.path.join(folder, f'{i:02d}-{name}.png'))
+
+
 def main():
     icon = Image.open(os.path.join(ROOT, 'assets', 'icon.png')).convert('RGB')
-    phone_shots()
+    if os.path.isdir(ART):
+        art_shots()
+    else:
+        phone_shots()
     feature_graphics(icon)
     for locale in LOCALE.values():
         store.save(icon.resize((512, 512), Image.LANCZOS).convert('RGBA'), os.path.join(OUT, locale, 'images', 'icon.png'))

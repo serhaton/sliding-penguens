@@ -34,7 +34,10 @@ API = "https://analyticsadmin.googleapis.com/v1beta"
 
 # (parametre, görünen ad, açıklama) — olay kapsamlı metin boyutları
 EVENT_DIMENSIONS = [
+    # 1.3.0 `level` gönderiyordu; GA'nın yerleşik `level` boyutuyla çakıştığı için boş kaldı.
+    # 1.3.1'den itibaren `level_id` (bkz. services/analytics.firebase.ts PARAM_NAMES).
     ("level", "Level", "Bölüm kimliği (ör. w2-15) ya da reklamda bölüm numarası"),
+    ("level_id", "Level ID", "Bölüm kimliği (ör. w2-15) ya da reklamda bölüm numarası (1.3.1+)"),
     ("mode", "Level mode", "adventure / daily"),
     ("stars", "Stars", "Bölüm sonunda alınan yıldız (kapı olayında sahip olunan yıldız)"),
     ("kind", "Help or share kind", "hint / undo; paylaşımda level / duel / app"),

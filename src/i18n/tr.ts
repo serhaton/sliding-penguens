@@ -264,6 +264,7 @@ export const tr = {
   'cosmetic.gold': 'Altın atkı',
   'cosmetic.rainbow': 'Gökkuşağı atkı',
   'cosmetic.aurora': 'Kutup ışığı atkı',
+  'ads.failed': 'Video yüklenemedi, internet bağlantını kontrol et.',
   'shop.title': 'Mağaza',
   'shop.coins': 'Coin paketleri',
   'shop.specials': 'Özel paketler',

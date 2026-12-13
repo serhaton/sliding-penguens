@@ -202,7 +202,7 @@ def head(lang, texts, page, title, desc):
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="https://serhaton.com/pengolo/assets/og-{media_lang(lang)}.png">
+<meta property="og:image" content="{SITE_URL}/{SITE_VERSION}/assets/og-{media_lang(lang)}.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/icon.png">

@@ -14,6 +14,7 @@ import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 
 import { startWallet } from '@/economy/wallet';
 import { AchievementToast } from '@/components/hud/AchievementToast';
+import { AdNoticeToast } from '@/components/hud/AdNoticeToast';
 import { IntroSplash } from '@/components/intro/IntroSplash';
 import { stampGateExemption } from '@/game/progress';
 import { startAchievements } from '@/services/achievementSync';
@@ -87,6 +88,8 @@ export default function RootLayout() {
       />
       {/* Yeni başarım notu: hangi ekranda olunursa olsun üstte belirir. */}
       <AchievementToast />
+      {/* Ödüllü video açılamadıysa (ör. bağlantı koptu) kısa bir not. */}
+      <AdNoticeToast />
       {/* Açılış animasyonu: ad harf harf gelir, sonra perde açılır. */}
       <IntroSplash />
     </GestureHandlerRootView>

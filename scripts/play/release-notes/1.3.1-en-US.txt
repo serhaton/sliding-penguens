@@ -1,1 +1,7 @@
-New holiday icon: our penguin put on a Santa hat! Plus bug fixes and small improvements.
+• New holiday icon: our penguin put on a Santa hat!
+• Your outfit on the board: every penguin wears your look and dances in it when you win.
+• Every day: 3 free hints and 5 free undos, then a short video or coins.
+• Star gates: collect enough stars in an area to open the next. Levels you already reached stay open.
+• Levels 21–90 reworked: each area starts gently, then gets tricky.
+• Coin rewards rebalanced; your coins are kept.
+• Bug fixes and small improvements.

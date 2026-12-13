@@ -100,3 +100,64 @@ def _daily_sprites():
 
 
 DAILY_SPRITES = _daily_sprites()
+
+
+# ───────────── Dördüncü video: yüz yüze düello ("duel") ─────────────
+# Pip (mavi, Piti) solda sağa bakar; Tango (turuncu, Mandi) sağda sola bakar.
+DUELISTS = {'pip': ('piti', 'right'), 'tango': ('mandi', 'left')}
+DUEL_MOODS = ('proud', 'surprised', 'excited', 'sad', 'happy', 'oops')
+
+
+def _duel_sprites():
+    out = []
+    for who, (character, facing) in DUELISTS.items():
+        for mood in DUEL_MOODS:
+            for direction in ('down', facing):
+                out.append({'name': f'{who}-{mood}-{direction}', 'character': character, 'mood': mood,
+                            'pose': 'idle', 'direction': direction, 't': 1300})
+                # Kovboy şapkası yerine kaşif şapkası (deneme).
+                out.append({'name': f'{who}-hat-{mood}-{direction}', 'character': character, 'mood': mood,
+                            'pose': 'idle', 'direction': direction, 'costume': {'hat': 'explorer'}, 't': 1300})
+        for i in range(SLIDE_FRAMES):
+            out.append({'name': f'{who}-slide-{facing}-{i:02d}', 'character': character, 'mood': 'excited',
+                        'pose': 'slide', 'direction': facing, 't': 1000 + i * STEP})
+        for i in range(DANCE_FRAMES):
+            out.append({'name': f'{who}-dance-{i:02d}', 'character': character, 'mood': 'excited',
+                        'pose': 'dance', 't': i * STEP})
+            out.append({'name': f'{who}-hat-dance-{i:02d}', 'character': character, 'mood': 'excited',
+                        'pose': 'dance', 'costume': {'hat': 'explorer'}, 't': i * STEP})
+    return out
+
+
+DUEL_SPRITES = _duel_sprites()
+
+
+# ───────────── Beşinci video: bilgisayara karşı düello ("cpu") ─────────────
+# Üç zorluk, üç rakip; hepsi sağda durur, sola (Pip'e) bakar.
+CPU_RIVALS = {
+    'zzz': {'character': 'nane', 'costume': {'hat': 'beanie'}},         # Kolay: uykucu
+    'nerd': {'character': 'erik', 'costume': {'glasses': 'round'}},     # Orta: ukala
+    'boss': {'character': 'nar', 'costume': {'glasses': 'shades'}},     # Zor: final boss
+}
+CPU_MOODS = ('sleepy', 'proud', 'surprised', 'sad', 'happy', 'oops', 'excited')
+
+
+def _cpu_sprites():
+    out = []
+    for who, look in CPU_RIVALS.items():
+        for mood in CPU_MOODS:
+            out.append({'name': f'{who}-{mood}-left', **look, 'mood': mood, 'pose': 'idle',
+                        'direction': 'left', 't': 1300})
+        for i in range(DANCE_FRAMES):
+            out.append({'name': f'{who}-dance-{i:02d}', **look, 'mood': 'excited', 'pose': 'dance', 't': i * STEP})
+    # Gözlüğü düşmüş boss.
+    for mood in ('sad', 'surprised'):
+        out.append({'name': f'boss-bare-{mood}-left', 'character': 'nar', 'mood': mood, 'pose': 'idle',
+                    'direction': 'left', 't': 1300})
+    for mood in ('sleepy', 'oops'):
+        out.append({'name': f'pip-{mood}-right', 'character': 'piti', 'mood': mood, 'pose': 'idle',
+                    'direction': 'right', 't': 1300})
+    return out
+
+
+CPU_SPRITES = _cpu_sprites()

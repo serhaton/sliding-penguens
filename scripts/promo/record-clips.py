@@ -3,6 +3,12 @@
 Tanıtım videosunun oynanış kayıtlarını simülatörden alır (geliştirici aracı; ffmpeg gerekir).
 
   python3 scripts/promo/record-clips.py <simülatör-udid> <çıktı-klasörü> [--langs tr,en] [--levels 9,20]
+  python3 scripts/promo/record-clips.py <simülatör-udid> <çıktı-klasörü> --duel [--seconds 45]
+  python3 scripts/promo/record-clips.py <simülatör-udid> <çıktı-klasörü> --cpu [--seconds 45]
+
+--duel: aynı cihazda iki kişilik düello (iki tarafı da bilgisayar oynar, rakip turuncu);
+çıktı <dil>-duel.mov. --cpu: Zor seviyedeki bilgisayara karşı düello (oyuncu tarafını da
+bilgisayar oynar); çıktı <dil>-cpu.mov.
 
 Her dil ve bölüm için ham bir kayıt çıkar: <çıktı>/<dil>-<bölüm>.mov. Bölüm kendi
 çözümüyle oynanır (?auto=), sonra bitiş kartı görünene kadar beklenir. Hangi
@@ -43,6 +49,19 @@ def main():
     time.sleep(25)
     for lang in langs:
         remote.go('/dev/seed?lang=' + lang, 8)
+        duel = {'--duel': ('duel', '/duel/play?mode=local&demo=1&rival=orange'),
+                '--cpu': ('cpu', '/duel/play?mode=cpu&difficulty=hard&demo=1&rival=red')}
+        flag = next((f for f in duel if f in sys.argv), None)
+        if flag:
+            name, route = duel[flag]
+            remote.go('/', 2.5)
+            raw = os.path.join(out, f'{lang}-{name}.mov')
+            recorder = previews.record(udid, [], raw)
+            remote.go(route, float(shots.option('--seconds') or 45))
+            recorder.send_signal(2)
+            recorder.wait()
+            print(lang, name, 'ok' if os.path.exists(raw) else 'HATA', flush=True)
+            continue
         for level in levels:
             remote.go('/', 2.5)
             route, seconds = previews.play(level, hold=float(shots.option('--hold') or 4.5))

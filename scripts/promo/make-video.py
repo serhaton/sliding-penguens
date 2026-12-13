@@ -3,7 +3,7 @@
 Pengolo tanıtım videosunu üretir (geliştirici aracı; Chrome, Node ve ffmpeg gerekir).
 
   python3 scripts/promo/make-video.py <çalışma-klasörü> <çıktı-klasörü>
-      [--video world|style] [--langs tr,en] [--stores apple|soon|both]
+      [--video world|style|daily|duel|cpu] [--langs tr,en] [--stores apple|soon|both]
 
 Videolar: world (dünya turu, timeline.js + scene.js) ve style (gardırop, timeline-style.js +
 style.js). --stores kapanıştaki mağaza satırını seçer: apple yalnız App Store, soon
@@ -109,6 +109,105 @@ DAILY_SOUNDS = {
     for lang in ('tr', 'en')
 }
 
+# Düello videosu: aynı cihazda iki kişilik düello (record-clips.py --duel → <dil>-duel.mov).
+# Oyun üç kat hızlı (~19 sn → 6,4 sn); ekranın üst şeridinden alt şeridine kadar kırpılır.
+# Türkçe kayıtta mavi kazanır: kesit sonuç kartıyla ("Mavi kazandı!") biter.
+DUEL_START = {'en': 3.0, 'tr': 2.3}
+DUEL_SOURCES = {
+    lang: {'duel': {'raw': 'duel', 'parts': [(DUEL_START[lang], 19.2)], 'speed': 3.0,
+                    'crop': (0.0, 0.12, 1.0, 1.78), 'size': (720, 1282)}}
+    for lang in ('tr', 'en')
+}
+# Hamleler kayıtta ~1,2 sn arayla; üç kat hızda ~0,4 sn.
+DUEL_SOUNDS = {lang: {'duel': [(0.3 + k * 0.4, 'slide', 0.55) for k in range(15)]} for lang in ('tr', 'en')}
+
+# Bilgisayara karşı düello (record-clips.py --cpu → <dil>-cpu.mov): Zor seviyeye karşı, mavi kazanır.
+# 3,5 kat hızlı; kesit "Kazandın!" kartının ~0,7 sn görünmesiyle biter. Üstteki "Bilgisayar · Düşünüyor…"
+# şeridi ve alttaki "Sen" şeridi kadrajda kalır.
+CPU_START = {'en': 5.7, 'tr': 8.6}
+CPU_SOURCES = {
+    lang: {'cpu': {'raw': 'cpu', 'parts': [(CPU_START[lang], 13.4)], 'speed': 3.5,
+                   'crop': (0.0, 0.11, 1.0, 1.68), 'size': (720, 1210)}}
+    for lang in ('tr', 'en')
+}
+CPU_SOUNDS = {lang: {'cpu': [(0.25 + k * 0.42, 'slide', 0.5) for k in range(7)]} for lang in ('tr', 'en')}
+
+
+def _lavfi(path, source, chain):
+    if not os.path.exists(path):
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', source, '-af', chain, path],
+                       check=True)
+
+
+def _bell(path):
+    """Ring zili: iki vuruş, tınlayan madeni ses."""
+    if os.path.exists(path):
+        return
+    import math
+    import struct
+    import wave
+    rate, length = 48000, 1.6
+    samples = []
+    for i in range(int(rate * length)):
+        t = i / rate
+        v = 0.0
+        for hit in (0.0, 0.32):
+            d = t - hit
+            if d >= 0:
+                env = math.exp(-d * 3.2)
+                v += env * (math.sin(2 * math.pi * 1180 * d) + 0.6 * math.sin(2 * math.pi * 2950 * d)
+                            + 0.35 * math.sin(2 * math.pi * 4320 * d))
+        samples.append(int(max(-1, min(1, 0.32 * v)) * 32767))
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(struct.pack(f'<{len(samples)}h', *samples))
+
+
+def synth_sounds(folder):
+    """Oyunda olmayan sesler: ıslık, rüzgâr, ring zili, horlama, su sıçraması, gök gürültüsü."""
+    os.makedirs(folder, exist_ok=True)
+    whistle = os.path.join(folder, 'whistle.wav')
+    if not os.path.exists(whistle):
+        # İki notalı ıslık: yükselen kayış, titreşimli uzun nota, düşen kayış (faz birikerek).
+        import math
+        import struct
+        import wave
+        rate, length = 48000, 1.8
+        phase, samples = 0.0, []
+        for i in range(int(rate * length)):
+            t = i / rate
+            if t < 0.3:
+                f = 1200 + 600 * t / 0.3
+            elif t < 1.25:
+                f = 1800
+            else:
+                f = 1800 - 700 * min(1, (t - 1.25) / 0.5)
+            f *= 1 + 0.012 * math.sin(2 * math.pi * 5.5 * t) * min(1, t / 0.5)
+            phase += 2 * math.pi * f / rate
+            env = min(1, t / 0.04) * min(1, (length - t) / 0.25)
+            samples.append(int(0.45 * env * (math.sin(phase) + 0.08 * math.sin(2 * phase)) * 32767))
+        with wave.open(whistle, 'wb') as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(rate)
+            w.writeframes(struct.pack(f'<{len(samples)}h', *samples))
+    wind = os.path.join(folder, 'wind.wav')
+    if not os.path.exists(wind):
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i',
+                        'anoisesrc=c=pink:a=0.5:d=3.2:r=48000', '-af',
+                        'bandpass=f=500:w=300,tremolo=f=0.6:d=0.7,afade=t=in:d=0.4,afade=t=out:st=2.4:d=0.8',
+                        wind], check=True)
+    _bell(os.path.join(folder, 'bell.wav'))
+    _lavfi(os.path.join(folder, 'snore.wav'), 'anoisesrc=c=brown:a=0.9:d=0.9:r=48000',
+           'lowpass=f=260,tremolo=f=28:d=0.8,afade=t=in:d=0.45,afade=t=out:st=0.55:d=0.35,volume=4')
+    _lavfi(os.path.join(folder, 'splash.wav'), 'anoisesrc=c=white:a=0.8:d=0.9:r=48000',
+           'highpass=f=500,lowpass=f=6000,afade=t=in:d=0.01,afade=t=out:st=0.05:d=0.85:curve=exp')
+    _lavfi(os.path.join(folder, 'thunder.wav'), 'anoisesrc=c=brown:a=1.0:d=2.6:r=48000',
+           'lowpass=f=180,afade=t=in:d=0.03,afade=t=out:st=0.25:d=2.3:curve=exp,volume=6')
+
+
 VIDEOS = {
     'world': {'timeline': 'timeline.js', 'sources': CLIP_SOURCES, 'sounds': CLIP_SOUNDS,
               'stores': 'soon', 'name': 'pengolo-promo', 'music': 'home'},
@@ -116,6 +215,10 @@ VIDEOS = {
               'stores': 'apple', 'name': 'pengolo-style', 'music': 'shore'},
     'daily': {'timeline': 'timeline-daily.js', 'sources': DAILY_SOURCES, 'sounds': DAILY_SOUNDS,
               'stores': 'both', 'name': 'pengolo-daily', 'music': 'waves'},
+    'duel': {'timeline': 'timeline-duel.js', 'sources': DUEL_SOURCES, 'sounds': DUEL_SOUNDS,
+             'stores': 'both', 'name': 'pengolo-duel', 'music': 'spin'},
+    'cpu': {'timeline': 'timeline-cpu.js', 'sources': CPU_SOURCES, 'sounds': CPU_SOUNDS,
+            'stores': 'both', 'name': 'pengolo-cpu', 'music': 'valley'},
 }
 
 
@@ -155,7 +258,7 @@ def extract_clips(work, lang, promo, sources):
             number = len(os.listdir(folder)) + 1
 
 
-def soundtrack(promo, lang, out, video):
+def soundtrack(promo, lang, out, video, sfx=None):
     """Efektleri zamanına koyar, altına ana ezgiyi döşer."""
     total = promo['T']['total']
     cues = [tuple(c) for c in promo['SOUNDS']]
@@ -168,7 +271,8 @@ def soundtrack(promo, lang, out, video):
               f'afade=t=in:d=0.4,afade=t=out:st={total - 1.2:.2f}:d=1.2[m]']
     labels = ['[m]']
     for i, (at, name, level) in enumerate(cues):
-        inputs += ['-i', os.path.join(SOUNDS, f'{name}.wav')]
+        own = os.path.join(sfx, f'{name}.wav') if sfx else None
+        inputs += ['-i', own if own and os.path.exists(own) else os.path.join(SOUNDS, f'{name}.wav')]
         delay = int(at * 1000)
         chains.append(f'[{i + 1}:a]volume={level:.2f},adelay={delay}|{delay}[s{i}]')
         labels.append(f'[s{i}]')
@@ -195,7 +299,9 @@ def main():
                   '--video', kind, '--stores', stores]
         subprocess.run(render, check=True)
         audio = os.path.join(work, f'audio-{kind}-{lang}.wav')
-        soundtrack(promo, lang, audio, video)
+        sfx = os.path.join(work, 'sfx')
+        synth_sounds(sfx)
+        soundtrack(promo, lang, audio, video, sfx)
         # Dosya adı: videonun kendi varsayılan mağaza düzeninde ek yok (ilk videonun adları değişmesin).
         suffix = '' if stores == video['stores'] else f'-{stores}'
         result = os.path.join(out, f"{video['name']}-{lang}{suffix}.mp4")
@@ -204,6 +310,9 @@ def main():
                         '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-profile:v', 'high',
                         '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-shortest',
                         '-movflags', '+faststart', result], check=True)
+        # Kare klasörü yüzlerce MB tutar; video çıktıktan sonra gerekmez (--keep-frames ile kalır).
+        if '--keep-frames' not in sys.argv:
+            shutil.rmtree(frames, ignore_errors=True)
         print('hazır:', result, flush=True)
 
 

@@ -337,7 +337,10 @@
       c.save();
       c.globalAlpha = tp;
       c.translate(540, 860 + (1 - easeOut(tp)) * 30);
-      c.font = '800 66px Nunito';
+      // Uzun slogan ekrana sığana kadar küçülür.
+      let ts = 66;
+      c.font = `800 ${ts}px Nunito`;
+      while (c.measureText(TX.tagline).width > 980 && ts > 40) c.font = `800 ${--ts}px Nunito`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillStyle = 'rgba(16,30,64,0.3)';

@@ -3,7 +3,7 @@
 Pengolo tanıtım videosunu üretir (geliştirici aracı; Chrome, Node ve ffmpeg gerekir).
 
   python3 scripts/promo/make-video.py <çalışma-klasörü> <çıktı-klasörü>
-      [--video world|style|daily|duel|cpu] [--langs tr,en] [--stores apple|soon|both]
+      [--video world|style|daily|duel|cpu|<ad>-hook] [--langs tr,en] [--stores apple|soon|both]
 
 Videolar: world (dünya turu, timeline.js + scene.js) ve style (gardırop, timeline-style.js +
 style.js). --stores kapanıştaki mağaza satırını seçer: apple yalnız App Store, soon
@@ -219,6 +219,17 @@ VIDEOS = {
              'stores': 'both', 'name': 'pengolo-duel', 'music': 'spin'},
     'cpu': {'timeline': 'timeline-cpu.js', 'sources': CPU_SOURCES, 'sounds': CPU_SOUNDS,
             'stores': 'both', 'name': 'pengolo-cpu', 'music': 'valley'},
+    # Sosyal medya için kısa, oyunla açılan sürüm (timeline-cpu-hook.js).
+    'cpu-hook': {'timeline': 'timeline-cpu-hook.js', 'sources': CPU_SOURCES, 'sounds': CPU_SOUNDS,
+                 'stores': 'both', 'name': 'pengolo-cpu-hook', 'music': 'valley'},
+    'world-hook': {'timeline': 'timeline-world-hook.js', 'sources': CLIP_SOURCES, 'sounds': CLIP_SOUNDS,
+                   'stores': 'both', 'name': 'pengolo-promo-hook', 'music': 'home'},
+    'style-hook': {'timeline': 'timeline-style-hook.js', 'sources': STYLE_SOURCES, 'sounds': STYLE_SOUNDS,
+                   'stores': 'both', 'name': 'pengolo-style-hook', 'music': 'shore'},
+    'daily-hook': {'timeline': 'timeline-daily-hook.js', 'sources': DAILY_SOURCES, 'sounds': DAILY_SOUNDS,
+                   'stores': 'both', 'name': 'pengolo-daily-hook', 'music': 'waves'},
+    'duel-hook': {'timeline': 'timeline-duel-hook.js', 'sources': DUEL_SOURCES, 'sounds': DUEL_SOUNDS,
+                  'stores': 'both', 'name': 'pengolo-duel-hook', 'music': 'spin'},
 }
 
 

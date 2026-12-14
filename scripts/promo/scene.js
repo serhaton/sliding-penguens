@@ -8,6 +8,9 @@
  */
 (function () {
   const { T, CLIPS, TEXT } = window.PROMO;
+  // Kısa sürüm (timeline-world-hook.js): yalnız oynanış ve kapanış, ilk karede hazır görüntü
+  // (beyazdan açılma yok, ilk klibin yazısı baştan tam görünür). Yerküre sahnesinin zamanları yok.
+  const HOOK = !!window.PROMO.HOOK;
   const params = new URLSearchParams(location.search);
   const LANG = params.get('lang') || 'en';
   const ASSETS = params.get('assets');
@@ -268,7 +271,7 @@
     return { lon: a.lon + dl / 2, lat: (a.lat + b.lat) / 2 + 8, R, cy };
   }
   const CLOSE = 3000;
-  const KEYS = [
+  const KEYS = HOOK ? [] : [
     { t: 0, lon: -10, lat: 18, R: 640, cy: 1010 },
     { t: T.rio[0], lon: -22, lat: 8, R: 700, cy: 1010 },
     { t: T.rio[1], ...CITY.rio, R: CLOSE, cy: 1200 },
@@ -411,7 +414,7 @@
   /** Yerküredeki penguenin boyu: yakın çekimde büyük, uzakta küçük. */
   const penguinSize = (R) => clamp(R * 0.115, 120, 360);
 
-  const APPEAR = {
+  const APPEAR = HOOK ? {} : {
     rio: T.rio[1] - 0.12,
     london: T.london[1] - 0.12,
     tokyo: T.tokyo[1] - 0.12,
@@ -654,10 +657,11 @@
     c.fillRect(0, 0, W, 560);
 
     const n = Math.max(0, i);
-    iceCaption(c, TX.clips[n], 540, 330, seg(t, clip.start + 0.12, clip.start + 0.42), 1 - seg(t, clip.end - 0.1, clip.end));
+    const appear = HOOK && n === 0 ? 1 : seg(t, clip.start + 0.12, clip.start + 0.42);
+    iceCaption(c, TX.clips[n], 540, HOOK ? 285 : 330, appear, 1 - seg(t, clip.end - 0.1, clip.end));
 
-    // Dalıştan gelen beyaz açılır.
-    const white = 1 - seg(t, T.play[0], T.play[0] + 0.25);
+    // Dalıştan gelen beyaz açılır (kısa sürümde yok: ilk kare oyunun kendisi).
+    const white = HOOK ? 0 : 1 - seg(t, T.play[0], T.play[0] + 0.25);
     if (white > 0) {
       c.fillStyle = `rgba(255,255,255,${white})`;
       c.fillRect(0, 0, W, H);
@@ -680,7 +684,10 @@
     ctx.globalAlpha = 1;
     ctx.filter = 'none';
     ctx.clearRect(0, 0, W, H);
-    if (t < T.shatter) {
+    if (HOOK) {
+      if (t < T.end[0]) drawPlay(ctx, t);
+      else drawEnd(ctx, t);
+    } else if (t < T.shatter) {
       drawHook(ctx, t);
       snow(ctx, t, 0.7, 50, 5);
     } else if (t < T.dive[1]) {

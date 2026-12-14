@@ -8,6 +8,9 @@
  */
 (function () {
   const { T, CLIPS, TEXT } = window.PROMO;
+  // Kısa sürüm (timeline-cpu-hook.js): sahne sırası ve ilk karede hazır görüntü (giriş animasyonu yok).
+  const ORDER = window.PROMO.ORDER || ['intro', 'easy', 'medium', 'boss', 'play', 'win'];
+  const HOOK = !!window.PROMO.HOOK;
   const params = new URLSearchParams(location.search);
   const LANG = params.get('lang') || 'en';
   const TX = TEXT[LANG];
@@ -616,7 +619,7 @@
     const im = clipImage(clip, Math.min(t, clip.end - 0.01));
     const ratio = im.naturalWidth ? im.naturalHeight / im.naturalWidth : 1.78;
     const h = w * ratio;
-    const p = easeOutBack(seg(t, clip.start, clip.start + 0.45));
+    const p = HOOK ? 1 : easeOutBack(seg(t, clip.start, clip.start + 0.45));
     const s = lerp(1.4, 1, p);
     const bez = 24;
     c.save();
@@ -642,14 +645,16 @@
     phone(c, clip, t, 540, 1010, 620);
 
     // Boss sağ üstten bakar, Pip sol alttan terler.
-    const peek = easeOutBack(seg(t, T.play[0] + 0.3, T.play[0] + 0.7));
+    const peek = HOOK ? 1 : easeOutBack(seg(t, T.play[0] + 0.3, T.play[0] + 0.7));
     drawSprite(c, 'boss-proud-left', 900 + (1 - peek) * 500, 470, 460);
     const bob = Math.sin(t * 8) * 8;
     drawSprite(c, 'pip-surprised-right', 190 - (1 - peek) * 500, 1990 + bob, 520);
     sweat(c, t, 190, 1990 - 520 * 0.8, 520, 0.6);
 
-    iceCaption(c, TX.play, 380, 250, seg(t, T.play[0] + 0.35, T.play[0] + 0.65), 1, { size: 68, tilt: -0.02 });
-    whiteOut(c, 1 - seg(t, T.play[0], T.play[0] + 0.12));
+    // Kısa sürümde yazı ilk karede tam görünür; sahne beyazdan açılmaz.
+    const cap = HOOK ? 1 : seg(t, T.play[0] + 0.35, T.play[0] + 0.65);
+    iceCaption(c, TX.play, HOOK ? 370 : 380, 250, cap, 1, { size: HOOK ? 72 : 68, tilt: -0.02 });
+    if (!HOOK) whiteOut(c, 1 - seg(t, T.play[0], T.play[0] + 0.12));
     whiteOut(c, seg(t, T.play[1] - 0.12, T.play[1]));
   }
 
@@ -716,12 +721,9 @@
     ctx.filter = 'none';
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, W, H);
-    if (t < T.intro[1]) drawIntro(ctx, t);
-    else if (t < T.easy[1]) drawEasy(ctx, t);
-    else if (t < T.medium[1]) drawMedium(ctx, t);
-    else if (t < T.boss[1]) drawBoss(ctx, t);
-    else if (t < T.play[1]) drawPlay(ctx, t);
-    else if (t < T.win[1]) drawWin(ctx, t);
+    const scenes = { intro: drawIntro, easy: drawEasy, medium: drawMedium, boss: drawBoss, play: drawPlay, win: drawWin };
+    const name = ORDER.find((k) => t < T[k][1]);
+    if (name) scenes[name](ctx, t);
     else window.KIT.drawEndCard(ctx, t, { e0: T.end[0], TX, dancers: DANCERS });
   }
 

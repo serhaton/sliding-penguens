@@ -7,6 +7,9 @@
  */
 (function () {
   const { T, CLIPS, TEXT, LOOKS, FLASHES } = window.PROMO;
+  // Kısa sürüm (timeline-style-hook.js): sahne sırası ve ilk karede hazır görüntü (giriş animasyonu yok).
+  const ORDER = window.PROMO.ORDER || ['hook', 'runway', 'cast', 'wardrobe', 'play'];
+  const HOOK = !!window.PROMO.HOOK;
   const params = new URLSearchParams(location.search);
   const LANG = params.get('lang') || 'en';
   // stores: apple (yalnız App Store, varsayılan) | soon (Google Play yakında) | both (iki mağaza)
@@ -413,7 +416,7 @@
     const ratio = im.naturalWidth ? im.naturalHeight / im.naturalWidth : 1.1;
     const sw = CARD.w;
     const sh = sw * ratio;
-    const p = easeOutBack(seg(t, T.wardrobe[0], T.wardrobe[0] + 0.45));
+    const p = HOOK ? 1 : easeOutBack(seg(t, T.wardrobe[0], T.wardrobe[0] + 0.45));
     const y = CARD.y + (1 - p) * 1300;
     const rot = (1 - p) * 0.12 + Math.sin(t * 1.5) * 0.006;
     const bez = 18;
@@ -448,15 +451,17 @@
     c.restore();
 
     // Telefonun yanından bakan kostümlü penguenler
-    const peek = easeOutBack(seg(t, T.wardrobe[0] + 0.5, T.wardrobe[0] + 0.85));
+    const peek = HOOK ? 1 : easeOutBack(seg(t, T.wardrobe[0] + 0.5, T.wardrobe[0] + 0.85));
     if (peek > 0) {
       const frame = Math.floor(t * 25) % 26;
       drawSprite(c, `look-party-dance-${pad(frame)}`, 110 - (1 - peek) * 300, 1900, 330, { rot: -0.08 });
       drawSprite(c, 'look-royal-proud', 980 + (1 - peek) * 300, 1900, 330, { rot: 0.06, flip: true });
     }
 
-    iceCaption(c, TX.wardrobe, 540, 270, seg(t, T.wardrobe[0] + 0.25, T.wardrobe[0] + 0.55), 1, { size: 72 });
-    whiteOut(c, 1 - seg(t, T.wardrobe[0], T.wardrobe[0] + 0.15));
+    // Kısa sürümde yazı ilk karede tam görünür; sahne beyazdan açılmaz.
+    const cap = HOOK ? 1 : seg(t, T.wardrobe[0] + 0.25, T.wardrobe[0] + 0.55);
+    iceCaption(c, TX.wardrobe, 540, 270, cap, 1, { size: HOOK ? 80 : 72 });
+    if (!HOOK) whiteOut(c, 1 - seg(t, T.wardrobe[0], T.wardrobe[0] + 0.15));
   }
 
   // ───────────────────────────── 5: oynanış ─────────────────────────────
@@ -496,20 +501,13 @@
     ctx.filter = 'none';
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, W, H);
-    if (t < T.hook[1]) {
-      drawHook(ctx, t);
-      snow(ctx, t, 0.6, 40, 5);
-    } else if (t < T.runway[1]) {
-      drawRunway(ctx, t);
-    } else if (t < T.cast[1]) {
-      drawCast(ctx, t);
-    } else if (t < T.wardrobe[1]) {
-      drawWardrobe(ctx, t);
-    } else if (t < T.play[1]) {
-      drawPlay(ctx, t);
-    } else {
-      window.KIT.drawEndCard(ctx, t, { e0: T.end[0], TX, dancers: DANCERS });
-    }
+    const scenes = {
+      hook: (c, k) => { drawHook(c, k); snow(c, k, 0.6, 40, 5); },
+      runway: drawRunway, cast: drawCast, wardrobe: drawWardrobe, play: drawPlay,
+    };
+    const name = ORDER.find((k) => t < T[k][1]);
+    if (name) scenes[name](ctx, t);
+    else window.KIT.drawEndCard(ctx, t, { e0: T.end[0], TX, dancers: DANCERS });
   }
 
   window.render = window.KIT.makeRender(draw);

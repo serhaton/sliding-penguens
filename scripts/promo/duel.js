@@ -10,6 +10,9 @@
   const params = new URLSearchParams(location.search);
   const LANG = params.get('lang') || 'en';
   const TX = TEXT[LANG];
+  // Kısa sürüm (timeline-duel-hook.js): sahne sırası ve ilk karede hazır görüntü (giriş animasyonu yok).
+  const ORDER = window.PROMO.ORDER || ['standoff', 'stare', 'play', 'score'];
+  const HOOK = !!window.PROMO.HOOK;
   const {
     W, H, FPS, ASSETS, clamp, lerp, seg, easeOut, easeIn, easeInOut, easeOutBack, pad, rng,
     image, drawSprite, snow, iceCaption, comicBurst,
@@ -377,7 +380,7 @@
     const im = clipImage(clip, Math.min(t, clip.end - 0.01));
     const ratio = im.naturalWidth ? im.naturalHeight / im.naturalWidth : 1.78;
     const h = w * ratio;
-    const p = easeOutBack(seg(t, clip.start, clip.start + 0.45));
+    const p = HOOK ? 1 : easeOutBack(seg(t, clip.start, clip.start + 0.45));
     const s = lerp(1.5, 1, p);
     const bez = 26;
     c.save();
@@ -404,7 +407,7 @@
     phone(c, clip, t, 540, 1000, 640);
 
     // Tango karşıdan (ters), Pip bu taraftan bakar; hamlelerde heyecanlanırlar.
-    const peek = easeOutBack(seg(t, T.play[0] + 0.3, T.play[0] + 0.7));
+    const peek = HOOK ? 1 : easeOutBack(seg(t, T.play[0] + 0.3, T.play[0] + 0.7));
     const bob = Math.sin(t * 7) * 10;
     const tangoMood = Math.floor((t - T.play[0]) / 1.3) % 2 ? 'surprised' : 'proud';
     const pipMood = Math.floor((t - T.play[0]) / 1.3) % 2 ? 'proud' : 'surprised';
@@ -416,9 +419,13 @@
     cowboy(c, 0, pipMood, 'down', 930, 1990 + (1 - peek) * 500 - bob, 470, { hatTilt: -0.05 });
 
     // Telefonun üstteki boş kısmına (tahtanın üstü) oturur; tepe Tango'ya kalır.
-    iceCaption(c, TX.phone, 560, 640, seg(t, T.play[0] + 0.35, T.play[0] + 0.65), 1, { size: 60 });
-    iceCaption(c, TX.block, 520, 1720, seg(t, T.block, T.block + 0.3), 1, { size: 64, tilt: 0.02 });
-    whiteOut(c, 1 - seg(t, T.play[0], T.play[0] + 0.12));
+    // Kısa sürümde meydan okuyan yazı ilk karede tam görünür; ikinci yazı ve beyazdan açılış yok.
+    const cap = HOOK ? 1 : seg(t, T.play[0] + 0.35, T.play[0] + 0.65);
+    // Kısa sürümde yazı telefonun üstündeki boş ahşaba (sağ üst) çıkar; tahtayı örtmez.
+    if (HOOK) iceCaption(c, TX.phone, 660, 215, cap, 1, { size: 64, tilt: 0.02 });
+    else iceCaption(c, TX.phone, 560, 640, cap, 1, { size: 60 });
+    if (TX.block) iceCaption(c, TX.block, 520, 1720, seg(t, T.block, T.block + 0.3), 1, { size: 64, tilt: 0.02 });
+    if (!HOOK) whiteOut(c, 1 - seg(t, T.play[0], T.play[0] + 0.12));
     whiteOut(c, seg(t, T.play[1] - 0.12, T.play[1]));
   }
 
@@ -553,10 +560,9 @@
     ctx.filter = 'none';
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, W, H);
-    if (t < T.standoff[1]) drawStandoff(ctx, t);
-    else if (t < T.stare[1]) drawStare(ctx, t);
-    else if (t < T.play[1]) drawPlay(ctx, t);
-    else if (t < T.score[1]) drawScore(ctx, t);
+    const scenes = { standoff: drawStandoff, stare: drawStare, play: drawPlay, score: drawScore };
+    const name = ORDER.find((k) => t < T[k][1]);
+    if (name) scenes[name](ctx, t);
     else window.KIT.drawEndCard(ctx, t, { e0: T.end[0], TX, dancers: DANCERS });
   }
 

@@ -5,7 +5,7 @@
 
   Adres parametreleri:
     lang     en | tr
-    video    world (varsayılan) | style | daily | duel | cpu
+    video    world (varsayılan) | style | daily | duel | cpu | *-hook (oyunla açılan kısa sürümler)
     stores   apple | soon | both: kapanıştaki mağaza satırı
     assets   çalışma klasörü (file://…): sprites/, sprites/meta.json, land.js, clips/
 -->
@@ -30,6 +30,11 @@
     daily: ['timeline-daily.js', 'daily.js'],
     duel: ['timeline-duel.js', 'duel.js'],
     cpu: ['timeline-cpu.js', 'cpu.js'],
+    'cpu-hook': ['timeline-cpu-hook.js', 'cpu.js'],
+    'world-hook': ['timeline-world-hook.js', 'scene.js'],
+    'style-hook': ['timeline-style-hook.js', 'style.js'],
+    'daily-hook': ['timeline-daily-hook.js', 'daily.js'],
+    'duel-hook': ['timeline-duel-hook.js', 'duel.js'],
   };
   const files = FILES[new URLSearchParams(location.search).get('video')] || FILES.world;
   for (const f of files) document.write(`<script src="${f}"><\/script>`);

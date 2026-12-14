@@ -7,6 +7,9 @@
  */
 (function () {
   const { T, CLIPS, TEXT } = window.PROMO;
+  // Kısa sürüm (timeline-daily-hook.js): sahne sırası ve ilk karede hazır görüntü (giriş animasyonu yok).
+  const ORDER = window.PROMO.ORDER || ['wake', 'puzzle', 'wheel', 'again', 'streak'];
+  const HOOK = !!window.PROMO.HOOK;
   const params = new URLSearchParams(location.search);
   const LANG = params.get('lang') || 'en';
   // stores: both (App Store ve Google Play, varsayılan) | apple (yalnız App Store)
@@ -331,7 +334,7 @@
     const im = clipImage(clip, Math.min(t, clip.end - 0.01));
     const ratio = im.naturalWidth ? im.naturalHeight / im.naturalWidth : 1;
     const h = w * ratio;
-    const p = easeOutBack(seg(t, clip.start, clip.start + 0.45));
+    const p = HOOK && clip.start === 0 ? 1 : easeOutBack(seg(t, clip.start, clip.start + 0.45));
     const y = y0 + (1 - p) * 1300;
     const bez = 18;
     c.save();
@@ -360,7 +363,7 @@
     const card = screenCard(c, clip, t, 400, 760);
 
     // Piti köşeden terleyerek izler; çözülünce sevinir.
-    const peek = easeOutBack(seg(t, T.puzzle[0] + 0.35, T.puzzle[0] + 0.7));
+    const peek = HOOK ? 1 : easeOutBack(seg(t, T.puzzle[0] + 0.35, T.puzzle[0] + 0.7));
     const P = { x: 190 - (1 - peek) * 400, y: 1960, size: 470 };
     if (t < T.solved) {
       drawSprite(c, 'hero-idle-surprised', P.x, P.y, P.size, { rot: 0.08 + Math.sin(t * 9) * 0.02 });
@@ -376,8 +379,10 @@
     }
     coinBurst(c, t, T.solved + 0.05, 540, card.top + card.h * 0.5, 22, 7);
 
-    iceCaption(c, TX.puzzle, 540, 250, seg(t, T.puzzle[0] + 0.2, T.puzzle[0] + 0.5), 1, { size: 84 });
-    whiteOut(c, 1 - seg(t, T.puzzle[0], T.puzzle[0] + 0.15));
+    // Kısa sürümde yazı ilk karede tam görünür; sahne beyazdan açılmaz.
+    const cap = HOOK ? 1 : seg(t, T.puzzle[0] + 0.2, T.puzzle[0] + 0.5);
+    iceCaption(c, TX.puzzle, 540, 250, cap, 1, { size: HOOK ? 72 : 84 });
+    if (!HOOK) whiteOut(c, 1 - seg(t, T.puzzle[0], T.puzzle[0] + 0.15));
     whiteOut(c, seg(t, T.puzzle[1] - 0.12, T.puzzle[1]));
   }
 
@@ -685,11 +690,9 @@
     ctx.filter = 'none';
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, W, H);
-    if (t < T.wake[1]) drawWake(ctx, t);
-    else if (t < T.puzzle[1]) drawPuzzle(ctx, t);
-    else if (t < T.wheel[1]) drawWheel(ctx, t);
-    else if (t < T.again[1]) drawAgain(ctx, t);
-    else if (t < T.streak[1]) drawStreak(ctx, t);
+    const scenes = { wake: drawWake, puzzle: drawPuzzle, wheel: drawWheel, again: drawAgain, streak: drawStreak };
+    const name = ORDER.find((k) => t < T[k][1]);
+    if (name) scenes[name](ctx, t);
     else window.KIT.drawEndCard(ctx, t, { e0: T.end[0], TX, dancers: DANCERS });
   }
 

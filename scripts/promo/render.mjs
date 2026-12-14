@@ -15,7 +15,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const PORT = 9333;
+// PROMO_PORT: aynı anda birden çok çizim çalışacaksa her birine ayrı port.
+const PORT = Number(process.env.PROMO_PORT || 9333);
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);

@@ -383,6 +383,13 @@ export const en: Translations = {
   'exit.title': 'Leave the game?',
   'exit.stay': 'Keep playing',
   'exit.leave': 'Leave',
+
+  // New version prompt
+  'update.title': 'A new version is out!',
+  'update.body': 'A new version of Pengolo is ready. Update to play the latest.',
+  'update.bodyVersion': 'Pengolo {v} is ready. Update to play the latest.',
+  'update.now': 'Update',
+  'update.later': 'Later',
   'settings.version': 'Version {v}',
   'common.back': 'Back',
   'common.close': 'Close',

@@ -25,6 +25,11 @@ export const links = {
    * "Oyunu puanla" için sırayla denenecek adresler. iOS doğrudan yorum yazma
    * ekranını açar; Android önce Play Store uygulamasını, o yoksa tarayıcıyı dener.
    */
+  /** "Yeni sürüm var" penceresindeki "Güncelle": oyunun mağaza sayfası. */
+  store:
+    Platform.OS === 'android'
+      ? [`market://details?id=${PLAY_PACKAGE}`, PLAY_STORE]
+      : [APP_STORE.replace('https://', 'itms-apps://'), APP_STORE],
   rate:
     Platform.OS === 'android'
       ? [`market://details?id=${PLAY_PACKAGE}`, PLAY_STORE]

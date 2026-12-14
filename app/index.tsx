@@ -19,6 +19,7 @@ import { CoinCounter } from '@/components/hud/CoinCounter';
 import { DailyButton } from '@/components/hud/DailyButton';
 import { ExitConfirm } from '@/components/hud/ExitConfirm';
 import { LoginReward } from '@/components/hud/LoginReward';
+import { UpdatePrompt } from '@/components/hud/UpdatePrompt';
 import { Penguin, PenguinAvatar } from '@/components/penguin';
 import { AppText, BigButton, IconButton, PressableScale, Screen, Wordmark } from '@/components/ui';
 import { antarctica } from '@/data/continents';
@@ -30,7 +31,9 @@ import { useTranslation } from '@/i18n';
 import { ads } from '@/services/ads';
 import { adsConfig } from '@/services/ads.config';
 import { devFlags } from '@/services/devFlags';
+import { track } from '@/services/analytics';
 import { gameCenter } from '@/services/gameCenter';
+import { checkForUpdate, storeUpdate, type PendingUpdate } from '@/services/storeUpdate';
 import { useSettings } from '@/store/settings';
 import { hitTarget, isTablet, radii, s, shadows, spacing, useTheme } from '@/theme';
 
@@ -39,6 +42,8 @@ import { hitTarget, isTablet, radii, s, shadows, spacing, useTheme } from '@/the
  * kuralı: ana ekrana her dönüşte yeniden açılmaz.
  */
 let giftDismissed = false;
+/** Güncelleme kartı bu oturumda gösterildi mi? Ana ekrana her dönüşte yeniden açılmaz. */
+let updateHandled = false;
 
 export default function HomeScreen() {
   const { t } = useTranslation();
@@ -91,6 +96,31 @@ export default function HomeScreen() {
     });
   }, [tourDone, giftShowing, progress.fresh, adsDue]);
 
+  // Mağazada yeni sürüm: hediye kartı ekrandayken ya da ilk açılış karşılamasında
+  // çıkmaz; ikisi üst üste binmez. Zorunlu değil, "Sonra" ile kapanır.
+  const [update, setUpdate] = useState<PendingUpdate | null>(null);
+  const updateAllowed = tourDone && firstRunDone && !progress.fresh && !giftShowing;
+  useEffect(() => {
+    if (!updateAllowed || updateHandled) return;
+    let alive = true;
+    void checkForUpdate().then((found) => {
+      if (!alive || !found || updateHandled) return;
+      updateHandled = true;
+      storeUpdate.markShown(found);
+      track('update_prompt', { action: 'shown' });
+      setUpdate(found);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [updateAllowed]);
+  const updateOpen = update != null;
+  const closeUpdate = (action: 'update' | 'later') => {
+    track('update_prompt', { action });
+    setUpdate(null);
+    if (action === 'update') void storeUpdate.openStore();
+  };
+
   // Android geri tuşu, yalnızca bu ekran öndeyken: açık kartı kapatır (önce hediye,
   // sonra çıkış onayı); kart yoksa oyunu kapatmak yerine çıkış onayını açar.
   const [exitOpen, setExitOpen] = useState(false);
@@ -101,6 +131,8 @@ export default function HomeScreen() {
         if (giftShowing) {
           giftDismissed = true;
           setGiftOpen(false);
+        } else if (updateOpen) {
+          closeUpdate('later');
         } else {
           setExitOpen((open) => !open);
         }
@@ -110,7 +142,7 @@ export default function HomeScreen() {
         subscription.remove();
         setExitOpen(false);
       };
-    }, [giftShowing]),
+    }, [giftShowing, updateOpen]),
   );
 
   // Penguen, başlıkla birlikte orta alana sığacak boyda çizilir. Kareye yakın
@@ -233,6 +265,14 @@ export default function HomeScreen() {
             giftDismissed = true;
             setGiftOpen(false);
           }}
+        />
+      )}
+
+      {update && !giftShowing && (
+        <UpdatePrompt
+          version={update.label}
+          onUpdate={() => closeUpdate('update')}
+          onLater={() => closeUpdate('later')}
         />
       )}
 

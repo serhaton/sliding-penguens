@@ -386,6 +386,13 @@ export const tr = {
   'exit.title': 'Oyundan çıkılsın mı?',
   'exit.stay': 'Oyunda kal',
   'exit.leave': 'Çık',
+
+  // Yeni sürüm penceresi
+  'update.title': 'Yeni sürüm çıktı!',
+  'update.body': 'Pengolo\'nun yeni bir sürümü hazır. Güncelleyip en son hâliyle oyna.',
+  'update.bodyVersion': 'Pengolo {v} hazır. Güncelleyip en son hâliyle oyna.',
+  'update.now': 'Güncelle',
+  'update.later': 'Sonra',
   'settings.version': 'Sürüm {v}',
   'common.back': 'Geri',
   'common.close': 'Kapat',

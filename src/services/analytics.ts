@@ -50,6 +50,8 @@ export interface AnalyticsEvents {
   share: { kind: 'level' | 'duel' | 'app' };
   /** Yıldız kapısına takıldı: sıradaki bölge için yıldız yetmiyor. */
   gate_blocked: { section: string; stars: number; needed: number };
+  /** "Yeni sürüm var" penceresi: gösterildi, Güncelle'ye ya da Sonra'ya basıldı. */
+  update_prompt: { action: 'shown' | 'update' | 'later' };
 }
 
 export type LevelMode = 'adventure' | 'daily';

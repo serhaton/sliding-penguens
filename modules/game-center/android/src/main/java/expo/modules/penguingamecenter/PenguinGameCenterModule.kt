@@ -13,6 +13,8 @@ import com.google.android.gms.games.SnapshotsClient
 import com.google.android.gms.games.snapshot.SnapshotMetadataChange
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.install.model.UpdateAvailability
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.io.File
@@ -94,6 +96,23 @@ class PenguinGameCenterModule : Module() {
     Function("isOtherAudioPlaying") {
       val manager = context?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
       manager?.isMusicActive ?: false
+    }
+
+    // Google Play'de bu cihaza uygun daha yeni bir sürüm var mı? Play Games'le
+    // ilgisi yok (bkz. isOtherAudioPlaying). Uygulama Play'den kurulmadıysa
+    // (emülatöre elle yüklenen APK) Play hata verir; o zaman `null` döner.
+    AsyncFunction("playUpdateInfo") {
+      val ctx = context ?: return@AsyncFunction null
+      try {
+        val info = await(AppUpdateManagerFactory.create(ctx).appUpdateInfo, UPDATE_TIMEOUT_SECONDS)
+        mapOf(
+          "available" to (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE),
+          "versionCode" to info.availableVersionCode(),
+        )
+      } catch (e: Exception) {
+        Log.w(TAG, "playUpdateInfo failed", e)
+        null
+      }
     }
 
     // Sessiz giriş: oyuncu Play Games'e girmişse tamamlanır, pencere açmaz.
@@ -231,6 +250,7 @@ class PenguinGameCenterModule : Module() {
   private companion object {
     const val TIMEOUT_SECONDS = 20L
     const val SIGN_IN_TIMEOUT_SECONDS = 180L
+    const val UPDATE_TIMEOUT_SECONDS = 10L
     const val REQUEST_DASHBOARD = 9041
     const val TAG = "PenguinPlayGames"
   }

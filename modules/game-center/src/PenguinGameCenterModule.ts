@@ -34,6 +34,11 @@ export interface GameCenterNative {
    * yok (bkz. isOtherAudioPlaying). Eski derlemelerde bulunmayabilir.
    */
   shareImageWithText?(fileUrl: string, text: string): Promise<boolean>;
+  /**
+   * Google Play'de bu cihaza uygun daha yeni bir sürüm var mı? Play Games'le ilgisi
+   * yok. Play'den kurulmamış derlemede `null` döner. Eski derlemelerde bulunmayabilir.
+   */
+  playUpdateInfo?(): Promise<{ available: boolean; versionCode: number } | null>;
 }
 
 export default requireOptionalNativeModule<GameCenterNative>('PenguinGameCenter');

@@ -17,4 +17,6 @@ android {
 dependencies {
   // Play Games Services v2: giriş, liderlik tabloları, başarımlar, kayıtlı oyunlar.
   implementation "com.google.android.gms:play-services-games-v2:21.0.0"
+  // Play'de yeni sürüm var mı (açılıştaki "güncelleme var" penceresi için).
+  implementation "com.google.android.play:app-update:2.1.0"
 }

@@ -12,7 +12,6 @@
  * da alttaki düğmeyle geçilir. Ekran nasıl kapanırsa kapansın (atla, bitir,
  * sistemin geri hareketi) tanıtım görülmüş sayılır.
  */
-import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   ScrollView,
@@ -30,6 +29,7 @@ import { AppText, BigButton, PressableScale, Screen } from '@/components/ui';
 import { useTranslation, type TranslationKey } from '@/i18n';
 import { useSettings } from '@/store/settings';
 import { isTablet, s, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 /** Küçük telefonda gösterilen sayfa: hangi düğme, hangi ekran(lar), yandaki notlar. */
 interface PhoneDemo {
@@ -137,7 +137,7 @@ export default function IntroScreen() {
   // sıradaki adımı (ilk açılışta 1. bölüm) tanıtım gittikten sonra başlatsın.
   useEffect(() => markTourDone, [markTourDone]);
 
-  const close = () => router.back();
+  const close = goBack;
 
   const next = () => {
     if (last) close();

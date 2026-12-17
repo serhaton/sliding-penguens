@@ -23,6 +23,7 @@ import { useTranslation } from '@/i18n';
 import { useRewardedReady } from '@/services/ads';
 import { untilTomorrow } from '@/services/clock';
 import { fonts, isTablet, penguinColors, radii, s, shadows, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 /** Durakta bekleyen penguenin boyu. */
 const PENGUIN = s(66);
@@ -58,7 +59,7 @@ export default function DailyHubScreen() {
     <Screen narrow>
       <View style={styles.header}>
         <View style={styles.side}>
-          <IconButton icon="chevron.left" label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon="chevron.left" label={t('common.back')} onPress={goBack} />
         </View>
         <AppText variant="heading" accessibilityRole="header">
           {t('daily.title')}

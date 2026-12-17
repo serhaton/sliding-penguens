@@ -4,7 +4,6 @@
  * kartı. Macera bölümleri (app/level/[id]) ve günlük bulmaca (app/daily) aynı
  * gövdeyi kullanır; ödülün ne olduğunu ve sonra nereye gidileceğini çağıran söyler.
  */
-import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -34,6 +33,7 @@ import { todayKey } from '@/services/clock';
 import { music } from '@/services/music';
 import { useSettings } from '@/store/settings';
 import { radii, s, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 /**
  * `autoplay` (yalnızca geliştirme): virgülle ayrılmış penguen kimlikleri sırayla
@@ -287,7 +287,7 @@ export function LevelPlay({
         stars={session.stars}
         wave={session.wave}
         waves={session.waves}
-        onBack={() => router.back()}
+        onBack={goBack}
       />
 
       <View style={styles.boardArea} onLayout={onLayout}>

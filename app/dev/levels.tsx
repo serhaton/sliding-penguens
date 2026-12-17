@@ -16,6 +16,7 @@ import { waveCount } from '@/engine';
 import { measure } from '@/generator/metrics';
 import { useTranslation } from '@/i18n';
 import { radii, shadows, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 export default function LevelsViewer() {
   const { t } = useTranslation();
@@ -38,7 +39,7 @@ export default function LevelsViewer() {
   return (
     <Screen>
       <View style={styles.header}>
-        <IconButton icon="chevron.left" label={t('common.back')} onPress={() => router.back()} />
+        <IconButton icon="chevron.left" label={t('common.back')} onPress={goBack} />
         <AppText variant="heading">{t('dev.levels')}</AppText>
         <View style={styles.headerSpacer} />
       </View>

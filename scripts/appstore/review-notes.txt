@@ -1,12 +1,10 @@
 Pengolo is a sliding puzzle game. No account, login or server of our own; no setup is needed to review it.
 
-WHAT CHANGED SINCE 1.2.0 (this is 1.3.0)
-- New SDK: Google Analytics for Firebase. It sends anonymous gameplay events (levels, moves, hints, coins, screens). No name, email or typed text; the advertising identifier only if the player allows tracking. Declared in App Privacy and the privacy policy.
-- Daily help allowance: 3 free hints and 5 free undos per day. Then an optional rewarded video or coins. Restart is always free.
-- Star gates: the map is split into areas of 10 levels. To enter the next area the player needs 27 of 30 stars in the previous area (21 of 30 after a multi-wave area). Levels already reached before this update stay open.
-- The penguins on the board wear the player's chosen outfit; share cards show the player's penguin.
-- Levels 21-90 and coin rewards were rebalanced; existing players get a one-time top-up so no one loses coins.
-No new in-app purchases.
+WHAT CHANGED IN 1.3.2
+- Optional update card: when a newer version is on the App Store, the home screen shows a small card ("Update" / "Later"), at most twice per version. It checks Apple's public iTunes lookup address for the current version number; nothing about the player is sent. It never appears when the installed version is the newest, so it will not show during review.
+- Back button fix: when the game is opened from a notification, an in-app event or a link, the back button now returns to the home screen.
+- Store text: Turkish name is now "Pengolo: Penguen Bulmaca Oyunu" ("Penguin Puzzle Game"); keywords updated.
+No new SDKs, permissions or in-app purchases.
 
 1. TESTED ON
 Devices: iPhone 16, iOS 27.2.1; iPad Air (5th generation), iPadOS 27.2.1.
@@ -38,7 +36,7 @@ PERMISSIONS
 Only App Tracking Transparency, asked after level 3, not at launch. If declined, the game works the same. Notifications only if the player turns on the daily reminder. No microphone, camera, location, contacts or photos, and no background modes.
 
 ADS
-Ad loading starts after level 3; requests are limited to content rated G. Rewarded videos are optional and started by the player (extra hint or undo, "x2" on the level-complete card, one extra wheel spin a day). Full-screen ads can appear between adventure levels after level 15, at most once every four levels; never in duels or the daily puzzle. If AdMob returns "no fill", video buttons are hidden and no ad appears.
+Ad loading starts after level 3; requests are limited to content rated G. Rewarded videos are optional and started by the player (extra hint or undo, "x2" on the level-complete card, one extra wheel spin a day). Full-screen ads can appear between adventure levels after level 15, at most once every four levels; never in duels or the daily puzzle. If AdMob returns "no fill", video buttons are hidden and no ad appears. If a rewarded video fails to load, a short note says so and no reward is given.
 
 LUCKY WHEEL
 One free spin a day gives coins or, rarely, an outfit. It cannot be bought.

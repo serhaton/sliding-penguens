@@ -29,6 +29,7 @@ import { buy, restore, useStore } from '@/services/store';
 import { track } from '@/services/analytics';
 import { useSettings } from '@/store/settings';
 import { isTablet, radii, s, shadows, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 const HOUR_MS = 60 * 60 * 1000;
 /** Bilgi notunun ekranda kalma süresi (ms). */
@@ -114,7 +115,7 @@ export default function ShopScreen() {
     <Screen>
       <View style={styles.header}>
         <View style={styles.side}>
-          <IconButton icon="chevron.left" label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon="chevron.left" label={t('common.back')} onPress={goBack} />
         </View>
         <AppText variant="heading" accessibilityRole="header">
           {t('shop.title')}

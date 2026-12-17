@@ -17,6 +17,7 @@ import { adsConfig } from '@/services/ads.config';
 import { devFlags } from '@/services/devFlags';
 import { review } from '@/services/review';
 import { useSettings } from '@/store/settings';
+import { goBack } from '@/services/navigation';
 
 export default function LevelRoute() {
   const { id, auto, autoNext, autoShare, offer } = useLocalSearchParams<{
@@ -34,7 +35,7 @@ export default function LevelRoute() {
   if (!level) {
     return (
       <Screen>
-        <IconButton icon="chevron.left" label={t('common.back')} onPress={() => router.back()} />
+        <IconButton icon="chevron.left" label={t('common.back')} onPress={goBack} />
         <View style={styles.center}>
           <AppText variant="title">{t('level.notFound')}</AppText>
         </View>

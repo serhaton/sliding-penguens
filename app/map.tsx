@@ -17,6 +17,7 @@ import { useTranslation } from '@/i18n';
 import { track } from '@/services/analytics';
 import { haptics } from '@/services/haptics';
 import { radii, s, shadows, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 export default function MapScreen() {
   const { t } = useTranslation();
@@ -37,7 +38,7 @@ export default function MapScreen() {
       <View style={styles.header}>
         {/* Yan sütunlar eşit genişlikte: başlık tam ortada kalır. */}
         <View style={styles.side}>
-          <IconButton icon="chevron.left" label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon="chevron.left" label={t('common.back')} onPress={goBack} />
         </View>
         <View style={styles.title}>
           <AppText variant="heading" accessibilityRole="header">

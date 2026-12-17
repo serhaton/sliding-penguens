@@ -27,6 +27,7 @@ import { useAvatar } from '@/game/useAvatar';
 import { useDaily } from '@/game/useDaily';
 import { useTranslation } from '@/i18n';
 import { radii, s, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 export default function DailyScreen() {
   const { t } = useTranslation();
@@ -53,7 +54,7 @@ export default function DailyScreen() {
   if (solved && wonOn !== today) {
     return (
       <Screen>
-        <IconButton icon="chevron.left" label={t('common.back')} onPress={() => router.back()} />
+        <IconButton icon="chevron.left" label={t('common.back')} onPress={goBack} />
         <View style={styles.center}>
           <Penguin character={avatar.character} costume={avatar.costume} mood="sad" size={s(170)} />
           <AppText variant="title" center>

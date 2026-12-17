@@ -9,7 +9,7 @@
  *   pengolo://dev/characters?who=nar&mood=oops&pose=idle&dir=left&scroll=900
  */
 import { Canvas } from '@shopify/react-native-skia';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 
@@ -22,6 +22,7 @@ import type { CellType, Direction, PenguinColor } from '@/engine/types';
 import { useTranslation } from '@/i18n';
 import { useSettings } from '@/store/settings';
 import { radii, shadows, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 const MOODS: Mood[] = ['happy', 'excited', 'surprised', 'oops', 'sleepy', 'proud', 'sad'];
 const POSES: Pose[] = ['idle', 'slide', 'sleep', 'wave', 'dance'];
@@ -149,7 +150,7 @@ export default function CharactersScene() {
   return (
     <Screen>
       <View style={styles.header}>
-        <IconButton icon="chevron.left" label={t('common.back')} onPress={() => router.back()} />
+        <IconButton icon="chevron.left" label={t('common.back')} onPress={goBack} />
         <AppText variant="heading">{t('dev.characters')}</AppText>
         <View style={styles.headerSpacer} />
       </View>

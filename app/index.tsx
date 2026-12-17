@@ -10,7 +10,7 @@
  *
  * Android'de geri tuşu burada oyunu hemen kapatmaz: önce çıkış onayı sorulur.
  */
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { BackHandler, Platform, StyleSheet, View } from 'react-native';
@@ -99,7 +99,9 @@ export default function HomeScreen() {
   // Mağazada yeni sürüm: hediye kartı ekrandayken ya da ilk açılış karşılamasında
   // çıkmaz; ikisi üst üste binmez. Zorunlu değil, "Sonra" ile kapanır.
   const [update, setUpdate] = useState<PendingUpdate | null>(null);
-  const updateAllowed = tourDone && firstRunDone && !progress.fresh && !giftShowing;
+  // Ana ekran öndeyken: bağlantıyla başka bir ekrana açıldıysa altta görünmeden sayılmasın.
+  const focused = useIsFocused();
+  const updateAllowed = focused && tourDone && firstRunDone && !progress.fresh && !giftShowing;
   useEffect(() => {
     if (!updateAllowed || updateHandled) return;
     let alive = true;

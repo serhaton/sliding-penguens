@@ -8,7 +8,6 @@
  *
  * Etiketler bilerek çevrilmedi: bu ekranı yalnızca geliştirici görür.
  */
-import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -16,6 +15,7 @@ import { AppText, IconButton, PressableScale, Screen } from '@/components/ui';
 import { useWallet, wallet, walletDiagnostics } from '@/economy/wallet';
 import { useTranslation } from '@/i18n';
 import { radii, shadows, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 /** Her sahte işlem için benzersiz kimlik ve bugünün tarihi (düğmeye basılınca hesaplanır). */
 const unique = () => String(Date.now());
@@ -77,7 +77,7 @@ export default function WalletDiagnostics() {
   return (
     <Screen>
       <View style={styles.header}>
-        <IconButton icon="chevron.left" label={t('common.back')} onPress={() => router.back()} />
+        <IconButton icon="chevron.left" label={t('common.back')} onPress={goBack} />
         <AppText variant="heading">{t('dev.wallet')}</AppText>
         <View style={styles.headerSpacer} />
       </View>

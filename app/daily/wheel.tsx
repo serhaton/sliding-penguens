@@ -41,6 +41,7 @@ import { ads, useRewardedReady } from '@/services/ads';
 import { audio } from '@/services/audio';
 import { haptics } from '@/services/haptics';
 import { isTablet, penguinColors, radii, s, shadows, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 /** Çarkın dönme süresi (ms) ve durmadan önce attığı tam tur sayısı. */
 const SPIN_MS = 7000;
@@ -181,7 +182,7 @@ export default function WheelScreen() {
     <Screen>
       <View style={styles.header}>
         <View style={styles.side}>
-          <IconButton icon="chevron.left" label={t('common.back')} disabled={phase === 'spinning'} onPress={() => router.back()} />
+          <IconButton icon="chevron.left" label={t('common.back')} disabled={phase === 'spinning'} onPress={goBack} />
         </View>
         <AppText variant="heading" accessibilityRole="header">
           {t('wheel.title')}

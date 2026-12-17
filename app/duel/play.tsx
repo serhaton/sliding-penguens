@@ -46,6 +46,7 @@ import { withoutScarf } from '@/game/avatar';
 import { useAvatar } from '@/game/useAvatar';
 import { useSettings } from '@/store/settings';
 import { radii, s, shadows, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 const DIFFICULTIES: readonly Difficulty[] = ['easy', 'medium', 'hard'];
 
@@ -221,7 +222,7 @@ function DuelMatch({
   return (
     <Screen>
       <View style={styles.header}>
-        <IconButton icon="chevron.left" label={t('common.back')} onPress={() => router.back()} />
+        <IconButton icon="chevron.left" label={t('common.back')} onPress={goBack} />
         {left !== null && (
           <View style={[styles.moves, shadows.soft(colors.shadow), { backgroundColor: colors.surface }]}>
             <AppText variant="label" color={left <= 6 ? colors.accentDark : colors.text}>

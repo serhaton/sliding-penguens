@@ -23,6 +23,7 @@ import { links, openFirst } from '@/services/links';
 import { shareApp, type ViewHandle } from '@/services/share';
 import { useSettings } from '@/store/settings';
 import { radii, s, shadows, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 /** Beyaz, yuvarlak köşeli ayar kartı. */
 function Card({ children }: { children: ReactNode }) {
@@ -95,7 +96,7 @@ export default function SettingsScreen() {
       {/* "Oyunu paylaş" görseli: ekranın dışında çizilir. */}
       <ShareCard cardRef={shareRef} caption={t('share.appCard')} />
       <View style={styles.header}>
-        <IconButton icon="chevron.left" label={t('common.back')} onPress={() => router.back()} />
+        <IconButton icon="chevron.left" label={t('common.back')} onPress={goBack} />
         <AppText variant="heading" accessibilityRole="header">
           {t('settings.title')}
         </AppText>

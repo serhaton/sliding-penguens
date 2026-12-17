@@ -33,6 +33,7 @@ import { serviceText } from '@/i18n/platform';
 import { gameCenter, useGameCenter } from '@/services/gameCenter';
 import { haptics } from '@/services/haptics';
 import { isTablet, penguinColors, radii, s, shadows, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 export default function ProfileScreen() {
   const { t, language } = useTranslation();
@@ -217,7 +218,7 @@ export default function ProfileScreen() {
     <Screen>
       <View style={styles.header}>
         <View style={styles.side}>
-          <IconButton icon="chevron.left" label={t('common.back')} onPress={() => router.back()} />
+          <IconButton icon="chevron.left" label={t('common.back')} onPress={goBack} />
         </View>
         <AppText variant="heading" accessibilityRole="header">
           {t('profile.title')}

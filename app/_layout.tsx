@@ -27,6 +27,15 @@ import { startStore } from '@/services/store';
 import { useSettings } from '@/store/settings';
 import { motion, useTheme } from '@/theme';
 
+/**
+ * Ana ekran her zaman yığının altında durur: oyun bir bağlantıyla doğrudan bir
+ * ekrana açılsa da (App Store in-app event → Günlük, hatırlatma bildirimi →
+ * bulmaca) geri düğmesi ve Android geri tuşu ana ekrana döner.
+ */
+export const unstable_settings = {
+  anchor: 'index',
+};
+
 /** Açılış animasyonu bitene kadar müzik beklenir (ms). */
 const MUSIC_DELAY_MS = 2600;
 

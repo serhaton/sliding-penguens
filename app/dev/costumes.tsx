@@ -3,7 +3,7 @@
  * üstünde. Yeni bir çizimi denetlemek için.
  *   pengolo://dev/costumes?who=nar&pose=slide
  */
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Penguin, type Pose } from '@/components/penguin';
@@ -12,6 +12,7 @@ import type { CharacterId } from '@/data/characters';
 import { cosmetics } from '@/data/cosmetics';
 import { useTranslation } from '@/i18n';
 import { radii, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 export default function CostumeSheet() {
   const { t } = useTranslation();
@@ -19,7 +20,7 @@ export default function CostumeSheet() {
   const { who = 'piti', pose = 'idle' } = useLocalSearchParams<{ who?: CharacterId; pose?: Pose }>();
   return (
     <Screen>
-      <IconButton icon="chevron.left" label={t('common.back')} onPress={() => router.back()} />
+      <IconButton icon="chevron.left" label={t('common.back')} onPress={goBack} />
       <ScrollView contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
         {cosmetics.map((item) => (
           <View key={item.id} style={[styles.cell, { backgroundColor: colors.surface }]}>

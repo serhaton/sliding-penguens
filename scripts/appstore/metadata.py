@@ -45,6 +45,10 @@ def check(lang, m):
             problems.append(f'{field} {len(value)} > {limit}')
     if ', ' in m.get('keywords', ''):
         problems.append('keywords: virgülden sonra boşluk var')
+    # ABD mağazası es-MX alanını da tarar: o alanın anahtar kelimeleri İngilizce tutulur (2026-12-17).
+    for locale, words in m.get('keywordsByLocale', {}).items():
+        if len(words) > LIMITS['keywords'] or ', ' in words:
+            problems.append(f'keywordsByLocale[{locale}] {len(words)} karakter ya da boşluklu')
     # Ad ve alt başlıktaki kelimeleri anahtar kelimelerde yinelemek yer israfı.
     used = {w.strip(':&,.').lower() for w in (m.get('name', '') + ' ' + m.get('subtitle', '')).split()}
     repeated = [k for k in m.get('keywords', '').lower().split(',') if k in used]
@@ -64,7 +68,8 @@ def upload(version, lang, m):
     for locale in LOCALES[lang]:
         asc('localizations', 'create', '--app', APP, '--version', version, '--platform', 'IOS', '--locale', locale,
             '--if-exists', 'update',
-            '--description', m['description'], '--keywords', m['keywords'],
+            '--description', m['description'],
+            '--keywords', m.get('keywordsByLocale', {}).get(locale, m['keywords']),
             '--promotional-text', m['promotionalText'], '--whats-new', m['whatsNew'],
             '--marketing-url', f'{SITE}/{lang}/index.html', '--support-url', f'{SITE}/{lang}/support.html')
         asc('localizations', 'update', '--app', APP, '--type', 'app-info', '--locale', locale,

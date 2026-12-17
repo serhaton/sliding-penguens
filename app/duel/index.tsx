@@ -18,6 +18,7 @@ import { randomRivalColor } from '@/data/duel';
 import { SERIES_WINS } from '@/game/duel';
 import { useTranslation } from '@/i18n';
 import { isTablet, radii, s, shadows, spacing, useTheme } from '@/theme';
+import { goBack } from '@/services/navigation';
 
 export default function DuelLobbyScreen() {
   const { t } = useTranslation();
@@ -31,7 +32,7 @@ export default function DuelLobbyScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <IconButton icon="chevron.left" label={t('common.back')} onPress={() => router.back()} />
+        <IconButton icon="chevron.left" label={t('common.back')} onPress={goBack} />
         <AppText variant="heading" accessibilityRole="header">
           {t('duel.title')}
         </AppText>

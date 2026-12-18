@@ -67,11 +67,10 @@ describe('uzaklık tahmini', () => {
     expect(relaxedDistance(alone, penguin(alone, 'a'))).toBe(FAR);
   });
 
-  it('simetrik tahtada başlangıç puanı iki takım için de sıfırdır', () => {
+  it('başlangıç puanı iki takım için birbirinin tersidir', () => {
     for (const board of duelBoards.slice(0, 5)) {
       const s = createGame(board);
-      expect(evaluate(s, 0)).toBe(0);
-      expect(evaluate(s, 1)).toBe(0);
+      expect(evaluate(s, 0)).toBeCloseTo(-evaluate(s, 1));
     }
   });
 });

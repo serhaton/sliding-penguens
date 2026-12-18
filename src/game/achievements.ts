@@ -10,7 +10,7 @@ import { economy, type AchievementId } from '@/economy/economy.config';
 import type { TranslationKey } from '@/i18n';
 
 export interface AchievementInput {
-  /** Bölüm kimliği ("1"…"90") → en yüksek yıldız. */
+  /** Bölüm kimliği ("1"…"180") → en yüksek yıldız. */
   stars: Readonly<Record<string, number>>;
   /** Günlük bulmaca serisi. */
   streak: number;
@@ -23,6 +23,8 @@ export interface AchievementInput {
   noUndoWins: number;
   /** Düelloda rakibin pengueninin bizim penguene çarpıp durduğu kez (bu cihazda). */
   duelBlocks: number;
+  /** Çöl koleksiyonundaki bütün kostümlere sahip. */
+  desertWardrobe: boolean;
 }
 
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
@@ -56,6 +58,13 @@ export function earnedAchievements(input: AchievementInput): AchievementId[] {
     'duel-wins-25': input.duelWins >= 25,
     'block-3': input.duelBlocks >= 3,
     'collector-5': input.cosmetics >= 5,
+    // Çöl kıtası: ilk bölüm, üç macera, bütün bölümlerde 3 yıldız, koleksiyon.
+    'desert-arrival': cleared('91'),
+    'quicksand-master': all(91, 120),
+    'wind-master': all(121, 150),
+    'snake-charmer': all(151, 180),
+    'desert-stars': range(91, 180).every((id) => (input.stars[id] ?? 0) >= 3),
+    'desert-wardrobe': input.desertWardrobe,
   };
   return (Object.keys(rules) as AchievementId[]).filter((id) => rules[id]);
 }

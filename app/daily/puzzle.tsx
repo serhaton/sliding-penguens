@@ -21,7 +21,8 @@ import { AppText, BigButton, IconButton, Screen } from '@/components/ui';
 import { economy } from '@/economy/economy.config';
 import { dailyPuzzleKey } from '@/economy/rewards';
 import { useWallet, wallet } from '@/economy/wallet';
-import { dailyPuzzleFor, puzzleStreak } from '@/game/daily';
+import { playerContinent } from '@/game/biome';
+import { DESERT_DAILY_POOL, dailyPuzzleFor, puzzleStreak } from '@/game/daily';
 import { useProgress } from '@/game/progress';
 import { useAvatar } from '@/game/useAvatar';
 import { useDaily } from '@/game/useDaily';
@@ -42,8 +43,14 @@ export default function DailyScreen() {
   const avatar = useAvatar();
   const claims = useWallet().state.dailyClaims;
   // Oyuncunun macerada geldiği yer: henüz görmediği mekanik günlük bulmacada çıkmaz.
-  const reached = useProgress().currentNumber;
-  const level = useMemo(() => dailyPuzzleFor(today, reached), [today, reached]);
+  const progress = useProgress();
+  const reached = progress.currentNumber;
+  // Çöl kıtasına geçen oyuncunun bulmacaları çöl havuzundan gelir (kum, rüzgâr, yılan).
+  const inDesert = playerContinent(progress).biome === 'desert';
+  const level = useMemo(
+    () => dailyPuzzleFor(today, reached, inDesert ? DESERT_DAILY_POOL : undefined),
+    [today, reached, inDesert],
+  );
   const solved = claims.includes(dailyPuzzleKey(today));
   /** Bu ekranda az önce çözülen gün: sonuç kartı dururken "oynadın" ekranına geçilmesin. */
   const [wonOn, setWonOn] = useState<string | null>(null);

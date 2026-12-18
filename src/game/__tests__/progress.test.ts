@@ -1,6 +1,7 @@
 import {
   clampAxis,
   coastline,
+  DESERT_LAND,
   focusCamera,
   insidePolygon,
   mapLayout,
@@ -108,6 +109,20 @@ describe('harita yerleşimi', () => {
   it('her iki düğüm arasında ayak izi vardır', () => {
     expect(layout.trail).toHaveLength(89);
     expect(layout.trail.every((dots) => dots.length > 0)).toBe(true);
+  });
+
+  it('çöl kıtası da 90 düğümü içine alır, düğümler birbirine dokunmaz', () => {
+    const desert = mapLayout(counts, SIZE, DESERT_LAND);
+    const sand = coastline(SIZE, DESERT_LAND);
+    expect(desert.nodes).toHaveLength(90);
+    for (const node of desert.nodes) expect(insidePolygon(node, sand)).toBe(true);
+    for (let i = 0; i < desert.nodes.length; i++) {
+      for (let j = i + 1; j < desert.nodes.length; j++) {
+        const a = desert.nodes[i]!;
+        const b = desert.nodes[j]!;
+        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(76);
+      }
+    }
   });
 
   it('sığmayan haritada hata verir', () => {

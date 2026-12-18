@@ -24,6 +24,8 @@ export interface PlayOptions {
    * rastgele seçilir.
    */
   randomOpening?: number;
+  /** İlk hamleyi yapan takım (verilmezse tahtanın ilk takımı). */
+  starter?: TeamId;
   /** Sonsuz döngüye karşı emniyet (hamle sınırı olmayan tahtalar için). */
   maxMoves?: number;
 }
@@ -31,6 +33,7 @@ export interface PlayOptions {
 /** Tek bir maçı sonuna kadar oynatır. */
 export function playGame(board: LevelDef, rng: Rng, options: PlayOptions): GameRecord {
   let state = createGame(board);
+  if (options.starter !== undefined && options.starter !== state.turn) state = { ...state, turn: options.starter };
   const maxMoves = options.maxMoves ?? 200;
   const opening = options.randomOpening ?? 0;
 
@@ -83,6 +86,47 @@ export function simulateBoard(board: LevelDef, rng: Rng, games: number, options:
     averageMoves: lengths.reduce((sum, n) => sum + n, 0) / games,
     shortestGame: Math.min(...lengths),
     longestGame: Math.max(...lengths),
+    limitRate: records.filter((r) => r.reason !== 'allHome').length / games,
+  };
+}
+
+export interface FairnessStats {
+  games: number;
+  /** Takım 0 (alttaki oyuncu) ve takım 1'in galibiyetleri; maçların yarısını biri, yarısını öteki başlatır. */
+  teamWins: readonly [number, number];
+  draws: number;
+  /** Sonuçlanan maçlarda takım 0'ın payı (0–1): tahtanın bir tarafı kayırıp kayırmadığı. */
+  teamShare: number;
+  /** Sonuçlanan maçlarda ilk oynayanın payı (0–1): başlamanın avantajı. */
+  firstWinShare: number;
+  averageMoves: number;
+  shortestGame: number;
+  /** Hamle sınırına takılan maçların oranı. */
+  limitRate: number;
+}
+
+/**
+ * Simetrik olmayan tahtanın adaleti: `games` maçın yarısını takım 0, yarısını
+ * takım 1 başlatır. Hem tarafların (alt / üst) hem de başlamanın payı ölçülür.
+ */
+export function simulateFairness(board: LevelDef, rng: Rng, games: number, options: PlayOptions): FairnessStats {
+  const records = Array.from({ length: games }, (_, i) => {
+    const starter: TeamId = i % 2 === 0 ? 0 : 1;
+    return { starter, ...playGame(board, rng, { ...options, starter }) };
+  });
+  const wins = (team: TeamId) => records.filter((r) => r.winner === team).length;
+  const teamWins = [wins(0), wins(1)] as const;
+  const decided = teamWins[0] + teamWins[1];
+  const firstWins = records.filter((r) => r.winner === r.starter).length;
+  const lengths = records.map((r) => r.moves);
+  return {
+    games,
+    teamWins,
+    draws: games - decided,
+    teamShare: decided > 0 ? teamWins[0] / decided : 0.5,
+    firstWinShare: decided > 0 ? firstWins / decided : 0.5,
+    averageMoves: lengths.reduce((sum, n) => sum + n, 0) / games,
+    shortestGame: Math.min(...lengths),
     limitRate: records.filter((r) => r.reason !== 'allHome').length / games,
   };
 }

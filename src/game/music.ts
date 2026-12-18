@@ -18,6 +18,16 @@ const REGION_TRACKS: Record<string, MusicTrack> = {
   '3A': 'valley',
   '3B': 'snore',
   '3C': 'dream',
+  // Çöl kıtası
+  '4A': 'dunes',
+  '4B': 'caravan',
+  '4C': 'mirage',
+  '5A': 'breeze',
+  '5B': 'storm',
+  '5C': 'sandstorm',
+  '6A': 'canyon',
+  '6B': 'cobra',
+  '6C': 'lostoasis',
 };
 
 export function musicTrackFor(level: LevelDef): MusicTrack {

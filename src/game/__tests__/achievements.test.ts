@@ -20,6 +20,7 @@ const none: AchievementInput = {
   cosmetics: 0,
   noUndoWins: 0,
   duelBlocks: 0,
+  desertWardrobe: false,
 };
 /** `from`–`to` arası bölümler `stars` yıldızla bitirilmiş. */
 const cleared = (from: number, to: number, stars = 1) =>
@@ -67,15 +68,28 @@ describe('başarımlar', () => {
     expect(earned({ cosmetics: 5 })).toEqual(['collector-5']);
   });
 
+  it('çöl başarımları', () => {
+    expect(earned({ stars: cleared(1, 90) })).not.toContain('desert-arrival');
+    expect(earned({ stars: { '91': 1 } })).toContain('desert-arrival');
+    expect(earned({ stars: cleared(91, 119) })).not.toContain('quicksand-master');
+    expect(earned({ stars: cleared(91, 120) })).toContain('quicksand-master');
+    expect(earned({ stars: cleared(121, 150) })).toContain('wind-master');
+    expect(earned({ stars: cleared(151, 180) })).toContain('snake-charmer');
+    expect(earned({ stars: { ...cleared(91, 180, 3), '130': 2 } })).not.toContain('desert-stars');
+    expect(earned({ stars: cleared(91, 180, 3) })).toContain('desert-stars');
+    expect(earned({ desertWardrobe: true })).toEqual(['desert-wardrobe']);
+  });
+
   it('her başarımın bir kuralı, coin ödülü ve iki dilde adı var', () => {
     const everything = earnedAchievements({
-      stars: cleared(1, 90, 3),
+      stars: cleared(1, 180, 3),
       streak: 30,
       duelWins: 25,
       beatHard: true,
       cosmetics: 5,
       noUndoWins: 10,
       duelBlocks: 3,
+      desertWardrobe: true,
     });
     expect([...everything].sort()).toEqual([...achievementIds].sort());
     for (const id of achievementIds) {

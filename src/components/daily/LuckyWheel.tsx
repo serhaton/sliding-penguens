@@ -15,6 +15,7 @@ import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import { WHEEL_SEGMENTS } from '@/game/wheel';
 import { penguinColors } from '@/theme/colors';
+import { useTheme } from '@/theme';
 
 /** Tasarım alanı: çark 200 birim; üstte ibre için pay. */
 const W = 200;
@@ -34,8 +35,11 @@ export const WHEEL_SEGMENT_ANGLE = (Math.PI * 2) / WHEEL_SEGMENT_COUNT;
 /** Dilim renkleri, çarktaki sırayla: komşular birbirinden iyice ayrışır. */
 const COLORS = ['#3DA5FF', '#FF9A3D', '#3DCB7E', '#FFC21A', '#FF5C7A', '#7A5CFF', '#19C3B1', '#D65CFF'];
 const INK = '#1B2A4A';
-const RIM_COLOR = '#2A3F9E';
-const RIM_DARK = '#1B2A6B';
+/** Çerçeve: buzda lacivert, çölde pişmiş toprak. */
+const RIMS = {
+  ice: { main: '#2A3F9E', dark: '#1B2A6B' },
+  desert: { main: '#C4622D', dark: '#8A3F1C' },
+} as const;
 
 export interface LuckyWheelProps {
   /** Çarkın ekrandaki genişliği (pt). */
@@ -46,6 +50,7 @@ export interface LuckyWheelProps {
 
 export function LuckyWheel({ size, rotation }: LuckyWheelProps) {
   // Işıklar 420 ms'de bir yanıp söner: saat her karede değil, o sıklıkta tıklar.
+  const rim = RIMS[useTheme().biome];
   const clock = useSceneClock(200);
   const font = useFont(require('@expo-google-fonts/nunito/900Black/Nunito_900Black.ttf'), 17);
   const bigFont = useFont(require('@expo-google-fonts/nunito/900Black/Nunito_900Black.ttf'), 21);
@@ -91,8 +96,8 @@ export function LuckyWheel({ size, rotation }: LuckyWheelProps) {
       <Group transform={[{ scale }]}>
         {/* Çerçeve */}
         <Circle cx={CX} cy={CY + 3} r={RIM} color={INK} opacity={0.16} />
-        <Circle cx={CX} cy={CY} r={RIM} color={RIM_DARK} />
-        <Circle cx={CX} cy={CY} r={RIM - 2.5} color={RIM_COLOR} />
+        <Circle cx={CX} cy={CY} r={RIM} color={rim.dark} />
+        <Circle cx={CX} cy={CY} r={RIM - 2.5} color={rim.main} />
 
         {/* Dönen kısım: dilimler ve yazıları */}
         <Group transform={spin} origin={vec(CX, CY)}>

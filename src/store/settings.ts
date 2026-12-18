@@ -11,6 +11,7 @@ import type { LanguagePreference } from '@/i18n/locale';
 import type { GraphicsPreference } from '@/services/graphics';
 import { zustandKvStorage } from '@/services/storage';
 import type { ThemePreference } from '@/theme';
+import type { Biome } from '@/theme/biome';
 
 export interface Counters {
   noUndoWins: number;
@@ -59,6 +60,13 @@ export interface SettingsState {
   gateFreeUntil: number;
   /** "Çarpınca dön" ↻ işaretinin kaç kez gösterildiği; sınırdan sonra gösterilmez. */
   turnCuesShown: number;
+  /**
+   * Oyuncunun bulunduğu kıtanın görünümü (buz / çöl). İlerlemeden türetilir ve
+   * burada saklanır ki uygulama doğru renklerle, titremeden açılsın (bkz. game/biome.ts).
+   */
+  biome: Biome;
+  /** Çöle varış kutlaması gösterildi. */
+  desertWelcomed: boolean;
 
   setLanguage: (language: LanguagePreference) => void;
   setTheme: (theme: ThemePreference) => void;
@@ -77,6 +85,8 @@ export interface SettingsState {
   stampGateFree: (levelNumber: number) => void;
   /** ↻ işareti bir kez daha gösterildi. */
   countTurnCue: () => void;
+  setBiome: (biome: Biome) => void;
+  markDesertWelcomed: () => void;
   /** Bir başarım sayacını bir artırır. */
   bump: (counter: keyof Counters) => void;
 }
@@ -100,6 +110,8 @@ export const useSettings = create<SettingsState>()(
       reminders: false,
       gateFreeUntil: -1,
       turnCuesShown: 0,
+      biome: 'ice',
+      desertWelcomed: false,
 
       setLanguage: (language) => set({ language }),
       setTheme: (theme) => set({ theme }),
@@ -115,13 +127,15 @@ export const useSettings = create<SettingsState>()(
       setReminders: (reminders) => set({ reminders }),
       stampGateFree: (levelNumber) => set((s) => (s.gateFreeUntil >= 0 ? s : { gateFreeUntil: levelNumber })),
       countTurnCue: () => set((s) => ({ turnCuesShown: s.turnCuesShown + 1 })),
+      setBiome: (biome) => set((s) => (s.biome === biome ? s : { biome })),
+      markDesertWelcomed: () => set({ desertWelcomed: true }),
       bump: (counter) => set((s) => ({ counters: { ...s.counters, [counter]: s.counters[counter] + 1 } })),
     }),
     {
       name: 'settings.v1',
       storage: createJSONStorage(() => zustandKvStorage),
       // Yalnızca veriyi sakla; fonksiyonlar her açılışta yeniden kurulur.
-      partialize: ({ language, theme, graphics, music, sfx, haptics, largeSymbols, seenIntros, firstRunDone, tourDone, firstRunAt, counters, duelMatches, reminders, gateFreeUntil, turnCuesShown }) => ({
+      partialize: ({ language, theme, graphics, music, sfx, haptics, largeSymbols, seenIntros, firstRunDone, tourDone, firstRunAt, counters, duelMatches, reminders, gateFreeUntil, turnCuesShown, biome, desertWelcomed }) => ({
         language,
         theme,
         graphics,
@@ -138,6 +152,8 @@ export const useSettings = create<SettingsState>()(
         reminders,
         gateFreeUntil,
         turnCuesShown,
+        biome,
+        desertWelcomed,
       }),
     },
   ),

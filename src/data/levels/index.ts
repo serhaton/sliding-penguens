@@ -1,8 +1,8 @@
 /**
  * Bölüm kataloğu. Ekranlar bölümlere yalnızca buradan ulaşır.
  *
- * Antarktika üç maceradan oluşur; her macera 30 bölüm ve üç bölgedir. Zorluk
- * kuralların kendisinden gelir:
+ * İki kıta, her biri üç macera; her macera 30 bölüm ve üç bölgedir. Zorluk
+ * kuralların kendisinden gelir. Antarktika:
  *
  *   Macera 1 — Buz Kıyısı
  *     1–10   A  sabit yön (kimi önce çekeceğim)
@@ -13,6 +13,15 @@
  *   Macera 3 — Uyuyan Penguen (çarpılınca uyanır; uyurken engeldir)
  *     61–70  A  bir uykucu       71–80  B  çatlakla, iki uykucu    81–90  C  dalgalar
  *
+ * Çöl (bölüm numaraları Antarktika'dan devam eder):
+ *
+ *   Macera 4 — Bataklık Kum (üstüne gelen penguen durur)
+ *     91–100  A  iki penguen     101–110  B  geniş tahta, üç penguen   111–120  C  dalgalar
+ *   Macera 5 — Rüzgâr (karoya giren penguen okun yönüne döner, kaymayı sürdürür)
+ *     121–130 A  iki penguen     131–140  B  kumla, üç penguen         141–150  C  dalgalar
+ *   Macera 6 — Yılan (her hamleden sonra bir hücre ilerleyen engel)
+ *     151–160 A  bir yılan       161–170  B  rüzgârla, iki yılan       171–180  C  dalgalar
+ *
  * Her mekaniğin ilk bölümleri elle yazılmış öğreticidir (handmade.ts), gerisi
  * üreticiden gelir (world*.json; `npm run levels:generate`).
  * Bölüm numaraları burada, sıraya göre verilir.
@@ -20,7 +29,7 @@
 import type { LevelDef, PenguinColor } from '@/engine';
 import type { TranslationKey } from '@/i18n';
 
-import { handmade2A, handmade3A, handmadeA, handmadeB } from './handmade';
+import { handmade2A, handmade3A, handmade4A, handmade5A, handmade6A, handmadeA, handmadeB } from './handmade';
 import w1a from './world1-a.json';
 import w1b from './world1-b.json';
 import w1c from './world1-c.json';
@@ -30,6 +39,15 @@ import w2c from './world2-c.json';
 import w3a from './world3-a.json';
 import w3b from './world3-b.json';
 import w3c from './world3-c.json';
+import w4a from './world4-a.json';
+import w4b from './world4-b.json';
+import w4c from './world4-c.json';
+import w5a from './world5-a.json';
+import w5b from './world5-b.json';
+import w5c from './world5-c.json';
+import w6a from './world6-a.json';
+import w6b from './world6-b.json';
+import w6c from './world6-c.json';
 
 /** Bir maceranın bölgesi: adı, haritadaki rengi ve bölümleri. */
 export interface LevelSection {
@@ -57,6 +75,16 @@ const sections: LevelSection[] = [
   { episode: 3, key: 'A', titleKey: 'map.section3A', color: 'red', intro: 'sleep', levels: [...handmade3A, ...generated(w3a)] },
   { episode: 3, key: 'B', titleKey: 'map.section3B', color: 'purple', levels: generated(w3b) },
   { episode: 3, key: 'C', titleKey: 'map.section3C', color: 'green', levels: generated(w3c) },
+  // --- Çöl ---
+  { episode: 4, key: 'A', titleKey: 'map.section4A', color: 'orange', intro: 'quicksand', levels: [...handmade4A, ...generated(w4a)] },
+  { episode: 4, key: 'B', titleKey: 'map.section4B', color: 'red', levels: generated(w4b) },
+  { episode: 4, key: 'C', titleKey: 'map.section4C', color: 'yellow', levels: generated(w4c) },
+  { episode: 5, key: 'A', titleKey: 'map.section5A', color: 'green', intro: 'wind', levels: [...handmade5A, ...generated(w5a)] },
+  { episode: 5, key: 'B', titleKey: 'map.section5B', color: 'blue', levels: generated(w5b) },
+  { episode: 5, key: 'C', titleKey: 'map.section5C', color: 'orange', levels: generated(w5c) },
+  { episode: 6, key: 'A', titleKey: 'map.section6A', color: 'purple', intro: 'snake', levels: [...handmade6A, ...generated(w6a)] },
+  { episode: 6, key: 'B', titleKey: 'map.section6B', color: 'red', levels: generated(w6b) },
+  { episode: 6, key: 'C', titleKey: 'map.section6C', color: 'green', levels: generated(w6c) },
 ];
 
 /** Sıra numarası verilmiş, tanıtımı işaretlenmiş bölgeler. */
@@ -101,6 +129,11 @@ export const GATE_STAR_RATIO: Readonly<Record<LevelSection['key'], number>> = { 
 /** `key` türündeki `count` bölümlük bir bölgeden çıkmak için gereken yıldız. */
 export function gateStars(key: LevelSection['key'], count: number): number {
   return Math.ceil(count * 3 * GATE_STAR_RATIO[key]);
+}
+
+/** Bölümün bölgesi (macera + A/B/C); bulunamazsa undefined. */
+export function sectionOf(id: string): (LevelSection & { first: number }) | undefined {
+  return levelSections.find((section) => section.levels.some((level) => level.id === id));
 }
 
 export function getLevel(id: string): LevelDef | undefined {

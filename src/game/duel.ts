@@ -22,8 +22,9 @@ export interface DuelSetup {
 
 /**
  * Maçın başlangıç durumu. Motor her zaman ilk takımla başlar; başlayanı
- * değiştirmek için yalnızca sıra çevrilir. Tahtalar 180° simetrik olduğundan
- * bu, iki oyuncunun yer değiştirmesiyle aynıdır ve adaleti bozmaz.
+ * değiştirmek için yalnızca sıra çevrilir. Tahtalar simetrik değildir; iki
+ * başlangıç da ölçülerek seçildikleri için (bkz. generator/duel.ts) kim başlarsa
+ * başlasın iki tarafın şansı %50'ye yakındır.
  */
 export function startDuel(board: LevelDef, starter: TeamId): GameState {
   const state = createGame(board);

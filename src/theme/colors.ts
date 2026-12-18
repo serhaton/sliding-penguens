@@ -1,5 +1,9 @@
 /**
- * Renk paleti — gündüz ve gece.
+ * Renk paleti — gündüz ve gece, her görünüm (buz, çöl) için.
+ *
+ * Alan adları ilk görünümden (buz) kalmadır; çölde aynı alanlar karşılığını
+ * taşır: `snow` havada süzülen kum zerresi, `hill*` kum tepeleri, `aurora*`
+ * güneşin (gece: ufkun) ışıltısı, `land` haritadaki kum.
  *
  * Kural: sakin, açık zeminler + az sayıda canlı vurgu. Ekranlar asla ham hex
  * kullanmaz; her zaman `useTheme().colors` üzerinden okur. Böylece gece teması
@@ -121,5 +125,61 @@ export const nightColors: ThemeColors = {
   sea: '#0E1F42',
   seaShallow: '#17305F',
   land: '#2F4A85',
+  shadow: '#000000',
+};
+
+/** Çöl, gündüz: sıcak kum tonları, kiremit rengi ana eylem, vaha yeşili vurgu. */
+export const desertDayColors: ThemeColors = {
+  bgTop: '#F8CC8A',
+  bgBottom: '#FDF0D6',
+  surface: '#FFFDF7',
+  surfaceSunken: '#F4E2C4',
+  costumeTile: '#FFFDF7',
+  text: '#4A2A12',
+  textMuted: '#987553',
+  primary: '#E8742C',
+  primaryDark: '#BD531A',
+  onPrimary: '#FFFFFF',
+  accent: '#12A594',
+  accentDark: '#0C7F72',
+  onAccent: '#FFFFFF',
+  coin: '#F7B500',
+  auroraGreen: '#FFE9A3',
+  auroraPurple: '#FFB27A',
+  snow: '#FFF6DD',
+  snowEdge: '#E0B26E',
+  hillNear: '#EDB265',
+  hillFar: '#F4CD8C',
+  sea: '#5DB5D6',
+  seaShallow: '#A2DAE8',
+  land: '#F7DEA9',
+  shadow: '#4A2A12',
+};
+
+/** Çöl, gece: mor alacakaranlık, ısıl turuncu ışıltı. */
+export const desertNightColors: ThemeColors = {
+  bgTop: '#1A1232',
+  bgBottom: '#3B2449',
+  surface: '#4B3159',
+  surfaceSunken: '#2D1D3F',
+  costumeTile: '#8A6A4A',
+  text: '#FFF3E0',
+  textMuted: '#C9AAB8',
+  primary: '#FF9447',
+  primaryDark: '#D96E22',
+  onPrimary: '#FFFFFF',
+  accent: '#2CC7B4',
+  accentDark: '#1A9C8C',
+  onAccent: '#FFFFFF',
+  coin: '#FFD45E',
+  auroraGreen: '#FF9E6B',
+  auroraPurple: '#7A5CFF',
+  snow: '#FFE9C2',
+  snowEdge: '#FFE9C200',
+  hillNear: '#5B3B57',
+  hillFar: '#402B52',
+  sea: '#12223F',
+  seaShallow: '#1D3A5F',
+  land: '#6C4B50',
   shadow: '#000000',
 };

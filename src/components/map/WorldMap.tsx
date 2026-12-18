@@ -34,14 +34,14 @@ import type { Costume } from '@/components/penguin/types';
 import { AppText, PressableScale } from '@/components/ui';
 import type { CharacterId } from '@/data/characters';
 import { levelSections } from '@/data/levels';
-import { antarctica } from '@/data/continents';
+import { firstLevelNumber, getContinent, type Continent, type ContinentId } from '@/data/continents';
 import type { PenguinColor } from '@/engine';
 import type { Progress } from '@/game/progress';
 import { useTranslation, type TranslationKey } from '@/i18n';
 import { haptics } from '@/services/haptics';
 import { fonts, penguinColors, radii, s, shadows, spacing, ui, useTheme } from '@/theme';
 
-import { coastline, mapLayout } from './layout';
+import { ANTARCTICA, coastline, DESERT_LAND, mapLayout, type MapLayout, type MapPoint } from './layout';
 import { KeepReadable, MapViewport, type MapCameraTransform } from './MapViewport';
 
 /**
@@ -68,26 +68,62 @@ interface MapNode {
   sectionTitleKey?: TranslationKey;
 }
 
-/** Hazır bölümler, yol sırasıyla. Her bölge (A, B, C) kendi rengini ve adını taşır. */
-export const MAP_NODES: readonly MapNode[] = levelSections.flatMap((section) =>
-  section.levels.map((level, i) => ({
-    id: level.id,
-    number: section.first + i,
-    color: section.color,
-    sectionTitleKey: i === 0 ? section.titleKey : undefined,
-  })),
-);
+/** Bir kıtanın haritası: kıyı çizgisi, düğümleri ve yerleşimi. */
+export interface MapWorld {
+  continent: Continent;
+  shape: readonly MapPoint[];
+  /** Hazır bölümler, yol sırasıyla. Her bölge (A, B, C) kendi rengini ve adını taşır. */
+  nodes: readonly MapNode[];
+  layout: MapLayout;
+  /** Kıtanın ilk bölümünden önceki bölüm sayısı (bölüm numarası − 1 − offset = düğüm sırası). */
+  offset: number;
+}
 
-const EPISODES = antarctica.episodes;
+const SHAPES: Record<ContinentId, readonly MapPoint[]> = { antarctica: ANTARCTICA, desert: DESERT_LAND };
 
-export const LAYOUT = mapLayout(
-  EPISODES.map((episode) => episode.levelCount),
-  CONTINENT,
-);
+function buildWorld(continent: Continent): MapWorld {
+  const worlds = new Set(continent.episodes.map((episode) => episode.id));
+  const nodes = levelSections
+    .filter((section) => worlds.has(section.episode))
+    .flatMap((section) =>
+      section.levels.map((level, i) => ({
+        id: level.id,
+        number: section.first + i,
+        color: section.color,
+        sectionTitleKey: i === 0 ? section.titleKey : undefined,
+      })),
+    );
+  const shape = SHAPES[continent.id];
+  return {
+    continent,
+    shape,
+    nodes,
+    layout: mapLayout(
+      continent.episodes.map((episode) => episode.levelCount),
+      CONTINENT,
+      shape,
+    ),
+    offset: firstLevelNumber(continent) - 1,
+  };
+}
+
+/** Kıtaların haritaları: modül yüklenirken bir kez kurulur. */
+const WORLDS: Record<ContinentId, MapWorld> = {
+  antarctica: buildWorld(getContinent('antarctica')),
+  desert: buildWorld(getContinent('desert')),
+};
+
+export function mapWorld(id: ContinentId): MapWorld {
+  return WORLDS[id];
+}
+
+/** Antarktika'nın düğümleri ve yerleşimi (tanıtımdaki küçük harita bunları kullanır). */
+export const MAP_NODES: readonly MapNode[] = mapWorld('antarctica').nodes;
+export const LAYOUT = mapWorld('antarctica').layout;
 
 /** Kıyı çizgisinden yumuşak, kapalı bir yol: köşeler ara noktalardan geçen eğrilerle yuvarlanır. */
-export function continentPath() {
-  const points = coastline(CONTINENT);
+export function continentPath(shape: readonly MapPoint[] = ANTARCTICA) {
+  const points = coastline(CONTINENT, shape);
   const mid = (i: number) => {
     const a = points[i % points.length]!;
     const b = points[(i + 1) % points.length]!;
@@ -102,7 +138,23 @@ export function continentPath() {
   return builder.close().detach();
 }
 
-/** Okyanustaki buz parçaları (süs). Konum kıta kenarının oranı, boyut pt. */
+/** Çöldeki kum tepeleri (süs): kıtanın içine serpilmiş küçük yaylar. Konum kıta kenarının oranı. */
+const DUNES = [
+  [0.2, 0.2], [0.44, 0.16], [0.7, 0.2], [0.84, 0.34], [0.3, 0.38], [0.58, 0.36], [0.16, 0.52],
+  [0.42, 0.56], [0.72, 0.54], [0.26, 0.68], [0.56, 0.7], [0.5, 0.84], [0.66, 0.8],
+] as const;
+
+function dunesPath() {
+  const builder = Skia.PathBuilder.Make();
+  for (const [fx, fy] of DUNES) {
+    const x = fx * CONTINENT;
+    const y = fy * CONTINENT;
+    builder.moveTo(x - 60, y).quadTo(x - 20, y - 46, x + 14, y - 8).quadTo(x + 40, y - 30, x + 70, y);
+  }
+  return builder.detach();
+}
+
+/** Okyanustaki buz parçaları (çölde kum adacıkları; süs). Konum kıta kenarının oranı, boyut pt. */
 const FLOES = [
   { x: 0.01, y: 0.2, w: 110, h: 40 },
   { x: 0.3, y: 0.06, w: 90, h: 32 },
@@ -114,6 +166,8 @@ const FLOES = [
 ] as const;
 
 export interface WorldMapProps {
+  /** Gösterilen kıta (verilmezse Antarktika). */
+  continent?: ContinentId;
   progress: Progress;
   /** Sıradaki düğümde bekleyen penguen. */
   character?: CharacterId;
@@ -124,13 +178,30 @@ export interface WorldMapProps {
   stayFar?: boolean;
 }
 
-export function WorldMap({ progress, character = 'piti', costume, onOpenLevel, stayFar = false }: WorldMapProps) {
-  const { t } = useTranslation();
-  const { colors, isNight } = useTheme();
-  const land = useMemo(() => continentPath(), []);
+export function WorldMap({ continent = 'antarctica', ...props }: WorldMapProps) {
+  // Harita verisi içteki bileşene özellik olarak geçer: orada değişmez sayılır.
+  return <WorldMapView world={mapWorld(continent)} {...props} />;
+}
 
-  const currentIndex = progress.currentNumber - 1;
-  const here = LAYOUT.nodes[currentIndex] ?? LAYOUT.nodes[0]!;
+function WorldMapView({
+  world,
+  progress,
+  character = 'piti',
+  costume,
+  onOpenLevel,
+  stayFar = false,
+}: Omit<WorldMapProps, 'continent'> & { world: MapWorld }) {
+  const { t } = useTranslation();
+  const { colors, isNight, biome } = useTheme();
+  const { nodes: MAP_NODES, layout: LAYOUT } = world;
+  const EPISODES = world.continent.episodes;
+  const land = useMemo(() => continentPath(world.shape), [world.shape]);
+  const dunes = useMemo(() => (biome === 'desert' ? dunesPath() : null), [biome]);
+
+  // Oyuncunun bu kıtadaki yeri: eksi → henüz gelmedi, düğüm sayısından büyük → kıtayı bitirdi.
+  const currentIndex = progress.currentNumber - 1 - world.offset;
+  const playerHere = currentIndex >= 0 && currentIndex < MAP_NODES.length;
+  const here = LAYOUT.nodes[Math.max(0, Math.min(currentIndex, LAYOUT.nodes.length - 1))]!;
 
   // Bitirilmiş ama 3 yıldızı eksik bölümler, yol sırasıyla: haritadaki yıldız
   // düğmesi sırayla bunlara uçar, varılan düğüm halkayla işaretlenir.
@@ -138,11 +209,15 @@ export function WorldMap({ progress, character = 'piti', costume, onOpenLevel, s
     ({ node }) => progress.statusOf(node.id) === 'done' && progress.starsOf(node.id) < 3,
   );
   const missingKey = missing.map(({ node }) => node.id).join();
+  // Liste her çizimde yeniden kurulur; duraklar kimliklerden türetilir ki içerik
+  // değişmedikçe aynı dizi kalsın.
   const stops = useMemo(
-    () => missing.map(({ i }) => ({ x: OCEAN + LAYOUT.nodes[i]!.x, y: OCEAN + LAYOUT.nodes[i]!.y })),
-    // Liste her çizimde yeniden kurulur; içerik değişmedikçe aynı duraklar kalsın.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [missingKey],
+    () =>
+      (missingKey ? missingKey.split(',') : []).map((id) => {
+        const point = LAYOUT.nodes[MAP_NODES.findIndex((node) => node.id === id)]!;
+        return { x: OCEAN + point.x, y: OCEAN + point.y };
+      }),
+    [missingKey, MAP_NODES, LAYOUT],
   );
   const [spotId, setSpotId] = useState<string | null>(null);
   const onStop = useCallback(
@@ -175,6 +250,9 @@ export function WorldMap({ progress, character = 'piti', costume, onOpenLevel, s
             <Path path={land} color={colors.seaShallow} style="stroke" strokeWidth={56} strokeJoin="round" />
             <Path path={land} color={colors.land} />
             <Group clip={land}>
+              {dunes && (
+                <Path path={dunes} color={colors.hillNear} style="stroke" strokeWidth={10} strokeCap="round" opacity={0.45} />
+              )}
               {EPISODES.map((episode, w) => {
                 const band = LAYOUT.episodes[w]!;
                 return (
@@ -224,7 +302,8 @@ export function WorldMap({ progress, character = 'piti', costume, onOpenLevel, s
       stayFar={stayFar}
       backdrop={backdrop}
       // Sıradaki düğümde bekleyen penguen: harita küçülse de aynı boyda kalır.
-      pin={<Penguin character={character} costume={costume} size={PENGUIN} interactive={false} />}
+      // Oyuncu başka bir kıtadaysa burada penguen beklemez.
+      pin={playerHere ? <Penguin character={character} costume={costume} size={PENGUIN} interactive={false} /> : undefined}
       pinSize={PENGUIN}
       // Penguenin ayakları düğümün üst kenarına basar.
       pinLift={CURRENT_NODE / 2 - 6}

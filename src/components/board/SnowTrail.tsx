@@ -1,5 +1,5 @@
 /**
- * Kaymakta olan penguenin arkasından saçılan kar zerreleri. Her kayma için bir kez
+ * Kaymakta olan penguenin arkasından saçılan zerreler (buzda kar, çölde kum). Her kayma için bir kez
  * kurulur, kendi kendine oynar ve biter. Bütün zerreler tek yol olarak çizilir.
  */
 import { Path, Skia } from '@shopify/react-native-skia';
@@ -16,9 +16,11 @@ export interface SnowTrailProps {
   /** Kaymanın süresi. */
   ms: number;
   cell: number;
+  /** Zerrelerin rengi (verilmezse kar beyazı). */
+  color?: string;
 }
 
-export function SnowTrail({ from, to, ms, cell }: SnowTrailProps) {
+export function SnowTrail({ from, to, ms, cell, color = '#FFFFFF' }: SnowTrailProps) {
   const time = useSharedValue(0);
   const total = ms + LIFE_MS;
 
@@ -58,5 +60,5 @@ export function SnowTrail({ from, to, ms, cell }: SnowTrailProps) {
     return builder.detach();
   });
 
-  return <Path path={path} color="#FFFFFF" opacity={0.95} />;
+  return <Path path={path} color={color} opacity={0.95} />;
 }

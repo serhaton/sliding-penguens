@@ -8,13 +8,16 @@
  */
 import type { LevelDef } from '@/engine';
 import type { TranslationKey } from '@/i18n';
+import type { Biome } from '@/theme/biome';
 
-export type MechanicId = 'turn' | 'waves' | 'cracked' | 'sleep';
+export type MechanicId = 'turn' | 'waves' | 'cracked' | 'sleep' | 'quicksand' | 'wind' | 'snake';
 
 export interface MechanicIntro {
   id: MechanicId;
   /** Kısa başlık (iki üç kelime). Anlatımı animasyon yapar. */
   titleKey: TranslationKey;
+  /** Gösterim tahtasının görünümü (verilmezse buz). */
+  biome?: Biome;
   /** Gösterim tahtası. */
   demo: LevelDef;
   /** Sırayla dokunulacak penguenler. */
@@ -91,6 +94,58 @@ export const mechanics: Record<MechanicId, MechanicIntro> = {
       ],
     },
     script: ['piti', 'nar', 'piti'],
+  },
+
+  // Bataklık kum: Pıtı kuma saplanıp durur, ikinci dokunuşta yuvasına varır.
+  quicksand: {
+    id: 'quicksand',
+    titleKey: 'intro.quicksand',
+    biome: 'desert',
+    demo: {
+      id: 'intro-quicksand',
+      rules: { turnOnBump: true },
+      grid: ['.....', '..:..', '.....'],
+      penguins: [{ id: 'piti', character: 'piti', color: 'blue', dir: 'right', x: 0, y: 1 }],
+      igloos: [{ color: 'blue', x: 4, y: 1 }],
+    },
+    script: ['piti', 'piti'],
+  },
+
+  // Rüzgâr: Pıtı rüzgâr karosunda aşağı döner ve durmadan yuvasına iner.
+  wind: {
+    id: 'wind',
+    titleKey: 'intro.wind',
+    biome: 'desert',
+    demo: {
+      id: 'intro-wind',
+      rules: { turnOnBump: true },
+      grid: ['..v.', '....', '....'],
+      penguins: [{ id: 'piti', character: 'piti', color: 'blue', dir: 'right', x: 0, y: 0 }],
+      igloos: [{ color: 'blue', x: 2, y: 2 }],
+    },
+    script: ['piti'],
+  },
+
+  // Yılan: Pıtı'nın yolunu kesiyor. Nar oynayınca yılan bir adım ilerler, yol açılır.
+  snake: {
+    id: 'snake',
+    titleKey: 'intro.snake',
+    biome: 'desert',
+    demo: {
+      id: 'intro-snake',
+      rules: { turnOnBump: true },
+      grid: ['....', '....', '....'],
+      penguins: [
+        { id: 'piti', character: 'piti', color: 'blue', dir: 'right', x: 0, y: 1 },
+        { id: 'nar', character: 'nar', color: 'red', dir: 'right', x: 0, y: 0 },
+      ],
+      igloos: [
+        { color: 'blue', x: 3, y: 1 },
+        { color: 'red', x: 3, y: 0 },
+      ],
+      snakes: [{ id: 'yilan', x: 2, y: 1, dir: 'down' }],
+    },
+    script: ['nar', 'piti'],
   },
 };
 

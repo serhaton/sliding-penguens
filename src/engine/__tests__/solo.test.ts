@@ -13,7 +13,15 @@ describe('kayma ve çarpma', () => {
     expect(accepted).toBe(true);
     expect(penguin(state, 'a')).toMatchObject({ x: 4, y: 0, status: 'active' });
     expect(events).toEqual([
-      { type: 'slide', penguinId: 'a', dir: 'right', from: { x: 0, y: 0 }, to: { x: 4, y: 0 }, distance: 4 },
+      {
+        type: 'slide',
+        penguinId: 'a',
+        dir: 'right',
+        from: { x: 0, y: 0 },
+        to: { x: 4, y: 0 },
+        distance: 4,
+        path: [{ x: 1, y: 0 }, { x: 2, y: 0 }, { x: 3, y: 0 }, { x: 4, y: 0 }],
+      },
       { type: 'bump', penguinId: 'a', at: { x: 4, y: 0 }, obstacle: { kind: 'wall' } },
     ]);
     expect(state.moveCount).toBe(1);

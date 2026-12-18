@@ -6,6 +6,9 @@
  *   IceBurst — çatlak buz kırılınca saçılan buz parçaları ve su halkası:
  *              buzun gittiği, sesi kapalı oynayana da belli olsun.
  *
+ *   SandPuff — penguen bataklık kuma saplanınca çevresinden kalkan kum.
+ *   Gust     — rüzgâr karosu pengueni çevirince açılan halka.
+ *
  * Her efekt kendi animasyonunu oynar ve biter; tahtadan kaldırılmasını Board
  * zamanlar (EFFECT_MS).
  */
@@ -28,7 +31,19 @@ export const EFFECT_MS = 1000;
 
 export type BoardEffect =
   | { id: number; kind: 'turn'; x: number; y: number }
-  | { id: number; kind: 'crack'; x: number; y: number };
+  | { id: number; kind: 'crack'; x: number; y: number }
+  | { id: number; kind: 'sink'; x: number; y: number }
+  | { id: number; kind: 'gust'; x: number; y: number };
+
+/** Parçaların ve halkanın renkleri (tahta paletinden). */
+export interface EffectTint {
+  shard: string;
+  shardAlt: string;
+  shardEdge: string;
+  wind: string;
+}
+
+const ICE_TINT: EffectTint = { shard: '#FFFFFF', shardAlt: '#CFE8FA', shardEdge: '#8FBFE3', wind: '#4FB6D9' };
 
 /** Efektleri hücre koordinatlarından ekran konumuna yerleştirir. */
 export function BoardEffects({
@@ -36,8 +51,11 @@ export function BoardEffects({
   cell,
   left,
   top,
+  tint = ICE_TINT,
 }: {
   effects: readonly BoardEffect[];
+  /** Renkler (verilmezse buz). */
+  tint?: EffectTint;
   cell: number;
   /** Tahtanın sol üst köşesi (kenar payı dahil). */
   left: number;
@@ -48,11 +66,11 @@ export function BoardEffects({
       {effects.map((e) => {
         const cx = left + (e.x + 0.5) * cell;
         const cy = top + (e.y + 0.5) * cell;
-        return e.kind === 'turn' ? (
-          <TurnCue key={e.id} cx={cx} cy={cy} cell={cell} />
-        ) : (
-          <IceBurst key={e.id} cx={cx} cy={cy} cell={cell} />
-        );
+        if (e.kind === 'turn') return <TurnCue key={e.id} cx={cx} cy={cy} cell={cell} />;
+        if (e.kind === 'gust') return <Burst key={e.id} cx={cx} cy={cy} cell={cell} tint={tint} ring={tint.wind} shards={false} />;
+        // Kuma saplanma: parçalar ayak hizasından, halkasız kalkar.
+        if (e.kind === 'sink') return <Burst key={e.id} cx={cx} cy={cy + cell * 0.25} cell={cell} tint={tint} ring={null} />;
+        return <Burst key={e.id} cx={cx} cy={cy} cell={cell} tint={tint} ring="#FFFFFF" />;
       })}
     </View>
   );
@@ -96,7 +114,22 @@ function TurnCue({ cx, cy, cell }: { cx: number; cy: number; cell: number }) {
 /** Parçaların açıları (derece): tam bir halka değil, biraz düzensiz. */
 const SHARDS = [-80, -25, 20, 70, 130, 190, 245];
 
-function IceBurst({ cx, cy, cell }: { cx: number; cy: number; cell: number }) {
+function Burst({
+  cx,
+  cy,
+  cell,
+  tint,
+  ring: ringColor,
+  shards = true,
+}: {
+  cx: number;
+  cy: number;
+  cell: number;
+  tint: EffectTint;
+  /** Halkanın rengi; null ise halka yok. */
+  ring: string | null;
+  shards?: boolean;
+}) {
   const t = useSharedValue(0);
   const ring = useSharedValue(0);
   useEffect(() => {
@@ -110,16 +143,26 @@ function IceBurst({ cx, cy, cell }: { cx: number; cy: number; cell: number }) {
   }));
   return (
     <>
-      <Animated.View
-        style={[
-          styles.ring,
-          { width: ringSize, height: ringSize, borderRadius: ringSize / 2, left: cx - ringSize / 2, top: cy - ringSize / 2 },
-          ringStyle,
-        ]}
-      />
-      {SHARDS.map((angle, i) => (
-        <Shard key={i} t={t} cx={cx} cy={cy} cell={cell} angle={angle} big={i % 2 === 0} />
-      ))}
+      {ringColor && (
+        <Animated.View
+          style={[
+            styles.ring,
+            {
+              width: ringSize,
+              height: ringSize,
+              borderRadius: ringSize / 2,
+              left: cx - ringSize / 2,
+              top: cy - ringSize / 2,
+              borderColor: ringColor,
+            },
+            ringStyle,
+          ]}
+        />
+      )}
+      {shards &&
+        SHARDS.map((angle, i) => (
+          <Shard key={i} t={t} cx={cx} cy={cy} cell={cell} angle={angle} big={i % 2 === 0} tint={tint} />
+        ))}
     </>
   );
 }
@@ -131,7 +174,9 @@ function Shard({
   cell,
   angle,
   big,
+  tint,
 }: {
+  tint: EffectTint;
   t: SharedValue<number>;
   cx: number;
   cy: number;
@@ -159,7 +204,14 @@ function Shard({
     <Animated.View
       style={[
         styles.shard,
-        { width: size, height: size * 0.7, left: cx - size / 2, top: cy - size * 0.35, backgroundColor: big ? '#FFFFFF' : '#CFE8FA' },
+        {
+          width: size,
+          height: size * 0.7,
+          left: cx - size / 2,
+          top: cy - size * 0.35,
+          backgroundColor: big ? tint.shard : tint.shardAlt,
+          borderColor: tint.shardEdge,
+        },
         style,
       ]}
     />

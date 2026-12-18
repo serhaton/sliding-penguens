@@ -1,0 +1,1851 @@
+[
+  {
+    "id": "141",
+    "grid": [
+      ".....",
+      "..^.v",
+      ".....",
+      "...#.",
+      ".....",
+      ".#..."
+    ],
+    "penguins": [
+      {
+        "id": "nane",
+        "character": "nane",
+        "color": "green",
+        "dir": "up",
+        "x": 4,
+        "y": 5
+      }
+    ],
+    "igloos": [
+      {
+        "color": "yellow",
+        "x": 1,
+        "y": 1
+      },
+      {
+        "color": "red",
+        "x": 3,
+        "y": 1
+      },
+      {
+        "color": "green",
+        "x": 0,
+        "y": 3
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "waves": [
+      [
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "up",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "id": "limon",
+          "character": "limon",
+          "color": "yellow",
+          "dir": "up",
+          "x": 1,
+          "y": 4
+        }
+      ],
+      [
+        {
+          "id": "nane",
+          "character": "nane",
+          "color": "green",
+          "dir": "left",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "limon",
+          "character": "limon",
+          "color": "yellow",
+          "dir": "left",
+          "x": 4,
+          "y": 4
+        }
+      ],
+      [
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "down",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "limon",
+          "character": "limon",
+          "color": "yellow",
+          "dir": "up",
+          "x": 0,
+          "y": 1
+        }
+      ]
+    ],
+    "par": 15,
+    "wavePars": [
+      3,
+      3,
+      4,
+      5
+    ],
+    "waveSolutions": [
+      [
+        "nane",
+        "nane",
+        "nane"
+      ],
+      [
+        "nar",
+        "nar",
+        "limon"
+      ],
+      [
+        "nane",
+        "limon",
+        "nane",
+        "limon"
+      ],
+      [
+        "limon",
+        "limon",
+        "nar",
+        "nar",
+        "limon"
+      ]
+    ]
+  },
+  {
+    "id": "142",
+    "grid": [
+      "....#",
+      "..v>.",
+      ".....",
+      "....#",
+      ".....",
+      ".>..."
+    ],
+    "penguins": [
+      {
+        "id": "erik",
+        "character": "erik",
+        "color": "purple",
+        "dir": "up",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "id": "nane",
+        "character": "nane",
+        "color": "green",
+        "dir": "left",
+        "x": 3,
+        "y": 4
+      }
+    ],
+    "igloos": [
+      {
+        "color": "blue",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "color": "purple",
+        "x": 0,
+        "y": 1
+      },
+      {
+        "color": "green",
+        "x": 1,
+        "y": 4
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "waves": [
+      [
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "left",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "down",
+          "x": 4,
+          "y": 1
+        }
+      ],
+      [
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "left",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "nane",
+          "character": "nane",
+          "color": "green",
+          "dir": "down",
+          "x": 1,
+          "y": 2
+        }
+      ],
+      [
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "left",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "up",
+          "x": 3,
+          "y": 3
+        }
+      ]
+    ],
+    "par": 21,
+    "wavePars": [
+      5,
+      5,
+      5,
+      6
+    ],
+    "waveSolutions": [
+      [
+        "nane",
+        "erik",
+        "erik",
+        "erik",
+        "erik"
+      ],
+      [
+        "erik",
+        "piti",
+        "piti",
+        "erik",
+        "piti"
+      ],
+      [
+        "piti",
+        "piti",
+        "piti",
+        "piti",
+        "nane"
+      ],
+      [
+        "erik",
+        "piti",
+        "piti",
+        "piti",
+        "erik",
+        "piti"
+      ]
+    ]
+  },
+  {
+    "id": "143",
+    "grid": [
+      ".....",
+      ".<...",
+      "....#",
+      "..#..",
+      "..<..",
+      "..>.."
+    ],
+    "penguins": [
+      {
+        "id": "limon",
+        "character": "limon",
+        "color": "yellow",
+        "dir": "left",
+        "x": 1,
+        "y": 5
+      },
+      {
+        "id": "erik",
+        "character": "erik",
+        "color": "purple",
+        "dir": "right",
+        "x": 0,
+        "y": 1
+      }
+    ],
+    "igloos": [
+      {
+        "color": "purple",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "color": "yellow",
+        "x": 2,
+        "y": 2
+      },
+      {
+        "color": "red",
+        "x": 2,
+        "y": 0
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "waves": [
+      [
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "right",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "down",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      [
+        {
+          "id": "limon",
+          "character": "limon",
+          "color": "yellow",
+          "dir": "left",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "up",
+          "x": 1,
+          "y": 5
+        }
+      ],
+      [
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "right",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "down",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      [
+        {
+          "id": "limon",
+          "character": "limon",
+          "color": "yellow",
+          "dir": "left",
+          "x": 1,
+          "y": 5
+        },
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "up",
+          "x": 1,
+          "y": 4
+        }
+      ]
+    ],
+    "par": 27,
+    "wavePars": [
+      5,
+      5,
+      6,
+      5,
+      6
+    ],
+    "waveSolutions": [
+      [
+        "limon",
+        "limon",
+        "limon",
+        "erik",
+        "erik"
+      ],
+      [
+        "erik",
+        "nar",
+        "nar",
+        "erik",
+        "nar"
+      ],
+      [
+        "limon",
+        "erik",
+        "limon",
+        "limon",
+        "erik",
+        "erik"
+      ],
+      [
+        "erik",
+        "nar",
+        "nar",
+        "erik",
+        "nar"
+      ],
+      [
+        "limon",
+        "erik",
+        "limon",
+        "limon",
+        "erik",
+        "erik"
+      ]
+    ]
+  },
+  {
+    "id": "144",
+    "grid": [
+      "......",
+      "......",
+      "......",
+      "...^<v",
+      "...#..",
+      ".#...."
+    ],
+    "penguins": [
+      {
+        "id": "mandi",
+        "character": "mandi",
+        "color": "orange",
+        "dir": "up",
+        "x": 2,
+        "y": 4
+      },
+      {
+        "id": "nane",
+        "character": "nane",
+        "color": "green",
+        "dir": "down",
+        "x": 4,
+        "y": 0
+      }
+    ],
+    "igloos": [
+      {
+        "color": "red",
+        "x": 0,
+        "y": 3
+      },
+      {
+        "color": "green",
+        "x": 3,
+        "y": 2
+      },
+      {
+        "color": "purple",
+        "x": 5,
+        "y": 5
+      },
+      {
+        "color": "orange",
+        "x": 3,
+        "y": 1
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "waves": [
+      [
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "up",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "mandi",
+          "character": "mandi",
+          "color": "orange",
+          "dir": "up",
+          "x": 0,
+          "y": 2
+        }
+      ],
+      [
+        {
+          "id": "nane",
+          "character": "nane",
+          "color": "green",
+          "dir": "down",
+          "x": 5,
+          "y": 2
+        },
+        {
+          "id": "mandi",
+          "character": "mandi",
+          "color": "orange",
+          "dir": "right",
+          "x": 2,
+          "y": 0
+        }
+      ],
+      [
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "right",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "nane",
+          "character": "nane",
+          "color": "green",
+          "dir": "right",
+          "x": 1,
+          "y": 3
+        }
+      ],
+      [
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "down",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": "mandi",
+          "character": "mandi",
+          "color": "orange",
+          "dir": "up",
+          "x": 2,
+          "y": 5
+        }
+      ]
+    ],
+    "par": 29,
+    "wavePars": [
+      4,
+      5,
+      6,
+      6,
+      8
+    ],
+    "waveSolutions": [
+      [
+        "mandi",
+        "mandi",
+        "mandi",
+        "nane"
+      ],
+      [
+        "erik",
+        "mandi",
+        "erik",
+        "erik",
+        "mandi"
+      ],
+      [
+        "mandi",
+        "mandi",
+        "nane",
+        "nane",
+        "nane",
+        "mandi"
+      ],
+      [
+        "erik",
+        "erik",
+        "erik",
+        "erik",
+        "erik",
+        "nane"
+      ],
+      [
+        "erik",
+        "erik",
+        "erik",
+        "mandi",
+        "mandi",
+        "erik",
+        "erik",
+        "mandi"
+      ]
+    ]
+  },
+  {
+    "id": "145",
+    "grid": [
+      "...#..",
+      "......",
+      "v..#.:",
+      ".^....",
+      "......",
+      ":...^."
+    ],
+    "penguins": [
+      {
+        "id": "nane",
+        "character": "nane",
+        "color": "green",
+        "dir": "down",
+        "x": 1,
+        "y": 2
+      },
+      {
+        "id": "limon",
+        "character": "limon",
+        "color": "yellow",
+        "dir": "up",
+        "x": 1,
+        "y": 5
+      }
+    ],
+    "igloos": [
+      {
+        "color": "purple",
+        "x": 2,
+        "y": 5
+      },
+      {
+        "color": "yellow",
+        "x": 0,
+        "y": 4
+      },
+      {
+        "color": "green",
+        "x": 5,
+        "y": 3
+      },
+      {
+        "color": "blue",
+        "x": 4,
+        "y": 2
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "waves": [
+      [
+        {
+          "id": "nane",
+          "character": "nane",
+          "color": "green",
+          "dir": "left",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "down",
+          "x": 1,
+          "y": 1
+        }
+      ],
+      [
+        {
+          "id": "nane",
+          "character": "nane",
+          "color": "green",
+          "dir": "left",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "right",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "down",
+          "x": 4,
+          "y": 1
+        }
+      ],
+      [
+        {
+          "id": "nane",
+          "character": "nane",
+          "color": "green",
+          "dir": "left",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "limon",
+          "character": "limon",
+          "color": "yellow",
+          "dir": "down",
+          "x": 1,
+          "y": 1
+        }
+      ],
+      [
+        {
+          "id": "nane",
+          "character": "nane",
+          "color": "green",
+          "dir": "right",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "right",
+          "x": 3,
+          "y": 4
+        }
+      ]
+    ],
+    "par": 30,
+    "wavePars": [
+      6,
+      5,
+      6,
+      6,
+      7
+    ],
+    "waveSolutions": [
+      [
+        "nane",
+        "nane",
+        "limon",
+        "limon",
+        "limon",
+        "limon"
+      ],
+      [
+        "erik",
+        "nane",
+        "nane",
+        "erik",
+        "erik"
+      ],
+      [
+        "nane",
+        "nane",
+        "nane",
+        "erik",
+        "erik",
+        "piti"
+      ],
+      [
+        "limon",
+        "nane",
+        "nane",
+        "limon",
+        "limon",
+        "limon"
+      ],
+      [
+        "piti",
+        "piti",
+        "nane",
+        "piti",
+        "nane",
+        "nane",
+        "nane"
+      ]
+    ]
+  },
+  {
+    "id": "146",
+    "grid": [
+      ".>....",
+      ":..#..",
+      "...>..",
+      "#.....",
+      "......",
+      ".:>..."
+    ],
+    "penguins": [
+      {
+        "id": "limon",
+        "character": "limon",
+        "color": "yellow",
+        "dir": "left",
+        "x": 1,
+        "y": 2
+      },
+      {
+        "id": "erik",
+        "character": "erik",
+        "color": "purple",
+        "dir": "left",
+        "x": 2,
+        "y": 2
+      }
+    ],
+    "igloos": [
+      {
+        "color": "yellow",
+        "x": 5,
+        "y": 0
+      },
+      {
+        "color": "orange",
+        "x": 0,
+        "y": 4
+      },
+      {
+        "color": "purple",
+        "x": 1,
+        "y": 1
+      },
+      {
+        "color": "blue",
+        "x": 3,
+        "y": 3
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "waves": [
+      [
+        {
+          "id": "limon",
+          "character": "limon",
+          "color": "yellow",
+          "dir": "left",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "left",
+          "x": 4,
+          "y": 4
+        }
+      ],
+      [
+        {
+          "id": "mandi",
+          "character": "mandi",
+          "color": "orange",
+          "dir": "left",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "up",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "limon",
+          "character": "limon",
+          "color": "yellow",
+          "dir": "up",
+          "x": 4,
+          "y": 2
+        }
+      ],
+      [
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "right",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "limon",
+          "character": "limon",
+          "color": "yellow",
+          "dir": "left",
+          "x": 5,
+          "y": 3
+        }
+      ],
+      [
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "left",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "limon",
+          "character": "limon",
+          "color": "yellow",
+          "dir": "left",
+          "x": 2,
+          "y": 2
+        }
+      ]
+    ],
+    "par": 33,
+    "wavePars": [
+      6,
+      7,
+      6,
+      7,
+      7
+    ],
+    "waveSolutions": [
+      [
+        "limon",
+        "erik",
+        "limon",
+        "limon",
+        "limon",
+        "erik"
+      ],
+      [
+        "piti",
+        "piti",
+        "limon",
+        "limon",
+        "limon",
+        "limon",
+        "piti"
+      ],
+      [
+        "mandi",
+        "piti",
+        "piti",
+        "piti",
+        "limon",
+        "limon"
+      ],
+      [
+        "piti",
+        "limon",
+        "piti",
+        "piti",
+        "piti",
+        "limon",
+        "limon"
+      ],
+      [
+        "erik",
+        "erik",
+        "erik",
+        "limon",
+        "limon",
+        "limon",
+        "limon"
+      ]
+    ]
+  },
+  {
+    "id": "147",
+    "grid": [
+      "......",
+      "..<...",
+      "..#...",
+      "...#..",
+      "....><",
+      "...:..",
+      ".^:..#"
+    ],
+    "penguins": [
+      {
+        "id": "piti",
+        "character": "piti",
+        "color": "blue",
+        "dir": "left",
+        "x": 1,
+        "y": 4
+      },
+      {
+        "id": "nane",
+        "character": "nane",
+        "color": "green",
+        "dir": "up",
+        "x": 5,
+        "y": 5
+      }
+    ],
+    "igloos": [
+      {
+        "color": "green",
+        "x": 2,
+        "y": 3
+      },
+      {
+        "color": "red",
+        "x": 4,
+        "y": 1
+      },
+      {
+        "color": "blue",
+        "x": 3,
+        "y": 0
+      },
+      {
+        "color": "purple",
+        "x": 1,
+        "y": 5
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "waves": [
+      [
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "down",
+          "x": 5,
+          "y": 2
+        },
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "up",
+          "x": 0,
+          "y": 2
+        }
+      ],
+      [
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "left",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "nane",
+          "character": "nane",
+          "color": "green",
+          "dir": "down",
+          "x": 5,
+          "y": 1
+        },
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "down",
+          "x": 1,
+          "y": 4
+        }
+      ],
+      [
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "right",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "up",
+          "x": 0,
+          "y": 1
+        }
+      ],
+      [
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "up",
+          "x": 4,
+          "y": 2
+        },
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "down",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "nane",
+          "character": "nane",
+          "color": "green",
+          "dir": "up",
+          "x": 5,
+          "y": 5
+        }
+      ]
+    ],
+    "par": 34,
+    "wavePars": [
+      6,
+      7,
+      7,
+      6,
+      8
+    ],
+    "waveSolutions": [
+      [
+        "nane",
+        "nane",
+        "piti",
+        "piti",
+        "piti",
+        "nane"
+      ],
+      [
+        "erik",
+        "erik",
+        "erik",
+        "erik",
+        "erik",
+        "piti",
+        "piti"
+      ],
+      [
+        "piti",
+        "piti",
+        "piti",
+        "nane",
+        "nane",
+        "nane",
+        "erik"
+      ],
+      [
+        "piti",
+        "piti",
+        "erik",
+        "erik",
+        "piti",
+        "erik"
+      ],
+      [
+        "nar",
+        "piti",
+        "nane",
+        "nane",
+        "piti",
+        "piti",
+        "piti",
+        "nane"
+      ]
+    ]
+  },
+  {
+    "id": "148",
+    "grid": [
+      ".....:",
+      "....#.",
+      "....>.",
+      "^..^..",
+      "......",
+      ".:##..",
+      ">....."
+    ],
+    "penguins": [
+      {
+        "id": "nane",
+        "character": "nane",
+        "color": "green",
+        "dir": "right",
+        "x": 2,
+        "y": 1
+      },
+      {
+        "id": "piti",
+        "character": "piti",
+        "color": "blue",
+        "dir": "down",
+        "x": 3,
+        "y": 2
+      }
+    ],
+    "igloos": [
+      {
+        "color": "orange",
+        "x": 0,
+        "y": 4
+      },
+      {
+        "color": "green",
+        "x": 2,
+        "y": 2
+      },
+      {
+        "color": "blue",
+        "x": 1,
+        "y": 6
+      },
+      {
+        "color": "red",
+        "x": 4,
+        "y": 0
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "waves": [
+      [
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "up",
+          "x": 2,
+          "y": 4
+        },
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "down",
+          "x": 0,
+          "y": 5
+        },
+        {
+          "id": "nane",
+          "character": "nane",
+          "color": "green",
+          "dir": "up",
+          "x": 1,
+          "y": 0
+        }
+      ],
+      [
+        {
+          "id": "nane",
+          "character": "nane",
+          "color": "green",
+          "dir": "right",
+          "x": 1,
+          "y": 1
+        },
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "right",
+          "x": 2,
+          "y": 1
+        }
+      ],
+      [
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "up",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "mandi",
+          "character": "mandi",
+          "color": "orange",
+          "dir": "up",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "right",
+          "x": 4,
+          "y": 5
+        }
+      ],
+      [
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "up",
+          "x": 4,
+          "y": 5
+        },
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "right",
+          "x": 4,
+          "y": 4
+        }
+      ]
+    ],
+    "par": 36,
+    "wavePars": [
+      7,
+      7,
+      7,
+      8,
+      7
+    ],
+    "waveSolutions": [
+      [
+        "nane",
+        "piti",
+        "nane",
+        "nane",
+        "piti",
+        "piti",
+        "piti"
+      ],
+      [
+        "nar",
+        "nar",
+        "piti",
+        "nane",
+        "nane",
+        "nar",
+        "nane"
+      ],
+      [
+        "piti",
+        "nane",
+        "nane",
+        "piti",
+        "piti",
+        "piti",
+        "piti"
+      ],
+      [
+        "nar",
+        "nar",
+        "mandi",
+        "piti",
+        "mandi",
+        "mandi",
+        "piti",
+        "piti"
+      ],
+      [
+        "piti",
+        "nar",
+        "nar",
+        "nar",
+        "nar",
+        "piti",
+        "piti"
+      ]
+    ]
+  },
+  {
+    "id": "149",
+    "grid": [
+      ".>....",
+      "......",
+      "..v.##",
+      "..:.::",
+      ".....<",
+      "..v...",
+      "....#."
+    ],
+    "penguins": [
+      {
+        "id": "mandi",
+        "character": "mandi",
+        "color": "orange",
+        "dir": "right",
+        "x": 1,
+        "y": 2
+      },
+      {
+        "id": "nar",
+        "character": "nar",
+        "color": "red",
+        "dir": "left",
+        "x": 5,
+        "y": 5
+      }
+    ],
+    "igloos": [
+      {
+        "color": "orange",
+        "x": 0,
+        "y": 6
+      },
+      {
+        "color": "red",
+        "x": 0,
+        "y": 1
+      },
+      {
+        "color": "blue",
+        "x": 3,
+        "y": 2
+      },
+      {
+        "color": "yellow",
+        "x": 2,
+        "y": 0
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "waves": [
+      [
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "down",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "mandi",
+          "character": "mandi",
+          "color": "orange",
+          "dir": "down",
+          "x": 3,
+          "y": 3
+        },
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "left",
+          "x": 1,
+          "y": 3
+        }
+      ],
+      [
+        {
+          "id": "mandi",
+          "character": "mandi",
+          "color": "orange",
+          "dir": "up",
+          "x": 5,
+          "y": 5
+        },
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "down",
+          "x": 2,
+          "y": 1
+        }
+      ],
+      [
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "left",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "mandi",
+          "character": "mandi",
+          "color": "orange",
+          "dir": "up",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "limon",
+          "character": "limon",
+          "color": "yellow",
+          "dir": "up",
+          "x": 5,
+          "y": 6
+        }
+      ],
+      [
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "down",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "up",
+          "x": 3,
+          "y": 6
+        },
+        {
+          "id": "mandi",
+          "character": "mandi",
+          "color": "orange",
+          "dir": "right",
+          "x": 1,
+          "y": 5
+        }
+      ]
+    ],
+    "par": 36,
+    "wavePars": [
+      6,
+      8,
+      8,
+      7,
+      7
+    ],
+    "waveSolutions": [
+      [
+        "mandi",
+        "mandi",
+        "nar",
+        "mandi",
+        "nar",
+        "nar"
+      ],
+      [
+        "piti",
+        "mandi",
+        "mandi",
+        "piti",
+        "piti",
+        "mandi",
+        "nar",
+        "nar"
+      ],
+      [
+        "mandi",
+        "mandi",
+        "mandi",
+        "nar",
+        "mandi",
+        "mandi",
+        "nar",
+        "nar"
+      ],
+      [
+        "mandi",
+        "nar",
+        "mandi",
+        "mandi",
+        "limon",
+        "nar",
+        "limon"
+      ],
+      [
+        "nar",
+        "piti",
+        "mandi",
+        "nar",
+        "nar",
+        "nar",
+        "mandi"
+      ]
+    ]
+  },
+  {
+    "id": "150",
+    "grid": [
+      "...:..",
+      "...:..",
+      ".<..#.",
+      "...<..",
+      "..<...",
+      ".#...:",
+      ".#....",
+      "...>.<"
+    ],
+    "penguins": [
+      {
+        "id": "piti",
+        "character": "piti",
+        "color": "blue",
+        "dir": "down",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "id": "erik",
+        "character": "erik",
+        "color": "purple",
+        "dir": "left",
+        "x": 2,
+        "y": 2
+      }
+    ],
+    "igloos": [
+      {
+        "color": "purple",
+        "x": 4,
+        "y": 1
+      },
+      {
+        "color": "orange",
+        "x": 1,
+        "y": 7
+      },
+      {
+        "color": "red",
+        "x": 2,
+        "y": 5
+      },
+      {
+        "color": "yellow",
+        "x": 2,
+        "y": 3
+      },
+      {
+        "color": "blue",
+        "x": 0,
+        "y": 5
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "waves": [
+      [
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "down",
+          "x": 3,
+          "y": 4
+        },
+        {
+          "id": "mandi",
+          "character": "mandi",
+          "color": "orange",
+          "dir": "right",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      [
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "down",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "left",
+          "x": 3,
+          "y": 2
+        },
+        {
+          "id": "limon",
+          "character": "limon",
+          "color": "yellow",
+          "dir": "up",
+          "x": 3,
+          "y": 6
+        }
+      ],
+      [
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "down",
+          "x": 3,
+          "y": 5
+        },
+        {
+          "id": "mandi",
+          "character": "mandi",
+          "color": "orange",
+          "dir": "right",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      [
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "up",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "left",
+          "x": 1,
+          "y": 3
+        },
+        {
+          "id": "mandi",
+          "character": "mandi",
+          "color": "orange",
+          "dir": "right",
+          "x": 1,
+          "y": 0
+        }
+      ],
+      [
+        {
+          "id": "piti",
+          "character": "piti",
+          "color": "blue",
+          "dir": "down",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "nar",
+          "character": "nar",
+          "color": "red",
+          "dir": "right",
+          "x": 5,
+          "y": 4
+        },
+        {
+          "id": "erik",
+          "character": "erik",
+          "color": "purple",
+          "dir": "left",
+          "x": 3,
+          "y": 2
+        }
+      ]
+    ],
+    "par": 46,
+    "wavePars": [
+      5,
+      7,
+      6,
+      7,
+      11,
+      10
+    ],
+    "waveSolutions": [
+      [
+        "erik",
+        "erik",
+        "erik",
+        "piti",
+        "erik"
+      ],
+      [
+        "mandi",
+        "mandi",
+        "mandi",
+        "nar",
+        "nar",
+        "nar",
+        "mandi"
+      ],
+      [
+        "erik",
+        "erik",
+        "erik",
+        "piti",
+        "erik",
+        "limon"
+      ],
+      [
+        "mandi",
+        "mandi",
+        "mandi",
+        "nar",
+        "nar",
+        "nar",
+        "mandi"
+      ],
+      [
+        "nar",
+        "erik",
+        "erik",
+        "mandi",
+        "mandi",
+        "erik",
+        "erik",
+        "erik",
+        "mandi",
+        "mandi",
+        "mandi"
+      ],
+      [
+        "nar",
+        "nar",
+        "nar",
+        "nar",
+        "nar",
+        "erik",
+        "erik",
+        "erik",
+        "piti",
+        "erik"
+      ]
+    ]
+  }
+]

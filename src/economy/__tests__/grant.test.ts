@@ -20,7 +20,10 @@ describe('1.3.0 ödülleri', () => {
     expect(economy.dailyPuzzle).toBeLessThanOrEqual(EARN_TABLE_1_2.dailyPuzzle);
     economy.loginStreak.forEach((coins, i) => expect(coins).toBeLessThanOrEqual(EARN_TABLE_1_2.loginStreak[i]!));
     for (const [id, coins] of Object.entries(economy.achievements)) {
-      expect(coins).toBeLessThanOrEqual(EARN_TABLE_1_2.achievements[id]!);
+      // 1.2'den sonra eklenen başarımlar (çöl) eski tabloda yok: o sürümde kazanılmış olamazlar.
+      const before = EARN_TABLE_1_2.achievements[id];
+      if (before === undefined) continue;
+      expect(coins).toBeLessThanOrEqual(before);
     }
     for (const [id, coins] of Object.entries(economy.duel.cpuFirstWin)) {
       expect(coins).toBeLessThanOrEqual(EARN_TABLE_1_2.duel.cpuFirstWin[id]!);

@@ -29,9 +29,21 @@ export const ANTARCTICA: readonly MapPoint[] = [
   [11, 14],
 ].map(([x, y]) => ({ x: x!, y: y! }));
 
-/** Kıyı çizgisi, kenarı `size` olan kareye ölçeklenmiş. */
-export function coastline(size: number): MapPoint[] {
-  return ANTARCTICA.map((p) => ({ x: (p.x / 100) * size, y: (p.y / 100) * size }));
+/**
+ * Çöl kıtasının kıyı çizgisi (aynı ölçüde, saat yönünde): kuzeyi geniş bir kum
+ * denizi, güneye doğru daralan bir burun; doğuda körfez, batıda koy.
+ */
+export const DESERT_LAND: readonly MapPoint[] = [
+  [10, 14], [20, 8], [32, 6], [44, 9], [52, 5], [62, 7], [72, 6], [82, 10],
+  [90, 16], [94, 24], [91, 31], [95, 38], [97, 46], [92, 52], [88, 58], [90, 66],
+  [84, 72], [78, 70], [74, 76], [72, 84], [66, 90], [58, 94], [50, 92], [44, 86],
+  [40, 78], [34, 74], [26, 76], [18, 72], [12, 64], [8, 56], [10, 48], [5, 40],
+  [4, 30], [7, 22],
+].map(([x, y]) => ({ x: x!, y: y! }));
+
+/** Kıyı çizgisi, kenarı `size` olan kareye ölçeklenmiş. `shape` verilmezse Antarktika. */
+export function coastline(size: number, shape: readonly MapPoint[] = ANTARCTICA): MapPoint[] {
+  return shape.map((p) => ({ x: (p.x / 100) * size, y: (p.y / 100) * size }));
 }
 
 /** Nokta çokgenin içinde mi? (ışın atma yöntemi) */
@@ -89,8 +101,13 @@ const WAVE = 20;
 /** İki düğüm arasındaki ayak izi sayısı. */
 const DOTS = 2;
 
-function tryLayout(counts: readonly number[], size: number, rowStep: number): MapLayout | null {
-  const coast = coastline(size);
+function tryLayout(
+  counts: readonly number[],
+  size: number,
+  rowStep: number,
+  shape: readonly MapPoint[],
+): MapLayout | null {
+  const coast = coastline(size, shape);
   const minY = Math.min(...coast.map((p) => p.y));
   const maxY = Math.max(...coast.map((p) => p.y));
 
@@ -163,9 +180,13 @@ function tryLayout(counts: readonly number[], size: number, rowStep: number): Ma
  * Düğümleri kıtaya yerleştirir. `counts`: her episode'daki bölüm sayısı.
  * Kıta bu kadar düğümü alamayacak kadar küçükse hata fırlatır (bkz. testler).
  */
-export function mapLayout(counts: readonly number[], size: number): MapLayout {
+export function mapLayout(
+  counts: readonly number[],
+  size: number,
+  shape: readonly MapPoint[] = ANTARCTICA,
+): MapLayout {
   for (let rowStep = ROW_STEP_MAX; rowStep >= ROW_STEP_MIN; rowStep -= 4) {
-    const layout = tryLayout(counts, size, rowStep);
+    const layout = tryLayout(counts, size, rowStep, shape);
     if (layout) return layout;
   }
   throw new Error(`Harita ${counts.join('+')} düğümü ${size} pt kıtaya sığdıramıyor`);

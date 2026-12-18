@@ -9,6 +9,9 @@
  * (Galaxy A21'de %64; bkz. services/graphics.ts).
  *
  * Kar yalnızca ekran odaktayken düşer; hafif grafik modunda taneler sabit durur.
+ *
+ * Çölde aynı sahne kuma döner: tepeler sivri sırtlı kum tepeleri olur, gökte güneş
+ * (gece ay) durur, taneler de düşmek yerine rüzgârla yana savrulan kum zerreleridir.
  */
 import { Canvas, Circle, Group, LinearGradient, Path, RadialGradient, Rect, Skia, vec } from '@shopify/react-native-skia';
 import { memo, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -51,7 +54,8 @@ const SWAY_STEPS = 16;
 const SWAY_INPUT = Array.from({ length: SWAY_STEPS + 1 }, (_, i) => i / SWAY_STEPS);
 
 export function SnowBackground({ flakeCount = 36 }: { flakeCount?: number }) {
-  const { colors, isNight } = useTheme();
+  const { colors, isNight, biome } = useTheme();
+  const desert = biome === 'desert';
   const { width, height } = useWindowDimensions();
   const focused = useContext(SceneFocus);
   const light = useLightGraphics();
@@ -59,6 +63,29 @@ export function SnowBackground({ flakeCount = 36 }: { flakeCount?: number }) {
 
   // Tepeler sabit; yalnızca ekran boyutu değişince yeniden kurulur.
   const { farHill, nearHill } = useMemo(() => {
+    if (desert) {
+      // Kum tepeleri: yumuşak yükselir, sırtta kırılıp rüzgâr altına dik iner.
+      const farDune = Skia.PathBuilder.Make()
+        .moveTo(0, height * 0.8)
+        .quadTo(width * 0.2, height * 0.7, width * 0.38, height * 0.67)
+        .quadTo(width * 0.5, height * 0.76, width * 0.62, height * 0.78)
+        .quadTo(width * 0.8, height * 0.7, width * 0.9, height * 0.69)
+        .quadTo(width * 0.96, height * 0.74, width, height * 0.76)
+        .lineTo(width, height)
+        .lineTo(0, height)
+        .close()
+        .detach();
+      const nearDune = Skia.PathBuilder.Make()
+        .moveTo(0, height * 0.86)
+        .quadTo(width * 0.08, height * 0.9, width * 0.2, height * 0.91)
+        .quadTo(width * 0.48, height * 0.86, width * 0.68, height * 0.82)
+        .quadTo(width * 0.84, height * 0.9, width, height * 0.92)
+        .lineTo(width, height)
+        .lineTo(0, height)
+        .close()
+        .detach();
+      return { farHill: farDune, nearHill: nearDune };
+    }
     const far = Skia.PathBuilder.Make()
       .moveTo(0, height * 0.78)
       .quadTo(width * 0.3, height * 0.66, width * 0.62, height * 0.76)
@@ -76,7 +103,7 @@ export function SnowBackground({ flakeCount = 36 }: { flakeCount?: number }) {
       .close()
       .detach();
     return { farHill: far, nearHill: near };
-  }, [width, height]);
+  }, [width, height, desert]);
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -103,6 +130,17 @@ export function SnowBackground({ flakeCount = 36 }: { flakeCount?: number }) {
           </Circle>
         </Group>
 
+        {/* Çölün güneşi (gece: ay): sağ üstte küçük, düz bir daire. */}
+        {desert && (
+          <Circle
+            cx={width * 0.8}
+            cy={height * 0.16}
+            r={width * 0.085}
+            color={isNight ? colors.snow : '#FFF3C4'}
+            opacity={isNight ? 0.85 : 0.9}
+          />
+        )}
+
         <Path path={farHill} color={colors.hillFar} />
         <Path path={nearHill} color={colors.hillNear} />
       </Canvas>
@@ -114,6 +152,7 @@ export function SnowBackground({ flakeCount = 36 }: { flakeCount?: number }) {
           width={width}
           height={height}
           falling={focused && !light}
+          drift={desert}
           // İnce mavi kenar: gündüz zemininde de seçilir.
           color={colors.snow}
           edge={colors.snowEdge}
@@ -129,6 +168,7 @@ const SnowFlake = memo(function SnowFlake({
   width,
   height,
   falling,
+  drift = false,
   color,
   edge,
   opacity,
@@ -137,6 +177,8 @@ const SnowFlake = memo(function SnowFlake({
   width: number;
   height: number;
   falling: boolean;
+  /** Çöl: tane düşmez, rüzgârla soldan sağa savrulur. */
+  drift?: boolean;
   color: string;
   edge: string;
   opacity: number;
@@ -169,7 +211,26 @@ const SnowFlake = memo(function SnowFlake({
   }, [falling, flake.period, progress]);
 
   const transform = useMemo(
-    () => [
+    () =>
+      drift
+        ? [
+            // Yatay konumun başlangıcı `left`; buradaki kayma onu ekranın bir ucundan ötekine taşır.
+            {
+              translateX: progress.interpolate({
+                inputRange: [0, 1],
+                outputRange: [-flake.x * width - 10, (1 - flake.x) * width + 10],
+              }),
+            },
+            {
+              translateY: progress.interpolate({
+                inputRange: SWAY_INPUT,
+                outputRange: SWAY_INPUT.map(
+                  (p) => height * (0.3 + flake.phase * 0.65) + Math.sin(p * Math.PI * 4 + flake.x * 10) * flake.sway,
+                ),
+              }),
+            },
+          ]
+        : [
       { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-10, height + 10] }) },
       {
         translateX: progress.interpolate({
@@ -178,10 +239,11 @@ const SnowFlake = memo(function SnowFlake({
         }),
       },
     ],
-    [progress, height, flake.phase, flake.sway],
+    [progress, width, height, drift, flake.x, flake.phase, flake.sway],
   );
 
-  const size = flake.radius * 2;
+  // Kum zerresi kar tanesinden küçüktür.
+  const size = flake.radius * (drift ? 1.2 : 2);
   return (
     <Animated.View
       style={[

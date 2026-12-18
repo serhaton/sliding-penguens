@@ -18,6 +18,7 @@ import type {
   PenguinColor,
   PenguinStatus,
   Rules,
+  Snake,
   TeamId,
 } from './types';
 
@@ -39,6 +40,8 @@ interface SerializedState {
   n: [number, number, number, number, number];
   /** [iglooMatch, moveLimit, secondPlayerExtraMove, turnOnBump] */
   r: [Rules['iglooMatch'], number | null, 0 | 1, (0 | 1)?];
+  /** Yılanlar: [id, x, y, dir]. Yılansız tahtalarda (ve eski kayıtlarda) yok. */
+  s?: [id: string, x: number, y: number, dir: Direction][];
   /** [winner, reason, homeCounts] ya da null */
   o: [TeamId | null, GameOverReason, Record<TeamId, number>] | null;
 }
@@ -63,6 +66,7 @@ export function serialize(state: GameState): string {
       ? [state.result.winner, state.result.reason, { ...state.result.homeCounts }]
       : null,
   };
+  if (state.snakes.length > 0) data.s = state.snakes.map((k) => [k.id, k.x, k.y, k.dir]);
   return JSON.stringify(data);
 }
 
@@ -80,6 +84,7 @@ export function deserialize(text: string): GameState {
   const igloos: Igloo[] = data.g.map(([id, x, y, color, team, capacity, occupants]) => ({
     id, x, y, color, team, capacity, occupants,
   }));
+  const snakes: Snake[] = (data.s ?? []).map(([id, x, y, dir]) => ({ id, x, y, dir }));
   const [turn, turnNumber, movesLeftInTurn, moveCount, consecutivePasses] = data.n;
   const result: GameResult | null = data.o
     ? { winner: data.o[0], reason: data.o[1], homeCounts: data.o[2] }
@@ -95,6 +100,7 @@ export function deserialize(text: string): GameState {
     }),
     penguins,
     igloos,
+    snakes,
     teams: data.t,
     turn,
     turnNumber,
@@ -130,6 +136,10 @@ export function stateKey(state: GameState): string {
   });
   key += '|';
   for (const g of state.igloos) key += g.occupants;
+  if (state.snakes.length > 0) {
+    key += '|';
+    for (const k of state.snakes) key += `${k.y * state.width + k.x}${k.dir[0]},`;
+  }
   key += `|${state.turn}.${state.movesLeftInTurn}`;
   return key;
 }

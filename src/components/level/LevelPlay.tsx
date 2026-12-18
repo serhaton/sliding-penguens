@@ -16,7 +16,7 @@ import { OfferSheet } from '@/components/hud/OfferSheet';
 import { StuckCard } from '@/components/hud/StuckCard';
 import { AppText, IconButton, Screen } from '@/components/ui';
 import { Icon } from '@/components/ui/Icon';
-import { getMechanic } from '@/data/mechanics';
+import { getMechanic, type MechanicId } from '@/data/mechanics';
 import { wallet } from '@/economy/wallet';
 import type { LevelDef } from '@/engine';
 import { musicTrackFor } from '@/game/music';
@@ -34,6 +34,9 @@ import { music } from '@/services/music';
 import { useSettings } from '@/store/settings';
 import { radii, s, spacing, useTheme } from '@/theme';
 import { goBack } from '@/services/navigation';
+
+/** Macera → o maceranın getirdiği kural (çöl). */
+const EPISODE_INTRO: Record<number, MechanicId | undefined> = { 4: 'quicksand', 5: 'wind', 6: 'snake' };
 
 /**
  * `autoplay` (yalnızca geliştirme): virgülle ayrılmış penguen kimlikleri sırayla
@@ -90,14 +93,17 @@ export function LevelPlay({
   mode?: LevelMode;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  // Görünümü ekran belirler (bkz. theme/biome.ts): tahta da ona göre çizilir.
+  const { colors, biome } = useTheme();
   const largeSymbols = useSettings((s) => s.largeSymbols);
   const session = useLevelSession(level);
   // Ödüllü video hazır mı: değilse ona bağlı butonlar hiç görünmez.
   const videoReady = useRewardedReady();
 
   // Bu bölüm yeni bir mekanik getiriyorsa ve tanıtımı henüz izlenmediyse göster.
-  const mechanic = getMechanic(level.intro);
+  // Çölde tanıtım maceranın tamamına bağlıdır: ilk bölümü atlayan (ya da sonradan gelen)
+  // oyuncu, o maceranın hangi bölümünü açarsa açsın kuralı bir kez görür.
+  const mechanic = getMechanic(level.intro ?? EPISODE_INTRO[level.world ?? 0]);
   const introSeen = useSettings((s) => !mechanic || s.seenIntros.includes(mechanic.id));
   const markIntroSeen = useSettings((s) => s.markIntroSeen);
   const showIntro = !!mechanic && !introSeen;
@@ -302,6 +308,7 @@ export function LevelPlay({
             showHand={tutorial}
             largeSymbols={largeSymbols}
             costume={boardCostume}
+            biome={biome}
             celebrate={session.finished}
             onTapPenguin={session.tap}
             onFinished={() => {

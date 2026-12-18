@@ -4,6 +4,8 @@
  *
  *   pengolo://dev/seed?lang=tr
  *
+ *   pengolo://dev/seed?cleared=100   → bitirilmiş bölüm sayısı (90'dan büyükse oyuncu çöldedir)
+ *
  *   pengolo://dev/seed?gate=1   → yıldız kapısını göstermek için: ilerlemenin
  *   kaldığı bölgenin kalanını 1 yıldızla bitirir, kapıyı açık sayar ve haritayı açar.
  *
@@ -41,6 +43,7 @@ async function seed(
   theme: string | undefined,
   symbols: string | undefined,
   quiet: string | undefined,
+  cleared: number,
 ) {
   // ?quiet=0: sessiz mod kapalı kalır (açılış animasyonu ve sistem pencereleri görünür).
   devFlags.setQuiet(quiet !== '0');
@@ -48,14 +51,17 @@ async function seed(
   settings.markFirstRunDone();
   // Tanıtım görülmüş sayılır: ekran görüntülerinde ana ekranın üstüne açılmasın.
   settings.markTourDone();
-  for (const id of Object.keys(mechanics)) settings.markIntroSeen(id);
+  // Çöl tanıtımları görülmemiş kalır: çöl bölümleri denenirken kartlar çıksın.
+  const desertIntros = ['quicksand', 'wind', 'snake'];
+  for (const id of Object.keys(mechanics)) if (!desertIntros.includes(id)) settings.markIntroSeen(id);
+  useSettings.setState((state) => ({ seenIntros: state.seenIntros.filter((id) => !desertIntros.includes(id)) }));
   settings.setTheme(theme === 'night' ? 'night' : 'day');
   // Büyük semboller: ?symbols=1 açar, yoksa kapalı.
   if (useSettings.getState().largeSymbols !== (symbols === '1')) settings.toggle('largeSymbols');
   settings.setLanguage(lang === 'tr' || lang === 'en' ? lang : 'system');
 
   const w = wallet();
-  for (let i = 1; i <= CLEARED; i++) await w.recordLevelResult(String(i), STARS[i % STARS.length]!);
+  for (let i = 1; i <= cleared; i++) await w.recordLevelResult(String(i), STARS[i % STARS.length]!);
   await w.addPurchase('seed-coins', 9000);
   for (const [id, price] of COSMETICS) await w.buyCosmetic(id, price);
   await w.setEquipped({ character: 'piti', hat: 'hat.beanie', scarf: 'scarf.rainbow' });
@@ -78,12 +84,13 @@ async function seedGate() {
 }
 
 export default function SeedScreen() {
-  const { lang, theme, symbols, quiet, gate } = useLocalSearchParams<{
+  const { lang, theme, symbols, quiet, gate, cleared } = useLocalSearchParams<{
     lang?: string;
     theme?: string;
     symbols?: string;
     quiet?: string;
     gate?: string;
+    cleared?: string;
   }>();
   const [done, setDone] = useState(false);
 
@@ -97,11 +104,11 @@ export default function SeedScreen() {
       });
       return;
     }
-    void seed(lang, theme, symbols, quiet).then(() => {
+    void seed(lang, theme, symbols, quiet, Number(cleared) || CLEARED).then(() => {
       setDone(true);
       router.dismissTo('/');
     });
-  }, [lang, theme, symbols, quiet, gate]);
+  }, [lang, theme, symbols, quiet, gate, cleared]);
 
   return (
     <Screen>

@@ -16,6 +16,7 @@ import { startWallet } from '@/economy/wallet';
 import { AchievementToast } from '@/components/hud/AchievementToast';
 import { AdNoticeToast } from '@/components/hud/AdNoticeToast';
 import { IntroSplash } from '@/components/intro/IntroSplash';
+import { usePlayerBiomeSync } from '@/game/biome';
 import { stampGateExemption } from '@/game/progress';
 import { startAchievements } from '@/services/achievementSync';
 import { trackScreen } from '@/services/analytics';
@@ -40,7 +41,11 @@ export const unstable_settings = {
 const MUSIC_DELAY_MS = 2600;
 
 export default function RootLayout() {
-  const { colors, isNight } = useTheme();
+  const { colors, isNight, biome } = useTheme();
+  // Oyuncunun bulunduğu kıtaya göre görünüm (buz / çöl).
+  usePlayerBiomeSync();
+  // Menü müziği de kıtaya göre: çölde vaha teması.
+  useEffect(() => music.setHome(biome === 'desert' ? 'oasis' : 'home'), [biome]);
 
   // Ekranlardan bağımsız servisler: uygulama açılır açılmaz başlar.
   useEffect(() => {

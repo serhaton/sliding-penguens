@@ -5,7 +5,7 @@
  * rastgelelik ya da saat yoktur. Girdi durumu asla değiştirilmez.
  */
 import { CLOCKWISE, cellIndex } from './grid';
-import { computeSlide, homeCounts, isTeamHome, legalMovesFor } from './rules';
+import { computeSlide, homeCounts, isTeamHome, legalMovesFor, stepSnakes } from './rules';
 import type {
   CellType,
   GameEvent,
@@ -69,7 +69,11 @@ export function applyMove(state: GameState, move: Move): MoveOutcome {
       from,
       to,
       distance: slide.path.length,
+      path: slide.path,
     });
+    for (const gust of slide.gusts) {
+      events.push({ type: 'gust', penguinId, at: slide.path[gust.step - 1]!, from: gust.from, to: gust.to, step: gust.step });
+    }
   }
 
   // --- Çatlak buz: penguenin ayrıldığı her çatlak hücre suya döner ---
@@ -88,7 +92,7 @@ export function applyMove(state: GameState, move: Move): MoveOutcome {
   // --- Penguenler ve igloolar ---
   let penguins = state.penguins.map((p) =>
     p.id === penguinId
-      ? { ...p, x: to.x, y: to.y, status: slide.enteredIglooId ? ('home' as const) : p.status }
+      ? { ...p, x: to.x, y: to.y, dir: slide.dir, status: slide.enteredIglooId ? ('home' as const) : p.status }
       : p,
   );
   let igloos = state.igloos;
@@ -103,9 +107,9 @@ export function applyMove(state: GameState, move: Move): MoveOutcome {
     if (moved) events.push({ type: 'bump', penguinId, at: to, obstacle });
     if (turns) {
       // Çarpınca (ya da önü kapalıyken dokununca) saat yönünde döner.
-      const turned = CLOCKWISE[penguin.dir];
+      const turned = CLOCKWISE[slide.dir];
       penguins = penguins.map((p) => (p.id === penguinId ? { ...p, dir: turned } : p));
-      events.push({ type: 'turn', penguinId, from: penguin.dir, to: turned });
+      events.push({ type: 'turn', penguinId, from: slide.dir, to: turned });
     }
     if (moved && obstacle.kind === 'penguin') {
       const hit = penguins.find((p) => p.id === obstacle.penguinId);
@@ -114,6 +118,8 @@ export function applyMove(state: GameState, move: Move): MoveOutcome {
         events.push({ type: 'wakeUp', penguinId: hit.id, byPenguinId: penguinId });
       }
     }
+  } else if (slide.sunk) {
+    events.push({ type: 'sink', penguinId, at: to });
   }
 
   let next: GameState = {
@@ -132,6 +138,23 @@ export function applyMove(state: GameState, move: Move): MoveOutcome {
     result = { winner: penguin.team, reason: 'allHome', homeCounts: homeCounts(next) };
   } else if (next.rules.moveLimit !== null && next.moveCount >= next.rules.moveLimit) {
     result = resultByHomeCount(next, 'moveLimit');
+  }
+
+  // --- Yılanlar: oyun bitmediyse her hamleden sonra bir adım ---
+  if (!result && next.snakes.length > 0) {
+    const steps = stepSnakes(next);
+    next = { ...next, snakes: steps.map((step) => step.snake) };
+    for (const step of steps) {
+      if (!step.moved) continue;
+      events.push({
+        type: 'snakeMove',
+        snakeId: step.snake.id,
+        from: step.from,
+        to: { x: step.snake.x, y: step.snake.y },
+        dir: step.snake.dir,
+        reversed: step.reversed,
+      });
+    }
   }
 
   if (!result) {

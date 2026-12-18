@@ -46,3 +46,29 @@ export const DAILY_SLOTS: readonly Slot[] = Array.from({ length: DAILY_POOL_SIZE
       return slot(level, SLEEP_GEN, [6, 9], { candidates: 30000, maxStates: 4000, maxOptimalFirst: 0.7, pick });
   }
 });
+
+// --- Çöl havuzu: oyuncu çöl kıtasına geçtiyse günlük bulmacalar buradan gelir ---
+
+const SAND_GEN: GenParams = { ...base, width: 5, height: 6, penguins: 2, rocks: 2, quicksand: 3 };
+const WIND_GEN: GenParams = { ...base, width: 5, height: 6, penguins: 2, rocks: 2, wind: 2 };
+const SNAKE_GEN: GenParams = { ...base, width: 5, height: 6, penguins: 2, rocks: 1, snakes: 1 };
+
+/**
+ * Çöl havuzu da 42 bulmacadır; üç çöl kuralı sırayla döner (bataklık kum,
+ * rüzgâr, yılan). Sıra önemlidir: oyuncunun henüz görmediği kural çıkarsa aynı
+ * üçlünün bir önceki bulmacasına dönülür (bkz. game/daily.ts).
+ * Üretim: npm run levels:generate -- --part daily-desert --write
+ */
+export const DESERT_DAILY_SLOTS: readonly Slot[] = Array.from({ length: DAILY_POOL_SIZE }, (_, i) => {
+  const level = i + 1;
+  const pick = PICKS[Math.floor(i / 3) % PICKS.length]!;
+  const desert = { id: `dd${level}`, desertMatters: true, pick } as const;
+  switch (i % 3) {
+    case 0:
+      return slot(level, SAND_GEN, [5, 7], { ...desert, candidates: 20000, minSinks: 1, maxSpins: 0 });
+    case 1:
+      return slot(level, WIND_GEN, [5, 7], { ...desert, candidates: 20000, minGusts: 1, maxSpins: 0 });
+    default:
+      return slot(level, SNAKE_GEN, [5, 8], { ...desert, candidates: 12000, maxStates: 4000 });
+  }
+});

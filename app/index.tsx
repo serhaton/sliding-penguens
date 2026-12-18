@@ -19,11 +19,12 @@ import { CoinCounter } from '@/components/hud/CoinCounter';
 import { DailyButton } from '@/components/hud/DailyButton';
 import { ExitConfirm } from '@/components/hud/ExitConfirm';
 import { LoginReward } from '@/components/hud/LoginReward';
+import { DesertWelcome } from '@/components/hud/DesertWelcome';
 import { UpdatePrompt } from '@/components/hud/UpdatePrompt';
 import { Penguin, PenguinAvatar } from '@/components/penguin';
 import { AppText, BigButton, IconButton, PressableScale, Screen, Wordmark } from '@/components/ui';
-import { antarctica } from '@/data/continents';
 import { wallet } from '@/economy/wallet';
+import { playerContinent } from '@/game/biome';
 import { useProgress } from '@/game/progress';
 import { useAvatar } from '@/game/useAvatar';
 import { useDaily } from '@/game/useDaily';
@@ -56,6 +57,10 @@ export default function HomeScreen() {
   const [markHeight, setMarkHeight] = useState(0);
   const progress = useProgress();
   const firstRunDone = useSettings((s) => s.firstRunDone);
+  // Çöle ilk gelişte bir kez gösterilen karşılama.
+  const desertWelcomed = useSettings((s) => s.desertWelcomed);
+  const markDesertWelcomed = useSettings((s) => s.markDesertWelcomed);
+  const inDesert = playerContinent(progress).biome === 'desert';
   const markFirstRunDone = useSettings((s) => s.markFirstRunDone);
   const tourDone = useSettings((s) => s.tourDone);
 
@@ -191,7 +196,7 @@ export default function HomeScreen() {
         <BigButton
           title={t('home.play')}
           // Kıta + bölüm: oyuncu hangi kıtada, kaçıncı bölümde kaldığını görür.
-          subtitle={`${t(antarctica.titleKey)} · ${t('home.level', { n: progress.currentNumber })}`}
+          subtitle={`${t(playerContinent(progress).titleKey)} · ${t('home.level', { n: progress.currentNumber })}`}
           icon="play.fill"
           onPress={play}
         />
@@ -277,6 +282,8 @@ export default function HomeScreen() {
           onLater={() => closeUpdate('later')}
         />
       )}
+
+      {inDesert && !desertWelcomed && !giftShowing && !update && <DesertWelcome onClose={markDesertWelcomed} />}
 
       {exitOpen && <ExitConfirm onStay={() => setExitOpen(false)} onLeave={() => BackHandler.exitApp()} />}
     </Screen>

@@ -5,7 +5,7 @@
  *   npm run levels:generate -- --part a            # Macera 1 A (sabit yön) raporu
  *   npm run levels:generate -- --part b --write    # Macera 1 B'yi (çarpınca dön) yaz
  *   npm run levels:generate -- --part c --write    # Macera 1 C'yi (dalgalı; ~10 dk sürer)
- *   npm run levels:generate -- --part 2a --write   # Macera 2 A (2a, 2b, 2c, 3a, 3b, 3c)
+ *   npm run levels:generate -- --part 2a --write   # Macera 2 A (2a, 2b, 2c, 3a, 3b, 3c; çöl: 4a … 6c)
  *   npm run levels:generate -- --part daily --write   # günlük bulmaca havuzu
  *   npm run levels:generate -- --part a --seed 7   # başka bir tohumla dene
  *   npm run levels:generate -- --part c --only 26,28 --write   # yalnızca bu bölümleri yenile
@@ -15,10 +15,18 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { handmade2A, handmade3A, handmadeA, handmadeB } from '../src/data/levels/handmade';
+import {
+  handmade2A,
+  handmade3A,
+  handmade4A,
+  handmade5A,
+  handmade6A,
+  handmadeA,
+  handmadeB,
+} from '../src/data/levels/handmade';
 import {
   createRng,
-  DAILY_SLOTS,
+  DAILY_SLOTS, DESERT_DAILY_SLOTS,
   generateWaveLevel,
   selectLevels,
   WORLD1_A_SLOTS,
@@ -30,6 +38,15 @@ import {
   WORLD3_A_SLOTS,
   WORLD3_B_SLOTS,
   WORLD3_C_LEVELS,
+  WORLD4_A_SLOTS,
+  WORLD4_B_SLOTS,
+  WORLD4_C_LEVELS,
+  WORLD5_A_SLOTS,
+  WORLD5_B_SLOTS,
+  WORLD5_C_LEVELS,
+  WORLD6_A_SLOTS,
+  WORLD6_B_SLOTS,
+  WORLD6_C_LEVELS,
   type Slot,
   type WaveLevelParams,
 } from '../src/generator';
@@ -49,8 +66,20 @@ const PARTS: Record<string, Part> = {
   '3a': { file: 'world3-a', slots: WORLD3_A_SLOTS, handmade: handmade3A, candidates: 1500 },
   '3b': { file: 'world3-b', slots: WORLD3_B_SLOTS, handmade: [], candidates: 1500 },
   '3c': { file: 'world3-c', waves: WORLD3_C_LEVELS },
+  // Çöl kıtası (Macera 4–6).
+  '4a': { file: 'world4-a', slots: WORLD4_A_SLOTS, handmade: handmade4A, candidates: 1500 },
+  '4b': { file: 'world4-b', slots: WORLD4_B_SLOTS, handmade: [], candidates: 1500 },
+  '4c': { file: 'world4-c', waves: WORLD4_C_LEVELS },
+  '5a': { file: 'world5-a', slots: WORLD5_A_SLOTS, handmade: handmade5A, candidates: 1500 },
+  '5b': { file: 'world5-b', slots: WORLD5_B_SLOTS, handmade: [], candidates: 1500 },
+  '5c': { file: 'world5-c', waves: WORLD5_C_LEVELS },
+  '6a': { file: 'world6-a', slots: WORLD6_A_SLOTS, handmade: handmade6A, candidates: 1500 },
+  '6b': { file: 'world6-b', slots: WORLD6_B_SLOTS, handmade: [], candidates: 1500 },
+  '6c': { file: 'world6-c', waves: WORLD6_C_LEVELS },
   // Günlük bulmaca havuzu (src/data/daily/puzzles.json).
   daily: { file: '../daily/puzzles', slots: DAILY_SLOTS, handmade: [], candidates: 1500 },
+  // Çöl kıtasındaki oyuncuların günlük bulmaca havuzu (src/data/daily/desert.json).
+  'daily-desert': { file: '../daily/desert', slots: DESERT_DAILY_SLOTS, handmade: [], candidates: 1500 },
 };
 
 const args = process.argv.slice(2);
@@ -76,7 +105,7 @@ if ('slots' in config) {
     candidatesPerSlot: Number(option('candidates', String(config.candidates))),
     maxSimilarity: 0.4,
   });
-  console.log('bölüm  boyut  penguen  par  engelli  park  dönme  çatlak  uyanan  çıkmaz  ilk-doğru  durum  zorluk  uyan');
+  console.log('bölüm  boyut  penguen  par  engelli  park  dönme  çatlak  uyanan  kum  rüzgâr  yılan  çıkmaz  rastgele  durum  zorluk  uyan');
   for (const { slot, level, metrics: m, matched } of selected) {
     out.push(level);
     console.log(
@@ -90,8 +119,11 @@ if ('slots' in config) {
         String(m.spins).padStart(6),
         String(m.cracks).padStart(7),
         String(m.wakes).padStart(7),
+        String(m.sinks).padStart(4),
+        String(m.gusts).padStart(7),
+        String(m.snakeBumps).padStart(6),
         (m.deadEnds < 0 ? '?' : String(m.deadEnds)).padStart(7),
-        `${Math.round(m.optimalFirstRatio * 100)}%`.padStart(10),
+        `${Math.round(m.randomSolve * 100)}%`.padStart(9),
         String(m.states).padStart(6),
         m.difficulty.toFixed(1).padStart(7),
         String(matched).padStart(5),

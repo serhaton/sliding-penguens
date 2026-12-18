@@ -3,7 +3,13 @@
 Pengolo tanıtım videosunu üretir (geliştirici aracı; Chrome, Node ve ffmpeg gerekir).
 
   python3 scripts/promo/make-video.py <çalışma-klasörü> <çıktı-klasörü>
-      [--video world|style|daily|duel|cpu|<ad>-hook] [--langs tr,en] [--stores apple|soon|both]
+      [--video world|style|daily|duel|cpu|<ad>-hook|desert-<ad>] [--langs tr,en] [--stores apple|soon|both]
+
+Çöl videoları (timeline-desert.js + desert.js): desert-snake, desert-quicksand, desert-wind,
+desert-journey, desert-riddle, desert-style; ya da --video desert hepsini sırayla üretir.
+Kayıtlar: record-clips.py --desert --levels 92,101,125,152,155,165,168; çizimler:
+export-sprites.py --set desert. Kapanış varsayılanı yalnız App Store; Google Play
+yayına girince aynı komut --stores both ile iki mağazalı kapanışı üretir.
 
 Videolar: world (dünya turu, timeline.js + scene.js) ve style (gardırop, timeline-style.js +
 style.js). --stores kapanıştaki mağaza satırını seçer: apple yalnız App Store, soon
@@ -133,6 +139,71 @@ CPU_SOURCES = {
 CPU_SOUNDS = {lang: {'cpu': [(0.25 + k * 0.42, 'slide', 0.5) for k in range(7)]} for lang in ('tr', 'en')}
 
 
+# Çöl videoları: bölüm ekranının kayıtta açıldığı an (sn). ?auto= ilk hamleyi bundan 1,5 sn sonra yapar.
+# Ekranın açılış geçişi ve "Harika!" kartının anı kare kare ölçülerek bulundu.
+DESERT_OPEN = {
+    'tr': {92: 1.9, 101: 2.2, 125: 2.0, 152: 1.9, 155: 2.3, 165: 2.4, 168: 2.4},
+    'en': {92: 2.3, 101: 2.2, 125: 2.3, 152: 2.4, 155: 2.3, 165: 2.3, 168: 1.9},
+}
+# Tahta ve çevresi: ekranın %19'undan başlayan, genişliğin 1,3 katı yüksekliğinde kesit.
+DESERT_CROP = (0.0, 0.19, 1.0, 1.30)
+DESERT_VARIANTS = ['snake', 'quicksand', 'wind', 'journey', 'riddle', 'style']
+
+
+def desert_sources(promo):
+    return {
+        lang: {
+            clip['name']: {
+                'level': clip['level'],
+                'parts': [(DESERT_OPEN[lang][clip['level']] + clip['rel'],
+                           (clip['end'] - clip['start']) * clip['speed'] + 0.3)],
+                'speed': clip['speed'], 'crop': DESERT_CROP, 'size': (1080, 1404),
+            }
+            for clip in promo['CLIPS']
+        }
+        for lang in ('tr', 'en')
+    }
+
+
+def track_action(work, lang, promo):
+    """Çöl klipleri: her karede hareketin merkezi (u, v; 0–1). Kamera bunu izleyerek
+    "olayın olduğu yere" yakınlaşır. Kareler arası farkın ağırlık merkezi alınır,
+    hareket yoksa önceki konum korunur, sonra ±0,4 sn'lik pencereyle yumuşatılır.
+    Çıktı: clips/<dil>/track.js (window.TRACK)."""
+    from PIL import Image, ImageChops
+    gw, gh = 60, 78
+    result = {}
+    for clip in promo['CLIPS']:
+        folder = os.path.join(work, 'clips', lang, clip['name'])
+        files = sorted(f for f in os.listdir(folder) if f.endswith('.jpg'))
+        prev, points, last = None, [], (0.5, 0.5)
+        for name in files:
+            im = Image.open(os.path.join(folder, name)).convert('L').resize((gw, gh))
+            if prev is not None:
+                diff = ImageChops.difference(im, prev).getdata()
+                sx = sy = total = 0
+                for i, d in enumerate(diff):
+                    x, y = i % gw, i // gw
+                    # Tahtanın kenarındaki süsler sayılmaz.
+                    if d > 18 and 3 <= x < gw - 3 and 8 <= y < gh - 10:
+                        sx += x * d
+                        sy += y * d
+                        total += d
+                if total > 400:
+                    last = ((sx / total + 0.5) / gw, (sy / total + 0.5) / gh)
+            points.append(last)
+            prev = im
+        k = 12
+        smooth = []
+        for i in range(len(points)):
+            window = points[max(0, i - k):i + k + 1]
+            smooth.append([round(sum(p[0] for p in window) / len(window), 3),
+                           round(sum(p[1] for p in window) / len(window), 3)])
+        result[clip['name']] = smooth
+    with open(os.path.join(work, 'clips', lang, 'track.js'), 'w') as f:
+        f.write('window.TRACK = ' + json.dumps(result) + ';\n')
+
+
 def _lavfi(path, source, chain):
     if not os.path.exists(path):
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', source, '-af', chain, path],
@@ -158,6 +229,30 @@ def _bell(path):
                 v += env * (math.sin(2 * math.pi * 1180 * d) + 0.6 * math.sin(2 * math.pi * 2950 * d)
                             + 0.35 * math.sin(2 * math.pi * 4320 * d))
         samples.append(int(max(-1, min(1, 0.32 * v)) * 32767))
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(struct.pack(f'<{len(samples)}h', *samples))
+
+
+def _gong(path):
+    """Mistik gong: uyumsuz kısmi tonlar, yavaş sönüm, hafif titreşim."""
+    if os.path.exists(path):
+        return
+    import math
+    import struct
+    import wave
+    rate, length = 48000, 3.0
+    partials = [(110, 1.0, 1.1), (164.8, 0.55, 1.4), (233.1, 0.45, 1.8), (311.1, 0.3, 2.3), (466.2, 0.2, 3.2),
+                (622.3, 0.12, 4.0)]
+    samples = []
+    for i in range(int(rate * length)):
+        t = i / rate
+        v = sum(a * math.exp(-t * d) * math.sin(2 * math.pi * f * t * (1 + 0.002 * math.sin(2 * math.pi * 3 * t)))
+                for f, a, d in partials)
+        v *= min(1, t / 0.01)
+        samples.append(int(max(-1, min(1, 0.4 * v)) * 32767))
     with wave.open(path, 'wb') as w:
         w.setnchannels(1)
         w.setsampwidth(2)
@@ -204,6 +299,16 @@ def synth_sounds(folder):
            'lowpass=f=260,tremolo=f=28:d=0.8,afade=t=in:d=0.45,afade=t=out:st=0.55:d=0.35,volume=4')
     _lavfi(os.path.join(folder, 'splash.wav'), 'anoisesrc=c=white:a=0.8:d=0.9:r=48000',
            'highpass=f=500,lowpass=f=6000,afade=t=in:d=0.01,afade=t=out:st=0.05:d=0.85:curve=exp')
+    # Çöl videoları: yakınlaşma/uzaklaşma süpürmesi, derin vuruş, yükselen gerilim, gong.
+    _lavfi(os.path.join(folder, 'whoosh-in.wav'), 'anoisesrc=c=pink:a=0.9:d=0.55:r=48000',
+           "bandpass=f=900:w=700,afade=t=in:d=0.4:curve=exp,afade=t=out:st=0.4:d=0.15,volume=3")
+    _lavfi(os.path.join(folder, 'whoosh-out.wav'), 'anoisesrc=c=pink:a=0.9:d=0.6:r=48000',
+           "bandpass=f=500:w=500,afade=t=in:d=0.05,afade=t=out:st=0.1:d=0.5:curve=exp,volume=3")
+    _lavfi(os.path.join(folder, 'boom.wav'), 'sine=f=48:d=1.4:r=48000',
+           'afade=t=in:d=0.005,afade=t=out:st=0.05:d=1.35:curve=exp,volume=4')
+    _lavfi(os.path.join(folder, 'riser.wav'), 'anoisesrc=c=white:a=0.6:d=0.9:r=48000',
+           'highpass=f=1500,afade=t=in:d=0.85:curve=exp,afade=t=out:st=0.85:d=0.05,volume=2')
+    _gong(os.path.join(folder, 'gong.wav'))
     _lavfi(os.path.join(folder, 'thunder.wav'), 'anoisesrc=c=brown:a=1.0:d=2.6:r=48000',
            'lowpass=f=180,afade=t=in:d=0.03,afade=t=out:st=0.25:d=2.3:curve=exp,volume=6')
 
@@ -237,10 +342,10 @@ def option(name, fallback=None):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else fallback
 
 
-def timeline(file):
-    """Zaman çizelgesini Node ile okur: T, CLIPS, SOUNDS."""
+def timeline(file, variant=''):
+    """Zaman çizelgesini Node ile okur: T, CLIPS, SOUNDS. variant: çöl videosunun adı."""
     script = (
-        "global.window = {}; require(process.argv[1]);"
+        f"global.window = {{DESERT_VARIANT: {json.dumps(variant)}}}; require(process.argv[1]);"
         "console.log(JSON.stringify(window.PROMO))"
     )
     out = subprocess.run(['node', '-e', script, os.path.join(HERE, file)],
@@ -278,7 +383,8 @@ def soundtrack(promo, lang, out, video, sfx=None):
             if at < clip['end'] - clip['start']:
                 cues.append((clip['start'] + at, name, level))
     inputs = ['-i', os.path.join(SOUNDS, f"music-{video['music']}.wav")]
-    chains = [f'[0:a]aloop=loop=-1:size=2e9,atrim=0:{total:.2f},volume=0.55,'
+    # Çöl videolarında mistik ezgi öne çıkar (music_volume); diğerlerinde efektlerin altında kalır.
+    chains = [f"[0:a]aloop=loop=-1:size=2e9,atrim=0:{total:.2f},volume={video.get('music_volume', 0.55)},"
               f'afade=t=in:d=0.4,afade=t=out:st={total - 1.2:.2f}:d=1.2[m]']
     labels = ['[m]']
     for i, (at, name, level) in enumerate(cues):
@@ -294,16 +400,33 @@ def soundtrack(promo, lang, out, video, sfx=None):
 
 
 def main():
+    kind = option('--video', 'world')
+    if kind == 'desert':
+        for variant in DESERT_VARIANTS:
+            build(f'desert-{variant}')
+    else:
+        build(kind)
+
+
+def build(kind):
     work = os.path.abspath(sys.argv[1])
     out = os.path.abspath(sys.argv[2])
     langs = option('--langs', 'tr,en').split(',')
-    kind = option('--video', 'world')
-    video = VIDEOS[kind]
+    if kind.startswith('desert-'):
+        variant = kind[len('desert-'):]
+        promo = timeline('timeline-desert.js', variant)
+        video = {'timeline': 'timeline-desert.js', 'sources': desert_sources(promo),
+                 'sounds': {lang: {c['name']: [] for c in promo['CLIPS']} for lang in ('tr', 'en')},
+                 'stores': 'apple', 'name': f'pengolo-{kind}', 'music': promo['music'], 'music_volume': 2.4}
+    else:
+        video = VIDEOS[kind]
+        promo = timeline(video['timeline'])
     stores = option('--stores', video['stores'])
     os.makedirs(out, exist_ok=True)
-    promo = timeline(video['timeline'])
     for lang in langs:
         extract_clips(work, lang, promo, video['sources'])
+        if kind.startswith('desert-'):
+            track_action(work, lang, promo)
         frames = os.path.join(work, f'frames-{kind}-{lang}-full')
         shutil.rmtree(frames, ignore_errors=True)
         render = ['node', os.path.join(HERE, 'render.mjs'), '--lang', lang, '--assets', work, '--out', frames,

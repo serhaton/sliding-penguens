@@ -6,6 +6,9 @@ Tanıtım videosunun oynanış kayıtlarını simülatörden alır (geliştirici
   python3 scripts/promo/record-clips.py <simülatör-udid> <çıktı-klasörü> --duel [--seconds 45]
   python3 scripts/promo/record-clips.py <simülatör-udid> <çıktı-klasörü> --cpu [--seconds 45]
 
+--desert: çöl videoları için oyuncu çölde (150 bölüm bitmiş), Piti çöl kombiniyle,
+çöl tanıtım kartları görülmüş (dev/seed?desert=1); --levels ile çöl bölümleri verilir.
+
 --duel: aynı cihazda iki kişilik düello (iki tarafı da bilgisayar oynar, rakip turuncu);
 çıktı <dil>-duel.mov. --cpu: Zor seviyedeki bilgisayara karşı düello (oyuncu tarafını da
 bilgisayar oynar); çıktı <dil>-cpu.mov.
@@ -48,7 +51,8 @@ def main():
     shots.sim('launch', udid, shots.BUNDLE, '--initialUrl', 'http://localhost:8081')
     time.sleep(25)
     for lang in langs:
-        remote.go('/dev/seed?lang=' + lang, 8)
+        extra = '&desert=1&cleared=150' if '--desert' in sys.argv else ''
+        remote.go('/dev/seed?lang=' + lang + extra, 14 if extra else 8)
         duel = {'--duel': ('duel', '/duel/play?mode=local&demo=1&rival=orange'),
                 '--cpu': ('cpu', '/duel/play?mode=cpu&difficulty=hard&demo=1&rival=red')}
         flag = next((f for f in duel if f in sys.argv), None)

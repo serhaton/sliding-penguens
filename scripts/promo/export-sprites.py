@@ -18,7 +18,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from sprites import CPU_SPRITES, DAILY_SPRITES, DUEL_SPRITES, SPRITES, STYLE_SPRITES  # noqa: E402
+from sprites import CPU_SPRITES, DAILY_SPRITES, DESERT_SPRITES, DUEL_SPRITES, SPRITES, STYLE_SPRITES  # noqa: E402
 
 PORT = 8799
 BUNDLE = 'com.serhatonal.pengoloGame'
@@ -28,9 +28,10 @@ def main():
     udid, out = sys.argv[1], sys.argv[2]
     only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
     os.makedirs(out, exist_ok=True)
-    # --set style | daily | duel | cpu: ikinci, üçüncü, dördüncü ya da beşinci videonun çizimleri.
+    # --set style | daily | duel | cpu | desert: ikinci, üçüncü, dördüncü ya da beşinci videonun çizimleri.
     chosen = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else 'world'
-    pool = {'style': STYLE_SPRITES, 'daily': DAILY_SPRITES, 'duel': DUEL_SPRITES, 'cpu': CPU_SPRITES}.get(chosen, SPRITES)
+    pool = {'style': STYLE_SPRITES, 'daily': DAILY_SPRITES, 'duel': DUEL_SPRITES, 'cpu': CPU_SPRITES,
+            'desert': DESERT_SPRITES}.get(chosen, SPRITES)
     wanted = [s for s in pool if not only or s['name'] in only]
     received = set()
     command = {'id': int(time.time()), 'route': '/dev/sprites'}

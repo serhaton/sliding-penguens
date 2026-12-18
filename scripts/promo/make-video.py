@@ -147,7 +147,7 @@ DESERT_OPEN = {
 }
 # Tahta ve çevresi: ekranın %19'undan başlayan, genişliğin 1,3 katı yüksekliğinde kesit.
 DESERT_CROP = (0.0, 0.19, 1.0, 1.30)
-DESERT_VARIANTS = ['snake', 'quicksand', 'wind', 'journey', 'riddle', 'style']
+DESERT_VARIANTS = ['snake', 'quicksand', 'wind', 'journey', 'riddle', 'style', 'convoy']
 
 
 def desert_sources(promo):

@@ -368,6 +368,75 @@
 
   // ───────────────────────────── oynanış ─────────────────────────────
   function drawPlay(c, t) {
+    // Konvoy videosu: açılışta her şey buz renginde; glitch anında kuma döner.
+    const icy = T.glitch && t < T.glitch[0] + 0.12;
+    if (icy) c.filter = 'hue-rotate(165deg) saturate(0.75) brightness(1.12)';
+    drawPlayScene(c, t);
+    c.filter = 'none';
+    if (T.glitch) glitch(c, t);
+  }
+
+  /** Görüntü bozulması: kayan şeritler, renk kayması, çatlak ve parazit. */
+  function glitch(c, t) {
+    const [a, b] = T.glitch;
+    const d = t - a;
+    // Glitch'ten hemen önce küçük titreşimler (bir şeyler ters gidiyor hissi)
+    const pre = t > a - 0.35 && t < a ? 0.35 : 0;
+    const k = d >= 0 && d < 0.55 ? 1 - d / 0.55 : pre;
+    if (k <= 0) return;
+    const r = rng(Math.floor(t * 60) * 7 + 1);
+    const snap = document.createElement('canvas');
+    snap.width = W; snap.height = H;
+    snap.getContext('2d').drawImage(c.canvas, 0, 0);
+    // Kayan yatay şeritler
+    for (let i = 0; i < Math.round(10 * k); i++) {
+      const y = r() * H;
+      const h = 20 + r() * 140;
+      const dx = (r() - 0.5) * 260 * k;
+      c.drawImage(snap, 0, y, W, h, dx, y, W, h);
+    }
+    // Renk kayması: camgöbeği ve kırmızı hayaletler
+    c.save();
+    c.globalAlpha = 0.22 * k;
+    c.filter = 'hue-rotate(180deg) saturate(2)';
+    c.drawImage(snap, 18 * k, 0);
+    c.filter = 'hue-rotate(-40deg)';
+    c.drawImage(snap, -18 * k, 0);
+    c.restore();
+    c.filter = 'none';
+    if (d < 0) return;
+    // Çatlak: ekranın ortasından dallanan beyaz çizgiler
+    c.save();
+    c.strokeStyle = `rgba(255,255,255,${0.9 * k})`;
+    c.lineWidth = 7;
+    c.lineCap = 'round';
+    const cr = rng(77);
+    for (let j = 0; j < 7; j++) {
+      let x = 540, y = 1100;
+      const ang = (j / 7) * Math.PI * 2 + cr();
+      c.beginPath(); c.moveTo(x, y);
+      for (let s2 = 0; s2 < 6; s2++) {
+        const len = 70 + cr() * 110;
+        x += Math.cos(ang + (cr() - 0.5) * 0.9) * len;
+        y += Math.sin(ang + (cr() - 0.5) * 0.9) * len;
+        c.lineTo(x, y);
+      }
+      c.stroke();
+    }
+    c.restore();
+    // Parazit
+    c.save();
+    for (let i = 0; i < 260 * k; i++) {
+      c.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.45)';
+      c.fillRect(r() * W, r() * H, 4 + r() * 10, 2 + r() * 4);
+    }
+    c.restore();
+    // İlk an: beyaz patlama
+    const f = 1 - seg(d, 0, 0.08);
+    if (f > 0) { c.fillStyle = `rgba(255,250,235,${0.6 * f})`; c.fillRect(0, 0, W, H); }
+  }
+
+  function drawPlayScene(c, t) {
     // Yolculuk videosunda tahta uzaklaşınca arkada dev piramitler belirir.
     const reveal = T.reveal ? seg(t, T.reveal[0], T.reveal[0] + 0.7) * (1 - seg(t, T.reveal[1] - 0.2, T.reveal[1] + 0.3)) : 0;
     landscape(c, t, reveal, 0, 1 - 0.7 * reveal);
@@ -474,6 +543,177 @@
       c.fill();
     }
     c.restore();
+  }
+
+  // ───────────────────────────── konvoy ─────────────────────────────
+  const HZ = 760; // ufuk
+  const VX = 540; // kaçış noktası
+
+  /** Dikey yılan: baş aşağıda (kameraya bakar), gövde yukarı kıvrılır; başta yanıp sönen fener. */
+  function escortSnake(c, t, x, y, sc, phase, lightColor) {
+    c.save();
+    c.translate(x, y);
+    c.scale(sc, sc);
+    const pts = [];
+    for (let i = 0; i <= 30; i++) {
+      const k = i / 30;
+      pts.push([Math.sin(k * 8 - t * 9 + phase) * 30 * (0.3 + 0.7 * k), -k * 330]);
+    }
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.fillStyle = 'rgba(90,45,10,0.22)';
+    c.beginPath(); c.ellipse(0, 18, 80, 22, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#2F8F5B';
+    c.lineWidth = 58;
+    c.beginPath(); pts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.stroke();
+    c.strokeStyle = '#7ED69B';
+    c.lineWidth = 16;
+    c.setLineDash([20, 26]);
+    c.lineDashOffset = -t * 160;
+    c.beginPath(); pts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.stroke();
+    c.setLineDash([]);
+    // Baş
+    c.fillStyle = '#2F8F5B';
+    c.beginPath(); c.ellipse(0, 0, 56, 46, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#FFFFFF';
+    c.beginPath(); c.arc(-20, -12, 15, 0, Math.PI * 2); c.arc(20, -12, 15, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#1B2A4A';
+    c.beginPath(); c.arc(-18, -9, 8, 0, Math.PI * 2); c.arc(18, -9, 8, 0, Math.PI * 2); c.fill();
+    if (Math.sin(t * 11 + phase) > 0.2) {
+      c.strokeStyle = '#E8455A';
+      c.lineWidth = 7;
+      c.beginPath(); c.moveTo(0, 40); c.lineTo(0, 74); c.lineTo(-10, 88); c.moveTo(0, 74); c.lineTo(10, 88); c.stroke();
+    }
+    // Fener: başın üstünde, sırayla yanıp söner
+    const on = Math.sin(t * 14 + phase * 3) > 0;
+    c.fillStyle = '#8A5A1E';
+    c.fillRect(-10, -66, 20, 22);
+    c.fillStyle = on ? lightColor : '#6B5A40';
+    c.beginPath(); c.arc(0, -78, 24, 0, Math.PI * 2); c.fill();
+    if (on) {
+      c.globalCompositeOperation = 'lighter';
+      const g = c.createRadialGradient(0, -78, 0, 0, -78, 280);
+      g.addColorStop(0, lightColor);
+      g.addColorStop(0.25, lightColor.replace(',1)', ',0.45)'));
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.globalAlpha = 0.85;
+      c.fillStyle = g;
+      c.beginPath(); c.arc(0, -78, 280, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+
+  /** Yol kenarında geçen kaktüs (perspektifle büyüyerek kameraya yaklaşır). */
+  function cactus(c, x, y, sc) {
+    c.save();
+    c.translate(x, y);
+    c.scale(sc, sc);
+    c.fillStyle = 'rgba(90,45,10,0.2)';
+    c.beginPath(); c.ellipse(0, 0, 70, 16, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#3FA463';
+    c.beginPath(); c.roundRect(-28, -230, 56, 230, 28); c.fill();
+    c.beginPath(); c.roundRect(-86, -170, 30, 90, 15); c.fill();
+    c.beginPath(); c.roundRect(-86, -100, 70, 28, 14); c.fill();
+    c.beginPath(); c.roundRect(56, -200, 30, 100, 15); c.fill();
+    c.beginPath(); c.roundRect(16, -122, 70, 28, 14); c.fill();
+    c.fillStyle = '#FF6F91';
+    c.beginPath(); c.arc(0, -236, 14, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  function drawConvoy(c, t) {
+    const [a, b] = T.convoy;
+    const d = t - a;
+    // Tek kamera hareketi: konvoy boyunca yavaşça yaklaşır, sonunda Firavun kameraya dalar.
+    const rush = easeIn(seg(t, b - 0.55, b));
+    const z = lerp(1, 1.18, seg(d, 0, b - a - 0.55)) * (1 + rush * 2.2);
+    const r = rng(Math.floor(t * 60) + 11);
+    const shake = 6 + 26 * rush;
+    c.save();
+    c.translate((r() - 0.5) * shake, (r() - 0.5) * shake);
+    c.translate(540, 1250);
+    c.scale(z, z);
+    c.translate(-540, -1250);
+
+    // Gökyüzü, güneş, ufukta piramitler
+    sky(c, t, 0.1);
+    sun(c, t, 760, HZ - 120, 110, 0.6);
+    pyramid(c, 200, HZ, 210, 240, t);
+    pyramid(c, 900, HZ, 230, 260, t + 1);
+    pyramid(c, 560, HZ + 6, 320, 380, t + 2);
+    // Zemin ve yol
+    const gg = c.createLinearGradient(0, HZ, 0, H);
+    gg.addColorStop(0, '#EFC27F');
+    gg.addColorStop(1, '#FBE2AE');
+    c.fillStyle = gg;
+    c.fillRect(-200, HZ, W + 400, H - HZ + 200);
+    c.fillStyle = 'rgba(255,245,220,0.55)';
+    c.beginPath(); c.moveTo(VX - 40, HZ); c.lineTo(VX + 40, HZ); c.lineTo(W + 260, H + 100); c.lineTo(-260, H + 100); c.fill();
+    // Kayan kum dalgaları (hız hissi)
+    const speed = 1.6;
+    for (let i = 0; i < 14; i++) {
+      const zz = ((i / 14 + d * speed * 0.22) % 1);
+      const y = HZ + (H - HZ) * zz * zz;
+      const half = 40 + (W * 0.9) * zz * zz;
+      c.strokeStyle = `rgba(200,140,70,${0.35 * zz})`;
+      c.lineWidth = 2 + 10 * zz;
+      c.beginPath();
+      c.moveTo(VX - half, y);
+      c.quadraticCurveTo(VX, y + 16 * zz, VX + half, y);
+      c.stroke();
+    }
+    // Yol kenarından geçen kaktüsler
+    for (let i = 0; i < 6; i++) {
+      const zz = ((i / 6 + d * 0.32) % 1);
+      const side = i % 2 ? 1 : -1;
+      const y = HZ + (H - HZ) * zz * zz;
+      const x = VX + side * (90 + 900 * zz * zz);
+      cactus(c, x, y, 0.15 + 1.3 * zz * zz);
+    }
+
+    // Konvoy: arkada iki yılan, ortada Firavun, önde iki yılan
+    const bob = (ph) => Math.sin(t * 8 + ph) * 8;
+    escortSnake(c, t, 290, 1120 + bob(1), 0.75, 0, 'rgba(60,200,255,1)');
+    escortSnake(c, t, 790, 1120 + bob(2), 0.75, 1.6, 'rgba(255,190,40,1)');
+    // Firavunun arkasında kalkan kum tozu
+    c.save();
+    for (let i = 0; i < 22; i++) {
+      const q = ((i / 22 + d * 1.4) % 1);
+      const rr = rng(i * 13 + 5);
+      c.globalAlpha = 0.5 * (1 - q);
+      c.fillStyle = i % 3 ? '#FFF1D2' : '#EBC583';
+      c.beginPath();
+      c.arc(540 + (rr() - 0.5) * 220 * (0.4 + q), 1160 - q * 240, 22 + q * 60, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
+    c.fillStyle = 'rgba(90,45,10,0.25)';
+    c.beginPath(); c.ellipse(540, 1400, 170, 36, 0, 0, Math.PI * 2); c.fill();
+    const frame = Math.floor(t * 20) % 15;
+    drawSprite(c, `d-pharaoh-slide-down-${pad(frame)}`, 540, 1410 + bob(0.5), 580);
+    escortSnake(c, t, 190, 1600 + bob(3), 1.15, 3.1, 'rgba(255,190,40,1)');
+    escortSnake(c, t, 890, 1600 + bob(4), 1.15, 4.4, 'rgba(60,200,255,1)');
+    c.restore();
+
+    sand(c, t * 2.2, 1.1, 41);
+    // Kenarlarda hız çizgileri
+    c.save();
+    const sr = rng(Math.floor(t * 30) + 2);
+    c.strokeStyle = 'rgba(255,248,230,0.55)';
+    for (let i = 0; i < 16; i++) {
+      const side = i % 2 ? 1 : -1;
+      const y = 300 + sr() * 1500;
+      const x = 540 + side * (420 + sr() * 120);
+      c.lineWidth = 3 + sr() * 5;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + side * (80 + sr() * 160), y + 60 + sr() * 120); c.stroke();
+    }
+    c.restore();
+    vignette(c, 0.4);
+    // Giriş: kum rengi parlama; çıkış: Firavun ekranı doldururken beyaz parlama
+    const fin = 1 - seg(d, 0, 0.25);
+    if (fin > 0) { c.fillStyle = `rgba(255,236,190,${fin})`; c.fillRect(0, 0, W, H); }
+    const fout = seg(t, b - 0.15, b);
+    if (fout > 0) { c.fillStyle = `rgba(255,248,230,${0.8 * fout})`; c.fillRect(0, 0, W, H); }
   }
 
   // ───────────────────────────── kapanış ─────────────────────────────
@@ -620,7 +860,10 @@
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
     if (t >= T.end[0]) drawEnd(ctx, t);
-    else if (T.looks && t >= T.looks[0]) {
+    else if (T.convoy && t >= T.convoy[0]) {
+      drawConvoy(ctx, t);
+      drawCaptions(ctx, t);
+    } else if (T.looks && t >= T.looks[0]) {
       drawLooks(ctx, t);
       drawCaptions(ctx, t);
     } else {

@@ -216,6 +216,34 @@
         ],
       };
     },
+
+    // 7) Firavun konvoyu (Türkiye'deki "konvoy" akımının penguen hâli): buz rengi tahta glitch'le
+    //    çatlayıp kuma döner, sonra yılan eskortlu, ışıklı konvoy kameraya doğru kayar.
+    //    Trend ses paylaşırken uygulama içinden eklenir; buradaki müzik yedektir.
+    convoy: () => {
+      const clip = { name: 'convoy', level: 155, rel: 1.2, speed: 1.0, start: 0 };
+      clip.end = 1.4;
+      const T = { play: [0, 1.4], glitch: [0.6, 1.4], convoy: [1.4, 6.5], end: [6.5, 9.6] };
+      const slides = [1.5, 2.4, 3.3, 4.2, 5.1];
+      return {
+        T, clips: [clip], music: 'cobra',
+        camera: [[0, 1.0, 0.5, 0.5], [1.4, 1.0, 0.5, 0.5]],
+        punches: [T.glitch[0]],
+        bursts: [],
+        captions: [
+          [0, T.convoy[0], { en: 'Penguins fell into\nthe DESERT?! 😱', tr: 'Penguenler çöle\nmi düştü?! 😱' }],
+          [T.convoy[0] + 0.05, 4.0, { en: 'Make way for\nthe Pharaoh! 👑', tr: 'Yol verin,\nFiravun geliyor! 👑' }],
+          [4.0, 5.95, { en: 'Can YOU find\nthe way home? 🧠', tr: 'Peki sen yolu\nbulabilir misin? 🧠' }],
+        ],
+        sfx: [
+          [0.15, 'riser', 0.9], [T.glitch[0], 'boom', 1.0], [T.glitch[0] + 0.02, 'thunder', 0.7],
+          [T.convoy[0] - 0.1, 'whoosh-in', 1.0], [T.convoy[0], 'gong', 1.0], [T.convoy[0] + 0.05, 'wind', 0.5],
+          ...slides.map((t) => [t, 'slide', 0.8]),
+          [2.0, 'hiss', 0.8], [3.0, 'hiss', 0.8], [4.6, 'hiss', 0.8],
+          [5.7, 'riser', 0.8], [6.35, 'whoosh-out', 1.0],
+        ],
+      };
+    },
   };
 
   const make = VIDEOS[variant];

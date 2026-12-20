@@ -1,0 +1,14 @@
+{
+  "tr": [
+    { "at": 0.15, "text": "Hepsini yuvaya götürebilir misin?" },
+    { "at": 2.2, "text": "Kay, çarp, dur!" },
+    { "at": 4.5, "text": "Ve herkes yuvada!" },
+    { "at": 6.7, "text": "Pengolo! App Store ve Google Play'de." }
+  ],
+  "en": [
+    { "at": 0.15, "text": "Can you get every penguin home?" },
+    { "at": 2.3, "text": "Slide, bump, stop!" },
+    { "at": 4.5, "text": "And everyone's home!" },
+    { "at": 6.75, "text": "Pengolo! Free on the App Store and Google Play." }
+  ]
+}

@@ -11,6 +11,9 @@
   // Kısa sürüm (timeline-world-hook.js): yalnız oynanış ve kapanış, ilk karede hazır görüntü
   // (beyazdan açılma yok, ilk klibin yazısı baştan tam görünür). Yerküre sahnesinin zamanları yok.
   const HOOK = !!window.PROMO.HOOK;
+  // Kısa sürüm: oynanış küçültülür (altta marka şeridine yer), arkasında aynı karenin bulanık hâli.
+  const HOOK_SCALE = 0.8;
+  const HOOK_TOP = 468; // tahtanın üst kenarı (kayıtta y≈405)
   const params = new URLSearchParams(location.search);
   const LANG = params.get('lang') || 'en';
   const ASSETS = params.get('assets');
@@ -626,7 +629,24 @@
     // Genişliğe sığdır, fazla yüksekliği ortadan kırp.
     const k = W / im.naturalWidth;
     const h = im.naturalHeight * k;
-    c.drawImage(im, dx, (H - h) / 2 + (clip.dy ?? 0), W, h);
+    const y = (H - h) / 2 + (clip.dy ?? 0);
+    if (!HOOK) {
+      c.drawImage(im, dx, y, W, h);
+      return;
+    }
+    c.save();
+    c.filter = 'blur(28px)';
+    c.drawImage(im, dx - 60, y - 60, W + 120, h + 120);
+    c.restore();
+    c.fillStyle = 'rgba(228,241,251,0.35)';
+    c.fillRect(dx, 0, W, H);
+    const s = HOOK_SCALE;
+    c.save();
+    c.shadowColor = 'rgba(16,30,64,0.18)';
+    c.shadowBlur = 30;
+    c.beginPath(); c.roundRect(dx + 540 - 540 * s, HOOK_TOP - 405 * s, W * s, h * s, 40); c.clip();
+    c.drawImage(im, dx + 540 - 540 * s, HOOK_TOP - 405 * s, W * s, h * s);
+    c.restore();
   }
 
   function drawPlay(c, t) {
@@ -658,7 +678,7 @@
 
     const n = Math.max(0, i);
     const appear = HOOK && n === 0 ? 1 : seg(t, clip.start + 0.12, clip.start + 0.42);
-    iceCaption(c, TX.clips[n], 540, HOOK ? 285 : 330, appear, 1 - seg(t, clip.end - 0.1, clip.end));
+    iceCaption(c, TX.clips[n], 540, HOOK ? 420 : 330, appear, 1 - seg(t, clip.end - 0.1, clip.end));
 
     // Dalıştan gelen beyaz açılır (kısa sürümde yok: ilk kare oyunun kendisi).
     const white = HOOK ? 0 : 1 - seg(t, T.play[0], T.play[0] + 0.25);
@@ -685,8 +705,10 @@
     ctx.filter = 'none';
     ctx.clearRect(0, 0, W, H);
     if (HOOK) {
-      if (t < T.end[0]) drawPlay(ctx, t);
-      else drawEnd(ctx, t);
+      if (t < T.end[0]) {
+        drawPlay(ctx, t);
+        window.KIT.brandBar(ctx, LANG);
+      } else drawEnd(ctx, t);
     } else if (t < T.shatter) {
       drawHook(ctx, t);
       snow(ctx, t, 0.7, 50, 5);

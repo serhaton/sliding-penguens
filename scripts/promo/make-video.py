@@ -253,6 +253,10 @@ def extract_clips(work, lang, promo, sources):
         source = sources[lang][clip['name']]
         raw = os.path.join(work, 'raw', f"{lang}-{source.get('raw', source.get('level'))}.mov")
         folder = os.path.join(work, 'clips', lang, clip['name'])
+        # Ham kayıt silinmişse daha önce çıkarılmış kareler kullanılır.
+        if not os.path.exists(raw) and os.path.isdir(folder) and os.listdir(folder):
+            print(f'ham kayıt yok, var olan kareler kullanılıyor: {folder}', flush=True)
+            continue
         shutil.rmtree(folder, ignore_errors=True)
         os.makedirs(folder)
         x, y, w, aspect = source.get('crop', CROP)

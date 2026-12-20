@@ -178,10 +178,25 @@ def badge_width(lang):
         return float(re.search(r'viewBox="0 0 ([\d.]+) 40"', f.read()).group(1))
 
 
+# Google Play rozetleri: Google'ın resmi rozetleri (play.google.com/intl/en_us/badges), boşlukları
+# kırpılıp 180 px yüksekliğe getirildi; sayfada 60 px gösterilir.
+PLAY_BADGE_ALT = {
+    'en': 'Get it on Google Play', 'tr': "Google Play'den indirin", 'es': 'Disponible en Google Play',
+    'de': 'Jetzt bei Google Play', 'fr': 'Disponible sur Google Play', 'it': 'Disponibile su Google Play',
+    'pt': 'Disponível no Google Play', 'ru': 'Доступно в Google Play', 'ja': 'Google Play で手に入れよう',
+    'ko': 'Google Play에서 다운로드',
+}
+PLAY_HL = {'pt': 'pt-BR'}
+
+
 def store_cta(lang, t):
     url = f'https://apps.apple.com/{STORE_COUNTRY[lang]}/app/id{APP_STORE_ID}'
-    return (f'<a class="store-badge" href="{url}"><img src="../assets/appstore-badge-{lang}.svg" '
-            f'alt="{t["badge_alt"]}" width="{badge_width(lang) * 1.5:.0f}" height="60"></a>')
+    play = f'https://play.google.com/store/apps/details?id={PLAY_PACKAGE}&amp;hl={PLAY_HL.get(lang, lang)}'
+    return (f'<span class="store-badges">'
+            f'<a class="store-badge" href="{url}"><img src="../assets/appstore-badge-{lang}.svg" '
+            f'alt="{t["badge_alt"]}" width="{badge_width(lang) * 1.5:.0f}" height="60"></a>'
+            f'<a class="store-badge" href="{play}"><img src="../assets/googleplay-badge-{lang}.png" '
+            f'alt="{PLAY_BADGE_ALT[lang]}" width="202" height="60"></a></span>')
 
 
 def shot(lang, name, alt, cls='shot', lazy=True):

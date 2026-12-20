@@ -390,6 +390,69 @@
     }
   }
 
+
+  // ───────────────────────────── marka şeridi ─────────────────────────────
+  /** Bütün videolarda her karede görünen şerit: ikon + "Pengolo" + App Store ve Google Play rozetleri.
+   *  Reels/TikTok güvenli alanının altında (y ≈ BRAND_Y), ekranın tam ortasında. */
+  const BRAND_Y = 1478;
+  const BRAND_H = 96;
+  function brandBar(c, lang = 'en', alpha = 1) {
+    if (alpha <= 0) return;
+    const L = lang === 'tr' ? 'tr' : 'en';
+    const icon = image('../../assets/icon.png');
+    const apple = image(`../../docs/1.3/assets/appstore-badge-${L}.svg`);
+    const play = image(`../../docs/1.3/assets/googleplay-badge-${L}.png`);
+    if (!(apple.complete && apple.naturalWidth && play.complete && play.naturalWidth)) return;
+    c.save();
+    c.globalAlpha = alpha;
+    // Ölçüler: ikon, ad, iki rozet; hepsi şeridin içinde ortalanır.
+    const is = 62;
+    const bh = 54;
+    c.font = '900 50px Nunito';
+    const letters = [...'Pengolo'].map((ch) => [ch, c.measureText(ch).width]);
+    const nameW = letters.reduce((sum, [, w]) => sum + w, 0);
+    const appleW = (apple.naturalWidth / apple.naturalHeight) * bh;
+    // Google'ın PNG rozetinde kenar boşluğu var: kırpılarak çizilir.
+    const pad = play.naturalHeight * 0.075;
+    const sw = play.naturalWidth - pad * 2;
+    const sh = play.naturalHeight - pad * 2;
+    const playW = (sw / sh) * bh;
+    const gapSmall = 10;
+    const gapBig = 22;
+    const content = is + gapSmall + nameW + gapBig + appleW + gapSmall + playW;
+    const padX = 18;
+    // Ekranın tam ortasında; 140 px kenar payı sağdaki Reels/TikTok düğmelerinden uzak tutar.
+    const barW = Math.min(content + padX * 2, W - 280);
+    const x0 = (W - barW) / 2;
+    const y0 = BRAND_Y - BRAND_H / 2;
+    c.fillStyle = 'rgba(16,30,64,0.18)';
+    c.beginPath(); c.roundRect(x0 + 4, y0 + 8, barW, BRAND_H, BRAND_H / 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.94)';
+    c.beginPath(); c.roundRect(x0, y0, barW, BRAND_H, BRAND_H / 2); c.fill();
+
+    let x = (W - content) / 2;
+    if (icon.complete && icon.naturalWidth) {
+      c.save();
+      c.beginPath(); c.roundRect(x, BRAND_Y - is / 2, is, is, 15); c.clip();
+      c.drawImage(icon, x, BRAND_Y - is / 2, is, is);
+      c.restore();
+    }
+    x += is + gapSmall;
+    c.textBaseline = 'middle';
+    c.textAlign = 'left';
+    c.lineJoin = 'round';
+    letters.forEach(([ch, w], i) => {
+      c.lineWidth = 10; c.strokeStyle = '#FFFFFF'; c.strokeText(ch, x, BRAND_Y + 3);
+      c.fillStyle = WORDMARK[i % WORDMARK.length]; c.fillText(ch, x, BRAND_Y + 3);
+      x += w;
+    });
+    x += gapBig;
+    c.drawImage(apple, x, BRAND_Y - bh / 2, appleW, bh);
+    x += appleW + gapSmall;
+    c.drawImage(play, pad, pad, sw, sh, x, BRAND_Y - bh / 2, playW, bh);
+    c.restore();
+  }
+
   async function settle() {
     const waiting = pending.filter((im) => !(im.complete && im.naturalWidth));
     pending = [];
@@ -420,6 +483,6 @@
     clamp, lerp, seg, easeInOut, easeOut, easeIn, easeOutBack, pad, rng,
     image, spriteImage, drawSprite,
     skyIcy, skyNight, aurora, snow, lightRings, iceCaption, comicBurst,
-    drawEndCard, makeRender, loadFonts,
+    drawEndCard, makeRender, loadFonts, brandBar, BRAND_Y, BRAND_H,
   };
 })();

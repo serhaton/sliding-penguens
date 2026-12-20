@@ -52,3 +52,6 @@ store-previews/
 
 # Firebase yapılandırması (depo herkese açık; anahtarlar depoya girmesin)
 /firebase/
+
+# asc CLI yerel raporları
+.asc/

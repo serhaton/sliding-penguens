@@ -193,9 +193,9 @@ def store_cta(lang, t):
     url = f'https://apps.apple.com/{STORE_COUNTRY[lang]}/app/id{APP_STORE_ID}'
     play = f'https://play.google.com/store/apps/details?id={PLAY_PACKAGE}&amp;hl={PLAY_HL.get(lang, lang)}'
     return (f'<span class="store-badges">'
-            f'<a class="store-badge" href="{url}"><img src="../assets/appstore-badge-{lang}.svg" '
+            f'<a class="store-badge" href="{url}" target="_blank" rel="noopener"><img src="../assets/appstore-badge-{lang}.svg" '
             f'alt="{t["badge_alt"]}" width="{badge_width(lang) * 1.5:.0f}" height="60"></a>'
-            f'<a class="store-badge" href="{play}"><img src="../assets/googleplay-badge-{lang}.png" '
+            f'<a class="store-badge" href="{play}" target="_blank" rel="noopener"><img src="../assets/googleplay-badge-{lang}.png" '
             f'alt="{PLAY_BADGE_ALT[lang]}" width="202" height="60"></a></span>')
 
 

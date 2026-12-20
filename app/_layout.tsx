@@ -95,6 +95,9 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
+          // Kenardan kaydırarak geri dönme kapalı: oyuncular penguenleri kaydırmayı
+          // deneyince ekran bir öncekine dönüyordu. Her ekranda geri düğmesi var.
+          gestureEnabled: false,
           animation: 'fade_from_bottom',
           animationDuration: motion.base,
           contentStyle: { backgroundColor: colors.bgBottom },

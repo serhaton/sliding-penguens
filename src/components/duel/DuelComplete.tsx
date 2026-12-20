@@ -195,6 +195,9 @@ function ResultCard({
 
 const styles = StyleSheet.create({
   scrim: {
+    // Üstteki oyuncu şeridinin zIndex'i var (çıkartma seçicisi için): kart onun da
+    // üstünde durmalı, yoksa ters duran kartın düğmeleri şeridin altında kalır.
+    zIndex: 10,
     backgroundColor: 'rgba(13, 24, 48, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',

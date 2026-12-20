@@ -8,7 +8,7 @@
   "languages_label": "Language",
   "privacy_note": "This page is a translation provided for convenience. If it differs from the English version, the English version applies.",
   "title": "Pengolo — a penguin puzzle trip around the world",
-  "desc": "Tap a penguin and it glides until something stops it. The journey starts with 90 puzzles in Antarctica; the rest of the world is next.",
+  "desc": "Tap a penguin and it glides until something stops it. 180 logic puzzles on two continents: the ice of Antarctica and the sand of the Desert.",
   "nav": [
     "Home",
     "Support",
@@ -17,10 +17,10 @@
   "tagline": "Slide. Bump.<br>Come home.",
   "lead": "A cosy puzzle journey that starts on the ice. Tap a penguin and it glides until something stops it. Get everyone home, then set sail for the next continent.",
   "facts": [
-    "90 puzzles",
+    "180 puzzles",
     "Daily puzzle",
-    "Two-player duels",
-    "Plays offline",
+    "Two continents",
+    "Free to play",
     "Day and night themes",
     "English &amp; Türkçe"
   ],
@@ -39,7 +39,7 @@
     },
     "desert": {
       "name": "The Desert",
-      "body": "Hot sand, cool oases, a pyramid on the horizon. The penguins will slide down the dunes without taking their scarves off."
+      "body": "Levels 91–180. Igloos become tents and three new rules arrive: quicksand that stops a slide, wind that turns it, and a snake that moves after every move you make."
     },
     "europe": {
       "name": "Europe",
@@ -86,10 +86,10 @@
       "body": "A sleeping penguin is just an obstacle until someone bumps into it. Once awake, it has a home of its own to reach."
     },
     {
-      "shot": "07-duel",
-      "alt": "A duel against the computer",
-      "title": "Duels on one phone",
-      "body": "Play a friend face to face on the same device, or take on the computer at three difficulty levels. First to three wins."
+      "shot": "11-desert",
+      "alt": "A desert level with wind arrows and a snake",
+      "title": "Three new rules in the Desert",
+      "body": "Quicksand stops a sliding penguin, wind turns it the way the arrow points, and a snake moves one tile after every move you make."
     },
     {
       "shot": "08-profile",
@@ -119,6 +119,9 @@
     "Home screen with a penguin in a beanie and rainbow scarf"
   ],
   "end_title": "Pack your bags.",
-  "end_lead": "First stop: Antarctica. The rest is on the way.",
-  "footer": "© 2026 Serhat Önal · Made with care for cold feet and warm igloos."
+  "end_lead": "Antarctica and the Desert are open. The rest is on the way.",
+  "footer": "© 2026 Serhat Önal · Made with care for cold feet and warm igloos.",
+  "terms_label": "Terms",
+  "terms_title": "Terms of Service — Pengolo",
+  "terms_desc": "The terms for playing Pengolo: purchases, virtual coins, refunds and your rights."
 }

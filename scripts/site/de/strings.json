@@ -8,7 +8,7 @@
   "languages_label": "Sprache",
   "privacy_note": "Diese Seite ist eine Übersetzung, die dem besseren Verständnis dient. Weicht sie von der englischen Fassung ab, gilt die englische Fassung.",
   "title": "Pengolo – eine Pinguin-Rätselreise um die Welt",
-  "desc": "Tippe einen Pinguin an und er gleitet los, bis ihn etwas aufhält. Die Reise beginnt mit 90 Rätseln in der Antarktis, der Rest der Welt folgt.",
+  "desc": "Tippe einen Pinguin an und er gleitet los, bis ihn etwas aufhält. 180 Logikrätsel auf zwei Kontinenten: das Eis der Antarktis und der Sand der Wüste.",
   "nav": [
     "Start",
     "Support",
@@ -17,10 +17,10 @@
   "tagline": "Rutschen. Anstoßen.<br>Heimkommen.",
   "lead": "Eine gemütliche Rätselreise, die auf dem Eis beginnt. Tippe einen Pinguin an und er gleitet los, bis ihn etwas aufhält. Bring alle nach Hause und setz dann die Segel zum nächsten Kontinent.",
   "facts": [
-    "90 Rätsel",
+    "180 Rätsel",
     "Tägliches Rätsel",
-    "Duelle zu zweit",
-    "Offline spielbar",
+    "Zwei Kontinente",
+    "Kostenlos",
     "Tag- und Nachtdesign",
     "Englisch &amp; Türkisch"
   ],
@@ -39,7 +39,7 @@
     },
     "desert": {
       "name": "Die Wüste",
-      "body": "Heißer Sand, kühle Oasen, eine Pyramide am Horizont. Die Pinguine rutschen die Dünen hinunter und behalten dabei ihre Schals an."
+      "body": "Level 91–180. Aus Iglus werden Zelte, und drei neue Regeln kommen dazu: Treibsand, der jede Rutschpartie stoppt, Wind, der die Richtung ändert, und eine Schlange, die nach jedem deiner Züge weiterzieht."
     },
     "europe": {
       "name": "Europa",
@@ -86,10 +86,10 @@
       "body": "Ein schlafender Pinguin ist nur ein Hindernis, bis jemand gegen ihn stößt. Ist er wach, hat er selbst ein Zuhause, das er erreichen will."
     },
     {
-      "shot": "07-duel",
-      "alt": "Ein Duell gegen den Computer",
-      "title": "Duelle auf einem Handy",
-      "body": "Spiel am selben Gerät direkt gegen eine Freundin oder einen Freund oder tritt in drei Schwierigkeitsstufen gegen den Computer an. Wer zuerst drei Siege hat, gewinnt."
+      "shot": "11-desert",
+      "alt": "Ein Wüstenlevel mit Windpfeilen und einer Schlange",
+      "title": "Drei neue Regeln in der Wüste",
+      "body": "Treibsand stoppt einen rutschenden Pinguin, Wind lenkt ihn in Pfeilrichtung, und eine Schlange rückt nach jedem deiner Züge ein Feld vor."
     },
     {
       "shot": "08-profile",
@@ -119,6 +119,6 @@
     "Startbildschirm mit einem Pinguin mit Mütze und Regenbogenschal"
   ],
   "end_title": "Pack die Koffer.",
-  "end_lead": "Erste Station: die Antarktis. Der Rest ist schon unterwegs.",
+  "end_lead": "Die Antarktis und die Wüste sind offen. Der Rest ist schon unterwegs.",
   "footer": "© 2026 Serhat Önal · Mit Liebe gemacht für kalte Füße und warme Iglus."
 }

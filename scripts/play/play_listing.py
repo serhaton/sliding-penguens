@@ -96,4 +96,6 @@ for locale in sorted(os.listdir(LISTING)):
              open(os.path.join(images, 'phoneScreenshots', name), 'rb').read(), 'image/png')
     print(locale, f'ikon, feature graphic ve {len(shots)} ekran görüntüsü yüklendi')
 
-print('commit:', call('POST', f'{E}:commit'))
+# PLAY_HOLD_REVIEW=1: değişiklikler incelemeye gitmez; Play Console > Yayın özeti'nden elle gönderilir.
+HOLD = '?changesNotSentForReview=true' if os.environ.get('PLAY_HOLD_REVIEW') == '1' else ''
+print('commit:', call('POST', f'{E}:commit{HOLD}'))

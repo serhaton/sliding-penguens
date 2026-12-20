@@ -14,7 +14,7 @@ Göndermeden önce doğrulanması gerekenler belgenin sonundaki [Kontrol listesi
 | SKU | `pengolo-ios` (yalnızca panelde görünür, istediğin gibi seçebilirsin) |
 | Birincil dil | English (U.S.) |
 | Ek dil | Turkish; 1.1.1 ile mağaza sayfası ayrıca İspanyolca (İspanya + Meksika), Almanca, Fransızca, İtalyanca, Portekizce (Brezilya), Rusça, Japonca, Korece |
-| Sürüm | 1.3.0 |
+| Sürüm | 1.4.0 |
 | Telif hakkı (Copyright) | `2026 Serhat Önal` |
 | Fiyat | Ücretsiz |
 
@@ -31,7 +31,7 @@ Oyunun kendisi yalnızca İngilizce ve Türkçe; aşağıdaki sekiz dilde yalnı
 | Dil | Ad (30) | Alt başlık (30) |
 |---|---|---|
 | Español | Pengolo: Puzzle de pingüinos | Juegos de lógica sobre hielo |
-| Deutsch | Pengolo: Pinguin Puzzle Spiel | Eis-Logik: Rätsel & Denkspiele |
+| Deutsch | Pengolo: Pinguin Puzzle Spiel | Logik-Rätsel & Denkspiele |
 | Français | Pengolo: Jeu Puzzle Pingouin | Logique & casse-tête sur glace |
 | Italiano | Pengolo: Puzzle di Pinguini | Giochi di logica sul ghiaccio |
 | Português (Brasil) | Pengolo: Jogo do Pinguim | Quebra-cabeça lógico no gelo |
@@ -44,7 +44,7 @@ Oyunun kendisi yalnızca İngilizce ve Türkçe; aşağıdaki sekiz dilde yalnı
 | Alan (sınır) | English | Türkçe |
 |---|---|---|
 | Ad (30) | Pengolo: Penguin Slide Puzzle | Pengolo: Penguen Bulmaca Oyunu |
-| Alt başlık (30) | Cozy ice logic & brain games | Buzda zeka ve mantık oyunları |
+| Alt başlık (30) | Logic Puzzles & Brain Games | Zeka, mantık ve beyin oyunları |
 
 Ad ve alt başlık aramada en ağır basan iki alan, o yüzden slogan yerine aranan kelimeler var. "Slide, bump, come home" / "Kay, çarp, yuvana dön" sloganı açıklamanın ilk satırında ve ekran görüntülerinde duruyor. Türkçe adda "Bulmaca Oyunu" yazmasının nedeni: Apple Türkçe ekleri ayıramıyor, "bulmacası" yazınca "bulmaca" araması eşleşmiyor.
 
@@ -52,19 +52,21 @@ Ad ve alt başlık aramada en ağır basan iki alan, o yüzden slogan yerine ara
 
 Adda ve alt başlıkta geçen kelimeler tekrar edilmedi; Apple onları zaten sayıyor ve alanlar arasında kelimeleri kendisi birleştiriyor ("penguin" + "games", "2" + "player" + "games"). Virgülden sonra boşluk yok.
 
-English (98):
+English (94):
 
 ```
-sliding,maze,cute,relaxing,offline,no,wifi,2,two,player,thinking,family,adults,animal,daily,teaser
+sliding,ice,adults,mind,teaser,iq,maze,daily,sokoban,block,igloo,thinking,hard,relaxing,desert
 ```
 
-Türkçe (97):
+Türkçe (96):
 
 ```
-buz,kaydırma,kaydırmalı,puzzle,akıl,beyin,2,iki,kişilik,oyunlar,oyun,internetsiz,rahatlatıcı,aile
+kaydırmalı,kaydırma,puzzle,buz,akıl,yetişkin,zor,geliştirici,labirent,sokoban,blok,iq,günlük,çöl
 ```
 
 ### Neden bu kelimeler (21 Kasım 2026 taraması)
+
+Not (20 Aralık 2026): Yukarıdaki alt başlık ve anahtar kelimeler çöl kıtası sürümüyle yenilendi; yetişkin bulmaca oyuncusu hedeflendi, iki kişilik/aile/çocuk kelimeleri çıkarıldı. Aşağıdaki tablo eski taramanın gerekçesidir.
 
 App Store'un arama önerilerine ve ilk sıradaki oyunların oy sayılarına ABD ve Türkiye mağazalarında bakıldı.
 
@@ -73,10 +75,10 @@ App Store'un arama önerilerine ve ilk sıradaki oyunların oy sayılarına ABD 
 | penguin slide | "penguin" yazınca ilk öneri. İki kelime de adda. |
 | penguin puzzle, ice slide, ice puzzle, slide puzzle | İlk sıradaki oyunların çoğunda oy yok ya da çok az; yeni bir oyunun görünebileceği yer burası. |
 | penguin games, cozy games, logic games, brain games | Hepsi öneri listesinde. "games" alt başlıkta olduğu için kapsanıyor. |
-| 2 player games, two player games, no wifi games, offline puzzle games, relaxing puzzle games, thinking games, family games | Öneri listesinde; rekabet yüksek, ama kelimeler ucuz. |
+| relaxing puzzle games, thinking games, family games | Öneri listesinde; rekabet yüksek, ama kelimeler ucuz. |
 | penguen oyunu, penguen oyunları, bulmaca oyunu, bulmaca oyunları | "penguen" ve "bulmaca" yazınca ilk öneriler. Ad ve alt başlıkla kapsanıyor. |
 | zeka oyunları, mantık oyunları, akıl oyunları, beyin oyunları | Türkiye'de en çok önerilenler; rekabet yüksek. |
-| 2 kişilik oyunlar, iki kişilik oyun, internetsiz oyunlar, rahatlatıcı oyunlar, kaydırmalı puzzle, aile oyunları | Öneri listesinde. |
+| rahatlatıcı oyunlar, kaydırmalı puzzle, aile oyunları | Öneri listesinde. |
 
 Çıkarılanlar: igloo, arctic, duel, iglo, kutup, düello. Bu kelimelerle oyun arayan yok; öneriler başka türden uygulamalara gidiyor. "kids" ve "çocuk" bilerek eklenmedi: oyun çocuk kategorisinde değil ve gizlilik metni 13 yaş altına yönelik olmadığını söylüyor.
 
@@ -87,56 +89,56 @@ Yeni sürüm göndermeden değiştirilebilen tek metin alanı.
 English:
 
 ```
-The penguins are leaving home! Start in Antarctica with 90 cozy sliding puzzles, a new daily puzzle and duels on one device. Next stop: the rest of the world.
+180 logic puzzles on two continents: slide penguins across Antarctic ice and desert sand, past quicksand, wind and a roaming snake. Plus a fresh daily puzzle.
 ```
 
 Türkçe:
 
 ```
-Penguenler yola çıkıyor! Antarktika'da 90 sıcacık bulmaca, her gün yeni bir günlük bulmaca ve tek cihazda düello seni bekliyor. Sıradaki durak: bütün dünya.
+İki kıtada 180 mantık bulmacası: penguenleri Antarktika buzunda ve çöl kumunda kaydır; bataklık kum, rüzgâr ve yılan planını bozmasın. Her gün yeni bir günlük bulmaca.
 ```
 
 ## Açıklama (Description, 4000)
 
-Apple açıklamayı aramada kullanmıyor; bu metin sayfaya gelen kişiyi indirmeye ikna etmek için. "Devamı"na basılmadan görünen ilk paragraf oyunun ne olduğunu ve en çok aranan özelliklerini (çevrimdışı, iki kişilik, günlük) söylüyor.
+Apple açıklamayı aramada kullanmıyor; bu metin sayfaya gelen kişiyi indirmeye ikna etmek için. "Devamı"na basılmadan görünen ilk paragraf oyunun ne olduğunu ve en çok aranan özelliklerini (iki kıtada 180 bulmaca, her gün yeni bir bulmaca) söylüyor.
 
 English:
 
 ```
 Slide. Bump. Come home.
 
-Pengolo is a cozy penguin sliding puzzle on ice. Tap a penguin and it glides until something stops it: a rock, the edge of the ice, or another penguin. Your job is to get every penguin back to its igloo. 90 logic puzzles, a new one every day, two-player duels on one device, and it all plays offline.
+Pengolo is a sliding logic puzzle with penguins. Tap a penguin and it glides until something stops it: a rock, the edge of the ice, or another penguin. Your job is to get every penguin back to its igloo. 180 logic puzzles on two continents, plus a new one every day.
 
 It sounds simple, and the first levels are. Then you notice the real puzzle is the order. Who goes first? Who waits? And which penguin has to become the wall that someone else needs?
 
-FIRST ANTARCTICA, THEN THE WHOLE WORLD
-The journey starts on the ice with 90 hand-tuned puzzles across three episodes. Antarctica is only the first stop: future updates will take the penguins to new continents, each with its own scenery and its own kind of puzzle.
+TWO CONTINENTS, 180 PUZZLES
+The journey starts on the ice of Antarctica and continues in the Desert: 180 hand-tuned puzzles across six episodes. Earn enough stars in the first 90 levels and the Desert opens, where igloos become tents, rocks become cacti and three new rules change how you plan. More continents may follow in later updates.
 
 RULES YOU LEARN BY PLAYING
 • Slippery ice: penguins only stop when they bump into something.
 • Cracked ice: it holds once, then turns to water behind you. Sometimes a trap, sometimes the whole trick.
 • Sleepy penguins: just an obstacle until someone bumps into them. Then they have a home to reach too.
+• Quicksand: a sliding penguin stops dead in it. A trap, or exactly the brake you needed.
+• Wind: it turns the penguin the way the arrow points, and the slide goes on.
+• The snake: it moves one tile after every move you make. Plan for where it will be, not where it is.
 Every new rule is shown in a few seconds, without a line of text.
 
 A PUZZLE EVERY DAY
 A fresh daily puzzle, a streak to keep alive, a gift waiting each day you come back and one spin of the lucky wheel.
 
-TWO-PLAYER DUELS ON ONE DEVICE
-Play a friend face to face on the same iPhone or iPad, or take on the computer at three difficulty levels. First to three wins takes the duel.
-
 MAKE THE PENGUIN YOURS
-Choose from six penguins and dress yours in hats, hairstyles, glasses and scarves. Outfits are bought with coins you earn by playing. Everything is cosmetic: nothing you can buy makes a puzzle easier.
+Choose from six penguins and dress yours in hats, hairstyles, glasses and scarves. Outfits are bought with coins you earn by playing. Everything is cosmetic: nothing you can buy makes a puzzle easier. The Desert adds its own hats, glasses, scarves and outfits.
 
 DAY AND NIGHT
 A bright day theme and a night theme with northern lights. The game follows your device setting, or you can pick one.
 
 MADE TO BE COMFORTABLE
-• Plays offline.
 • No timers and no lives in the adventure: think as long as you like.
 • Undo and hints when you are stuck.
 • Larger symbols option, so colour is never the only cue.
 • Designed for both iPhone and iPad.
 • Progress syncs across your devices with iCloud.
+• A duel mode for a quick match against the computer or a friend.
 • Game Center leaderboards and achievements.
 • English and Turkish.
 
@@ -148,38 +150,38 @@ Türkçe:
 ```
 Kay. Çarp. Yuvana dön.
 
-Pengolo, buzda geçen sıcacık bir penguen bulmaca oyunu. Penguene dokun; bir şeye çarpana kadar kayar: bir kayaya, buzun kenarına ya da başka bir penguene. Görevin her pengueni kendi iglosuna ulaştırmak. 90 zeka bulmacası, her gün yenisi, tek cihazda iki kişilik düello; hepsi internetsiz oynanır.
+Pengolo, penguenlerle oynanan kaydırmalı bir mantık bulmacası. Penguene dokun; bir şeye çarpana kadar kayar: bir kayaya, buzun kenarına ya da başka bir penguene. Görevin her pengueni kendi iglosuna ulaştırmak. İki kıtada 180 zeka bulmacası ve her gün yenisi.
 
 Kulağa kolay geliyor, ilk bölümler de öyle. Sonra asıl bulmacanın sıra olduğunu fark ediyorsun. Kim önce gidecek? Kim bekleyecek? Hangi penguen bir başkasının ihtiyaç duyduğu duvar olacak?
 
-ÖNCE ANTARKTİKA, SONRA BÜTÜN DÜNYA
-Yolculuk buzda, üç maceraya yayılmış 90 özenle hazırlanmış bulmacayla başlıyor. Antarktika yalnızca ilk durak: ilerideki güncellemelerle penguenler yeni kıtalara gidecek; her kıta kendi manzarasını ve kendine özgü bulmacalarını getirecek.
+İKİ KITA, 180 BULMACA
+Yolculuk Antarktika'nın buzunda başlıyor, çölde sürüyor: altı maceraya yayılmış, özenle hazırlanmış 180 bulmaca. İlk 90 bölümde yeterince yıldız toplayınca Çöl açılır; orada iglolar çadıra, kayalar kaktüse dönüşür ve üç yeni kural planını baştan kurdurur. İleride yeni kıtalar da gelebilir.
 
 OYNAYARAK ÖĞRENİLEN KURALLAR
 • Kaygan buz: penguenler ancak bir şeye çarpınca durur.
 • Çatlak buz: bir kez taşır, sonra arkandan suya döner. Bazen tuzak, bazen işin bütün püf noktası.
 • Uykucu penguenler: biri çarpana kadar yalnızca bir engel. Uyanınca onların da gidecek bir yuvası var.
+• Bataklık kum: kayan pengueni olduğu yerde durdurur. Bazen tuzak, bazen tam aradığın fren.
+• Rüzgâr: pengueni okun gösterdiği yöne çevirir; penguen kaymaya devam eder.
+• Yılan: senin her hamlenden sonra bir kare ilerler. Şu an durduğu yeri değil, birazdan olacağı yeri hesapla.
 Her yeni kural birkaç saniyede, tek satır yazı olmadan gösterilir.
 
 HER GÜN BİR BULMACA
 Her gün yeni bir günlük bulmaca, sürdürülecek bir seri, uğradığın her gün seni bekleyen bir hediye ve şans çarkında bir çevirme.
 
-TEK CİHAZDA İKİ KİŞİLİK DÜELLO
-Arkadaşınla aynı iPhone ya da iPad'de karşı karşıya oyna ya da üç zorluk seviyesinde bilgisayara meydan oku. Üç oyun kazanan düelloyu alır.
-
 PENGUENİ KENDİN YAP
-Altı penguenden birini seç; şapkalar, saçlar, gözlükler ve atkılarla giydir. Kostümler oynayarak kazandığın coinlerle alınır. Hepsi yalnızca görünümdür: satın alınan hiçbir şey bulmacayı kolaylaştırmaz.
+Altı penguenden birini seç; şapkalar, saçlar, gözlükler ve atkılarla giydir. Kostümler oynayarak kazandığın coinlerle alınır. Hepsi yalnızca görünümdür: satın alınan hiçbir şey bulmacayı kolaylaştırmaz. Çöl kendi şapkalarını, gözlüklerini, atkılarını ve kostümlerini getiriyor.
 
 GÜNDÜZ VE GECE
 Aydınlık bir gündüz teması ve kutup ışıklı bir gece teması. Oyun cihazının ayarını izler ya da birini sen seçersin.
 
 RAHAT OYNANSIN DİYE
-• İnternetsiz oynanır.
 • Macerada süre ve can yok: istediğin kadar düşün.
 • Takılınca geri al ve ipucu.
 • Büyük semboller seçeneği: renk hiçbir zaman tek ipucu değil.
 • iPhone ve iPad için ayrı ayrı tasarlandı.
 • İlerleme iCloud ile cihazların arasında eşitlenir.
+• Kısa bir maç için düello modu: bilgisayara ya da bir arkadaşına karşı.
 • Game Center liderlik tabloları ve başarılar.
 • Türkçe ve İngilizce.
 
@@ -408,25 +410,25 @@ After purchase, the card in the Shop shows as owned. The purchase can be restore
 | Contact email | `serhaton@gmail.com` |
 | Contact phone | Kendi numaran |
 
-Notes (1.3.0 için; 3909 karakter; sınır 4000). Ekran kaydı eklenmiyor. Metnin tek kaynağı `scripts/appstore/review-notes.txt`.
+Notes (1.4.0 için; 3985 karakter; sınır 4000). Ekran kaydı eklenmiyor. Metnin tek kaynağı `scripts/appstore/review-notes.txt`.
 
 ```
 Pengolo is a sliding puzzle game. No account, login or server of our own; no setup is needed to review it.
 
-WHAT CHANGED SINCE 1.2.0 (this is 1.3.0)
-- New SDK: Google Analytics for Firebase. It sends anonymous gameplay events (levels, moves, hints, coins, screens). No name, email or typed text; the advertising identifier only if the player allows tracking. Declared in App Privacy and the privacy policy.
-- Daily help allowance: 3 free hints and 5 free undos per day. Then an optional rewarded video or coins. Restart is always free.
-- Star gates: the map is split into areas of 10 levels. To enter the next area the player needs 27 of 30 stars in the previous area (21 of 30 after a multi-wave area). Levels already reached before this update stay open.
-- The penguins on the board wear the player's chosen outfit; share cards show the player's penguin.
-- Levels 21-90 and coin rewards were rebalanced; existing players get a one-time top-up so no one loses coins.
-No new in-app purchases.
+WHAT CHANGED IN 1.4.0
+- New continent, the Desert: levels 91-180. The adventure now has 180 levels in six episodes on two continents (Antarctica 1-90, Desert 91-180). Three new rules, each taught without text: quicksand stops a sliding penguin; wind tiles turn a sliding penguin the way the arrow points and the slide goes on; a snake moves one tile after each player move.
+- Reaching the Desert: it opens after level 90 through the existing star gates (each area of 10 levels needs enough stars in the previous area). There is no level skip in the release build.
+- Desert hats, glasses, scarves and outfits (coins only) and 6 new Game Center achievements.
+- New app icon.
+- Fixes: both players can tap Continue on the duel result screen; an accidental back swipe no longer leaves a puzzle.
+No new SDKs, permissions or in-app purchases.
 
 1. TESTED ON
 Devices: iPhone 16, iOS 27.2.1; iPad Air (5th generation), iPadOS 27.2.1.
 Simulator: iPhone 18 Pro.
 
 2. WHAT THE APP IS
-A casual puzzle game for a general audience. Not directed at children under 13; not in Kids. 90 adventure levels, a daily puzzle, and duels for two on one device or against the computer.
+A casual puzzle game for a general audience. Not directed at children under 13; not in Kids. 180 adventure levels on two continents, a daily puzzle, and a small duel mode (two on one device, or vs. the computer).
 
 3. HOW TO USE IT
 Tap a penguin and it slides the way it faces until it hits something. Get every penguin into the igloo of its own colour. On first launch the tour opens (tap "Skip" to pass it), then level 1 teaches the move without text.
@@ -434,9 +436,9 @@ Home screen: Play, Duel, the button top left (Daily: puzzle and lucky wheel), pe
 
 4. EXTERNAL SERVICES
 - Google AdMob (with Google's consent message where required): ads.
-- Google Analytics for Firebase: anonymous gameplay statistics (see above).
+- Google Analytics for Firebase: anonymous gameplay statistics; no name, email or typed text.
 - Apple StoreKit: six in-app purchases.
-- Apple Game Center: optional; 18 achievements and 3 leaderboards.
+- Apple Game Center: optional; 24 achievements and 3 leaderboards.
 - Apple iCloud key-value storage: progress and purchases, so they survive a reinstall. We cannot access this data.
 No backend, accounts or AI services.
 
@@ -451,7 +453,7 @@ PERMISSIONS
 Only App Tracking Transparency, asked after level 3, not at launch. If declined, the game works the same. Notifications only if the player turns on the daily reminder. No microphone, camera, location, contacts or photos, and no background modes.
 
 ADS
-Ad loading starts after level 3; requests are limited to content rated G. Rewarded videos are optional and started by the player (extra hint or undo, "x2" on the level-complete card, one extra wheel spin a day). Full-screen ads can appear between adventure levels after level 15, at most once every four levels; never in duels or the daily puzzle. If AdMob returns "no fill", video buttons are hidden and no ad appears.
+Ad loading starts after level 3; requests are limited to content rated G. Rewarded videos are optional and started by the player (extra hint or undo, "x2" on the level-complete card, one extra wheel spin a day). Full-screen ads can appear between adventure levels after level 15, at most once every four levels; never in duels or the daily puzzle. If AdMob returns "no fill", video buttons are hidden and no ad appears. If a rewarded video fails to load, a short note says so and no reward is given.
 
 LUCKY WHEEL
 One free spin a day gives coins or, rarely, an outfit. It cannot be bought.
@@ -488,21 +490,21 @@ Description:
 ```
 Pengolo is a cozy sliding puzzle about getting penguins home. Tap a penguin and it glides until something stops it; the puzzle is working out who moves first and who becomes the wall someone else needs. Every rule is taught in seconds without a line of text.
 
-The launch version covers Antarctica: 90 hand-tuned puzzles across three episodes, a daily puzzle, and first-to-three duels against a friend on one device or against the computer. Antarctica is the first stop of a world tour: future updates will add new continents, each with its own scenery and puzzles.
+Pengolo now spans two continents: 180 hand-tuned puzzles across six episodes, from the ice of Antarctica to the Desert, where quicksand, wind and a roaming snake change how you plan. Plus a daily puzzle and a quick duel mode. Antarctica and the Desert are the first two stops of a world tour, each continent with its own scenery and puzzles.
 
-Made by a solo developer in Türkiye. Fully localised in English and Turkish, with a day theme and an aurora night theme, a layout designed for iPad, a larger-symbols option so colours are never the only cue, and full offline play. Purchases are cosmetic only and never unlock levels or sell an advantage.
+Made by a solo developer in Türkiye. Fully localised in English and Turkish, with a day theme and an aurora night theme, a layout designed for iPad, and a larger-symbols option so colours are never the only cue. Purchases are cosmetic only and never unlock levels or sell an advantage.
 ```
 
 "What makes you stand out" (500 karakter):
 
 ```
-Pengolo is made by one developer in Türkiye. Every rule is taught through a few seconds of play, never text, so anyone can pick it up without reading a word. Purchases are cosmetic only: no paywalls, no timers, nothing that makes a puzzle easier. Every puzzle is verified solvable, and a larger-symbols mode means colours are never the only cue. It's fully localised in English and Turkish, and Antarctica is just the first stop of a world tour, one continent per update.
+Pengolo is made by one developer in Türkiye. Every rule is taught through a few seconds of play, never text, so anyone can pick it up without reading a word. Purchases are cosmetic only: no paywalls, no timers, nothing that makes a puzzle easier. Every puzzle is verified solvable, and a larger-symbols mode means colours are never the only cue. It's fully localised in English and Turkish, and Antarctica and the Desert are the first two stops of a world tour.
 ```
 
 Helpful details (isteğe bağlı):
 
 ```
-Good fit for: cozy games, family-friendly puzzles, indie developer stories, games that play offline.
+Good fit for: cozy games, family-friendly puzzles, indie developer stories.
 Accessibility: larger symbols for colour-blind players, VoiceOver labels, no time pressure in the adventure.
 ```
 
@@ -520,7 +522,7 @@ Accessibility: larger symbols for colour-blind players, VoiceOver labels, no tim
 
 ## Game Center
 
-Uygulamada etkinleştirilecek; liderlik tabloları ve 18 başarım oyundaki kimliklerle tanımlanacak. Kimliklerin listesi bu belgede henüz yok.
+Uygulamada etkinleştirilecek; liderlik tabloları ve 24 başarım oyundaki kimliklerle tanımlanacak. Kimliklerin listesi bu belgede henüz yok.
 
 ## Kontrol listesi
 

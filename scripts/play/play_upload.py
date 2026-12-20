@@ -29,4 +29,6 @@ call('PUT', f'{E}/tracks/{TRACK}', {'track': TRACK, 'releases': [{
     'status': STATUS,
     'releaseNotes': [{'language': 'en-US', 'text': NOTE_EN}, {'language': 'tr-TR', 'text': NOTE_TR}],
 }]})
-print('commit:', call('POST', f'{E}:commit'))
+# PLAY_HOLD_REVIEW=1: değişiklikler incelemeye gitmez; Play Console > Yayın özeti'nden elle gönderilir.
+HOLD = '?changesNotSentForReview=true' if os.environ.get('PLAY_HOLD_REVIEW') == '1' else ''
+print('commit:', call('POST', f'{E}:commit{HOLD}'))

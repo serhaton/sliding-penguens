@@ -8,7 +8,7 @@
   "languages_label": "Dil",
   "privacy_note": "",
   "title": "Pengolo — penguenlerle dünya turu bulmacası",
-  "desc": "Penguene dokun, bir şeye çarpana kadar kaysın. Yolculuk Antarktika’da 90 bulmacayla başlıyor; sırada bütün dünya var.",
+  "desc": "Penguene dokun, bir şeye çarpana kadar kaysın. İki kıtada 180 mantık bulmacası: Antarktika’nın buzu ve çölün kumu.",
   "nav": [
     "Ana sayfa",
     "Destek",
@@ -17,10 +17,10 @@
   "tagline": "Kay. Çarp.<br>Yuvana dön.",
   "lead": "Buzda başlayan sıcacık bir bulmaca yolculuğu. Penguene dokun; bir şeye çarpana kadar kayar. Herkesi yuvasına ulaştır, sonra bir sonraki kıtaya yelken aç.",
   "facts": [
-    "90 bulmaca",
+    "180 bulmaca",
     "Günlük bulmaca",
-    "İki kişilik düello",
-    "İnternetsiz oynanır",
+    "İki kıta",
+    "Ücretsiz",
     "Gündüz ve gece teması",
     "Türkçe &amp; English"
   ],
@@ -39,7 +39,7 @@
     },
     "desert": {
       "name": "Çöl",
-      "body": "Kızgın kumlar, serin vahalar, uzakta bir piramit. Penguenler atkılarını çıkarmadan kum tepelerinden kayacak."
+      "body": "91–180. bölümler. İglolar çadıra dönüşüyor ve üç yeni kural geliyor: kayan pengueni durduran bataklık kum, yönünü çeviren rüzgâr ve her hamlenden sonra ilerleyen yılan."
     },
     "europe": {
       "name": "Avrupa",
@@ -86,10 +86,10 @@
       "body": "Uyuyan penguen, biri ona çarpana kadar yalnızca bir engeldir. Uyanınca onun da gideceği bir yuvası vardır."
     },
     {
-      "shot": "07-duel",
-      "alt": "Bilgisayara karşı düello",
-      "title": "Tek telefonda düello",
-      "body": "Arkadaşınla aynı cihazda karşı karşıya oyna ya da üç zorlukta bilgisayara meydan oku. Üç oyun kazanan alır."
+      "shot": "11-desert",
+      "alt": "Çölde rüzgâr okları ve yılanlı bir bölüm",
+      "title": "Çölde üç yeni kural",
+      "body": "Bataklık kum kayan pengueni durdurur, rüzgâr onu okun yönüne çevirir, yılan her hamlende bir kare ilerler."
     },
     {
       "shot": "08-profile",
@@ -119,6 +119,9 @@
     "Bereli ve gökkuşağı atkılı penguenle ana ekran"
   ],
   "end_title": "Bavulunu hazırla.",
-  "end_lead": "İlk durak Antarktika. Gerisi yolda.",
-  "footer": "© 2026 Serhat Önal · Üşüyen ayaklar ve sıcak iglolar için özenle yapıldı."
+  "end_lead": "Antarktika ve Çöl açık. Gerisi yolda.",
+  "footer": "© 2026 Serhat Önal · Üşüyen ayaklar ve sıcak iglolar için özenle yapıldı.",
+  "terms_label": "Koşullar",
+  "terms_title": "Kullanım Koşulları — Pengolo",
+  "terms_desc": "Pengolo'yu oynama koşulları: satın almalar, sanal coinler, iadeler ve hakların."
 }

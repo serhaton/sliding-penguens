@@ -1,0 +1,6 @@
+Çöl geldi: yepyeni bir kıta.
+
+• Artık toplam 180 bölüm. Çölün üç yeni macerası üç yeni kural getiriyor: bataklık kum, rüzgâr ve sen oynadıkça ilerleyen yılan.
+• Yeni çöl şapkaları, gözlükleri, atkıları ve kostümleri.
+• Yeni uygulama ikonu.
+• Düzeltmeler: düello sonuç ekranında Devam düğmesine artık iki taraf da basabiliyor; bulmaca ortasında yanlışlıkla kaydırınca önceki ekrana dönülmüyor.

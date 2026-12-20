@@ -10,6 +10,7 @@ Metinler scripts/site/<dil>/ altında durur:
   strings.json   tanıtım sayfası, menü ve sayfa başlıkları
   support.html   destek sayfasının gövdesi (HTML parçası)
   privacy.html   gizlilik politikasının gövdesi (HTML parçası)
+  terms.html     kullanım koşulları (HTML parçası; yalnız dosyası olan dillerde üretilir)
 
 Yeni dil eklemek için o klasörü oluşturup LANGS listesine eklemek yeter.
 Kıta çizimleri satır içi SVG'dir, ek görsel dosyası gerekmez.
@@ -160,6 +161,11 @@ def source(lang, name):
         return f.read()
 
 
+def has_page(lang, page):
+    """terms gibi her dilde olmayan sayfalar için: kaynak dosyası var mı."""
+    return page in ('index', 'support', 'privacy') or os.path.exists(os.path.join(SOURCES, lang, page + '.html'))
+
+
 def load():
     return {lang: json.loads(source(lang, 'strings.json')) for lang in LANGS}
 
@@ -206,7 +212,8 @@ def shot(lang, name, alt, cls='shot', lazy=True):
 
 def head(lang, texts, page, title, desc):
     alternates = '\n'.join(
-        f'<link rel="alternate" hreflang="{html_lang(other)}" href="../{other}/{page}.html">' for other in LANGS if other != lang
+        f'<link rel="alternate" hreflang="{html_lang(other)}" href="../{other}/{page}.html">' for other in LANGS
+        if other != lang and has_page(other, page)
     )
     return f'''<!doctype html>
 <html lang="{html_lang(lang)}">
@@ -235,7 +242,7 @@ def top(lang, texts, page, brand):
         for name, label in zip(('index', 'support', 'privacy'), t['nav'])
     )
     menu = ''.join(
-        f'<a href="../{other}/{page}.html" lang="{html_lang(other)}"' + (' aria-current="true"' if other == lang else '')
+        f'<a href="../{other}/{page if has_page(other, page) else "index"}.html" lang="{html_lang(other)}"' + (' aria-current="true"' if other == lang else '')
         + f'>{texts[other]["label"]}</a>'
         for other in LANGS
     )
@@ -247,11 +254,12 @@ def top(lang, texts, page, brand):
 </header>'''
 
 
-def footer(t):
+def footer(t, lang):
+    terms = f'\n  <a href="terms.html">{t["terms_label"]}</a>' if has_page(lang, 'terms') else ''
     return f'''<footer class="wrap">
   <span class="grow">{t["footer"]}</span>
   <a href="support.html">{t["nav"][1]}</a>
-  <a href="privacy.html">{t["nav"][2]}</a>
+  <a href="privacy.html">{t["nav"][2]}</a>{terms}
 </footer>
 </body>
 </html>
@@ -263,7 +271,7 @@ def home_page(lang, texts):
     cards = []
     for index, key in enumerate(ORDER):
         name, body = t['places'][key]['name'], t['places'][key]['body']
-        live = key == 'antarctica'
+        live = key in ('antarctica', 'desert')
         badge = f'<span class="badge {"live" if live else "soon"}">{t["now"] if live else t["soon"]}</span>'
         cards.append(
             f'''  <li class="stop{" live" if live else ""}">
@@ -349,11 +357,11 @@ def home_page(lang, texts):
   </div>
 </section>
 </main>
-{footer(t)}'''
+{footer(t, lang)}'''
 
 
 def doc_page(lang, texts, page):
-    """Destek ve gizlilik: gövde scripts/site/<dil>/<sayfa>.html parçasından gelir."""
+    """Destek, gizlilik ve kullanım koşulları: gövde scripts/site/<dil>/<sayfa>.html parçasından gelir."""
     t = texts[lang]
     body = source(lang, page + '.html')
     # Çeviri olan gizlilik metinlerinde İngilizce sürümün geçerli olduğu notu, tarih satırının altında.
@@ -366,7 +374,7 @@ def doc_page(lang, texts, page):
 {top(lang, texts, page, 'Pengolo')}
 <main class="wrap narrow"><article class="doc">
 {body}</article></main>
-{footer(t)}'''
+{footer(t, lang)}'''
 
 
 def root_page(texts):
@@ -451,8 +459,9 @@ def main():
     texts = load()
     for lang in LANGS:
         write(os.path.join(DOCS, lang, 'index.html'), home_page(lang, texts))
-        for page in ('support', 'privacy'):
-            write(os.path.join(DOCS, lang, page + '.html'), doc_page(lang, texts, page))
+        for page in ('support', 'privacy', 'terms'):
+            if has_page(lang, page):
+                write(os.path.join(DOCS, lang, page + '.html'), doc_page(lang, texts, page))
     write(os.path.join(DOCS, 'index.html'), root_page(texts))
     write(os.path.join(ROOT, 'docs', 'get', 'index.html'), get_page())
 

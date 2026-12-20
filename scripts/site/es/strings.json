@@ -8,7 +8,7 @@
   "languages_label": "Idioma",
   "privacy_note": "Esta página es una traducción que se ofrece para tu comodidad. Si difiere de la versión en inglés, prevalece la versión en inglés.",
   "title": "Pengolo: un viaje de puzzles con pingüinos alrededor del mundo",
-  "desc": "Toca un pingüino y se desliza hasta que algo lo detiene. El viaje empieza con 90 puzzles en la Antártida; después viene el resto del mundo.",
+  "desc": "Toca un pingüino y se desliza hasta que algo lo detiene. 180 puzzles de lógica en dos continentes: el hielo de la Antártida y la arena del desierto.",
   "nav": [
     "Inicio",
     "Ayuda",
@@ -17,10 +17,10 @@
   "tagline": "Desliza. Choca.<br>Vuelve a casa.",
   "lead": "Un viaje de puzzles acogedor que empieza sobre el hielo. Toca un pingüino y se desliza hasta que algo lo detiene. Lleva a todos a casa y zarpa hacia el siguiente continente.",
   "facts": [
-    "90 puzzles",
+    "180 puzzles",
     "Puzzle diario",
-    "Duelos para dos jugadores",
-    "Se juega sin conexión",
+    "Dos continentes",
+    "Gratis",
     "Temas de día y de noche",
     "Inglés &amp; turco"
   ],
@@ -39,7 +39,7 @@
     },
     "desert": {
       "name": "El desierto",
-      "body": "Arena caliente, oasis frescos y una pirámide en el horizonte. Los pingüinos se deslizarán por las dunas sin quitarse la bufanda."
+      "body": "Niveles 91 a 180. Los iglús se convierten en tiendas y llegan tres reglas nuevas: arenas movedizas que frenan en seco, viento que cambia el rumbo y una serpiente que avanza tras cada movimiento tuyo."
     },
     "europe": {
       "name": "Europa",
@@ -86,10 +86,10 @@
       "body": "Un pingüino dormido es solo un obstáculo hasta que alguien choca con él. Una vez despierto, también tiene una casa a la que llegar."
     },
     {
-      "shot": "07-duel",
-      "alt": "Un duelo contra la máquina",
-      "title": "Duelos en un solo teléfono",
-      "body": "Juega cara a cara con un amigo en el mismo dispositivo o enfréntate a la máquina en tres niveles de dificultad. Gana quien llegue antes a tres victorias."
+      "shot": "11-desert",
+      "alt": "Un nivel del desierto con flechas de viento y una serpiente",
+      "title": "Tres reglas nuevas en el desierto",
+      "body": "Las arenas movedizas detienen al pingüino que se desliza, el viento lo gira hacia donde apunta la flecha y una serpiente avanza una casilla tras cada movimiento."
     },
     {
       "shot": "08-profile",
@@ -119,6 +119,6 @@
     "Pantalla de inicio con un pingüino con gorro y bufanda arcoíris"
   ],
   "end_title": "Haz las maletas.",
-  "end_lead": "Primera parada: la Antártida. El resto está en camino.",
+  "end_lead": "La Antártida y el desierto ya están abiertos. El resto está en camino.",
   "footer": "© 2026 Serhat Önal · Hecho con cariño para pies fríos e iglús calentitos."
 }

@@ -1,9 +1,11 @@
 Pengolo is a sliding puzzle game. No account, login or server of our own; no setup is needed to review it.
 
-WHAT CHANGED IN 1.3.2
-- Optional update card: when a newer version is on the App Store, the home screen shows a small card ("Update" / "Later"), at most twice per version. It checks Apple's public iTunes lookup address for the current version number; nothing about the player is sent. It never appears when the installed version is the newest, so it will not show during review.
-- Back button fix: when the game is opened from a notification, an in-app event or a link, the back button now returns to the home screen.
-- Store text: Turkish name is now "Pengolo: Penguen Bulmaca Oyunu" ("Penguin Puzzle Game"); keywords updated.
+WHAT CHANGED IN 1.4.0
+- New continent, the Desert: levels 91-180. The adventure now has 180 levels in six episodes on two continents (Antarctica 1-90, Desert 91-180). Three new rules, each taught without text: quicksand stops a sliding penguin; wind tiles turn a sliding penguin the way the arrow points and the slide goes on; a snake moves one tile after each player move.
+- Reaching the Desert: it opens after level 90 through the existing star gates (each area of 10 levels needs enough stars in the previous area). There is no level skip in the release build.
+- Desert hats, glasses, scarves and outfits (coins only) and 6 new Game Center achievements.
+- New app icon.
+- Fixes: both players can tap Continue on the duel result screen; an accidental back swipe no longer leaves a puzzle.
 No new SDKs, permissions or in-app purchases.
 
 1. TESTED ON
@@ -11,7 +13,7 @@ Devices: iPhone 16, iOS 27.2.1; iPad Air (5th generation), iPadOS 27.2.1.
 Simulator: iPhone 18 Pro.
 
 2. WHAT THE APP IS
-A casual puzzle game for a general audience. Not directed at children under 13; not in Kids. 90 adventure levels, a daily puzzle, and duels for two on one device or against the computer.
+A casual puzzle game for a general audience. Not directed at children under 13; not in Kids. 180 adventure levels on two continents, a daily puzzle, and a small duel mode (two on one device, or vs. the computer).
 
 3. HOW TO USE IT
 Tap a penguin and it slides the way it faces until it hits something. Get every penguin into the igloo of its own colour. On first launch the tour opens (tap "Skip" to pass it), then level 1 teaches the move without text.
@@ -19,9 +21,9 @@ Home screen: Play, Duel, the button top left (Daily: puzzle and lucky wheel), pe
 
 4. EXTERNAL SERVICES
 - Google AdMob (with Google's consent message where required): ads.
-- Google Analytics for Firebase: anonymous gameplay statistics (see above).
+- Google Analytics for Firebase: anonymous gameplay statistics; no name, email or typed text.
 - Apple StoreKit: six in-app purchases.
-- Apple Game Center: optional; 18 achievements and 3 leaderboards.
+- Apple Game Center: optional; 24 achievements and 3 leaderboards.
 - Apple iCloud key-value storage: progress and purchases, so they survive a reinstall. We cannot access this data.
 No backend, accounts or AI services.
 

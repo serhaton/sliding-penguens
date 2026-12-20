@@ -8,7 +8,7 @@
   "languages_label": "Lingua",
   "privacy_note": "Questa pagina è una traduzione fornita per comodità. In caso di differenze rispetto alla versione inglese, fa fede la versione inglese.",
   "title": "Pengolo — un giro del mondo a enigmi con i pinguini",
-  "desc": "Tocca un pinguino e scivola finché qualcosa non lo ferma. Il viaggio parte dall'Antartide con 90 rompicapi; poi tocca al resto del mondo.",
+  "desc": "Tocca un pinguino e scivola finché qualcosa non lo ferma. 180 rompicapi di logica in due continenti: il ghiaccio dell'Antartide e la sabbia del deserto.",
   "nav": [
     "Home",
     "Supporto",
@@ -17,10 +17,10 @@
   "tagline": "Scivola. Sbatti.<br>Torna a casa.",
   "lead": "Un viaggio a enigmi tutto relax che comincia sul ghiaccio. Tocca un pinguino e scivola finché qualcosa non lo ferma. Riporta tutti a casa, poi si salpa verso il prossimo continente.",
   "facts": [
-    "90 rompicapi",
+    "180 rompicapi",
     "Rompicapo del giorno",
-    "Duelli a due giocatori",
-    "Si gioca offline",
+    "Due continenti",
+    "Gratis",
     "Tema giorno e tema notte",
     "Inglese &amp; turco"
   ],
@@ -39,7 +39,7 @@
     },
     "desert": {
       "name": "Il deserto",
-      "body": "Sabbia rovente, oasi fresche, una piramide all'orizzonte. I pinguini scivoleranno giù dalle dune senza togliersi la sciarpa."
+      "body": "Livelli 91–180. Gli igloo diventano tende e arrivano tre nuove regole: sabbie mobili che fermano la scivolata, vento che la devia e un serpente che avanza dopo ogni tua mossa."
     },
     "europe": {
       "name": "Europa",
@@ -86,10 +86,10 @@
       "body": "Un pinguino che dorme è solo un ostacolo, finché qualcuno non gli finisce addosso. Una volta sveglio, ha anche lui una casa da raggiungere."
     },
     {
-      "shot": "07-duel",
-      "alt": "Un duello contro il computer",
-      "title": "Duelli su un solo telefono",
-      "body": "Sfida un amico faccia a faccia sullo stesso dispositivo, oppure il computer a tre livelli di difficoltà. Vince chi arriva per primo a tre vittorie."
+      "shot": "11-desert",
+      "alt": "Un livello del deserto con frecce del vento e un serpente",
+      "title": "Tre nuove regole nel deserto",
+      "body": "Le sabbie mobili fermano il pinguino che scivola, il vento lo gira nella direzione della freccia e un serpente avanza di una casella dopo ogni tua mossa."
     },
     {
       "shot": "08-profile",
@@ -119,6 +119,6 @@
     "Schermata iniziale con un pinguino con berretto di lana e sciarpa arcobaleno"
   ],
   "end_title": "Prepara le valigie.",
-  "end_lead": "Prima tappa: Antartide. Il resto è in arrivo.",
+  "end_lead": "Antartide e deserto sono aperti. Il resto è in arrivo.",
   "footer": "© 2026 Serhat Önal · Fatto con cura per piedi freddi e igloo caldi."
 }

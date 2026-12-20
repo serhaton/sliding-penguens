@@ -30,7 +30,7 @@
     wheel: { tr: 'Bulmacayı çöz,\nçarkı çevir', en: 'Solve it,\nspin the wheel' },
     // Eski görsellerin başlıkları (make-store-assets.py CAPTIONS).
     level: { tr: 'Penguene dokun,\nkaymasını izle', en: 'Tap a penguin,\nwatch it glide' },
-    map: { tr: "Antarktika'da\n90 bulmaca", en: '90 puzzles\nacross Antarctica' },
+    map: { tr: 'İki kıtada\n180 bulmaca', en: '180 puzzles\nacross two continents' },
     complete: { tr: 'Az hamle,\nçok yıldız', en: 'Fewer moves,\nmore stars' },
     cracked: { tr: 'Çatlak buz\nbir kez taşır', en: 'Cracked ice\nholds only once' },
     sleepy: { tr: 'Uykucuları\nuyandır', en: 'Wake up\nthe sleepy ones' },

@@ -34,7 +34,7 @@ CAPTIONS = {
     'en': {
         '01-home': 'Slide. Bump.\nCome home.',
         '02-level': 'Tap a penguin,\nwatch it glide',
-        '03-map': '90 puzzles\nacross Antarctica',
+        '03-map': '180 puzzles\nacross two continents',
         '04-complete': 'Fewer moves,\nmore stars',
         '05-cracked': 'Cracked ice\nholds only once',
         '06-sleepy': 'Wake up\nthe sleepy ones',
@@ -46,7 +46,7 @@ CAPTIONS = {
     'tr': {
         '01-home': 'Kay. Çarp.\nYuvana dön.',
         '02-level': 'Penguene dokun,\nkaymasını izle',
-        '03-map': "Antarktika'da\n90 bulmaca",
+        '03-map': 'İki kıtada\n180 bulmaca',
         '04-complete': 'Az hamle,\nçok yıldız',
         '05-cracked': 'Çatlak buz\nbir kez taşır',
         '06-sleepy': 'Uykucuları\nuyandır',

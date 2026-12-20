@@ -8,7 +8,7 @@
   "languages_label": "Langue",
   "privacy_note": "Cette page est une traduction fournie pour votre confort. En cas de divergence avec la version anglaise, la version anglaise prévaut.",
   "title": "Pengolo — un tour du monde en puzzles avec des pingouins",
-  "desc": "Touche un pingouin et il glisse jusqu’à ce que quelque chose l’arrête. Le voyage commence par 90 puzzles en Antarctique ; le reste du monde suivra.",
+  "desc": "Touche un pingouin et il glisse jusqu’à ce que quelque chose l’arrête. 180 puzzles de logique sur deux continents : la glace de l’Antarctique et le sable du désert.",
   "nav": [
     "Accueil",
     "Assistance",
@@ -17,10 +17,10 @@
   "tagline": "Glisse. Cogne.<br>Rentre à la maison.",
   "lead": "Un voyage cosy, tout en puzzles, qui commence sur la glace. Touche un pingouin et il glisse jusqu’à ce que quelque chose l’arrête. Ramène tout le monde à la maison, puis mets le cap sur le continent suivant.",
   "facts": [
-    "90 puzzles",
+    "180 puzzles",
     "Puzzle du jour",
-    "Duels à deux joueurs",
-    "Jouable hors ligne",
+    "Deux continents",
+    "Gratuit",
     "Thèmes jour et nuit",
     "Anglais &amp; turc"
   ],
@@ -39,7 +39,7 @@
     },
     "desert": {
       "name": "Le désert",
-      "body": "Du sable brûlant, des oasis bien fraîches, une pyramide à l’horizon. Les pingouins dévaleront les dunes sans même enlever leur écharpe."
+      "body": "Niveaux 91 à 180. Les igloos deviennent des tentes et trois nouvelles règles arrivent : des sables mouvants qui stoppent la glissade, un vent qui la dévie et un serpent qui avance après chacun de tes coups."
     },
     "europe": {
       "name": "L’Europe",
@@ -86,10 +86,10 @@
       "body": "Un pingouin endormi n’est qu’un obstacle tant que personne ne le heurte. Une fois réveillé, il a lui aussi une maison à rejoindre."
     },
     {
-      "shot": "07-duel",
-      "alt": "Un duel contre l’ordinateur",
-      "title": "Des duels sur un seul téléphone",
-      "body": "Affronte un ami en face à face sur le même appareil, ou mesure-toi à l’ordinateur sur trois niveaux de difficulté. Le premier à trois victoires l’emporte."
+      "shot": "11-desert",
+      "alt": "Un niveau du désert avec des flèches de vent et un serpent",
+      "title": "Trois nouvelles règles dans le désert",
+      "body": "Les sables mouvants arrêtent un pingouin qui glisse, le vent le dévie dans le sens de la flèche, et un serpent avance d’une case après chacun de tes coups."
     },
     {
       "shot": "08-profile",
@@ -119,6 +119,6 @@
     "Écran d’accueil avec un pingouin coiffé d’un bonnet et portant une écharpe arc-en-ciel"
   ],
   "end_title": "Fais tes valises.",
-  "end_lead": "Première étape : l’Antarctique. La suite est en route.",
+  "end_lead": "L’Antarctique et le désert sont ouverts. La suite est en route.",
   "footer": "© 2026 Serhat Önal · Fait avec soin, pour les pieds froids et les igloos bien chauds."
 }

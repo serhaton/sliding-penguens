@@ -33,7 +33,7 @@ CAPTIONS = [
     ((0.0, 4.2), {'tr': 'Dokun, kaysın!', 'en': 'Tap. Slide. Wheee!'}),
     ((4.2, 8.1), {'tr': 'Çarp, dursun! 💥', 'en': 'Bump to stop! 💥'}),
     ((8.2, 11.1), {'tr': 'Herkes yuvada! ⭐', 'en': 'Everyone home! ⭐'}),
-    ((11.3, 99), {'tr': "Antarktika'da\n90 bulmaca", 'en': '90 puzzles\nacross Antarctica'}),
+    ((11.3, 99), {'tr': 'İki kıtada\n180 bulmaca', 'en': '180 puzzles\nacross two continents'}),
 ]
 FADE = 0.2
 

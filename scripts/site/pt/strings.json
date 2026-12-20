@@ -8,7 +8,7 @@
   "languages_label": "Idioma",
   "privacy_note": "Esta página é uma tradução oferecida para sua conveniência. Em caso de divergência em relação à versão em inglês, prevalece a versão em inglês.",
   "title": "Pengolo — uma volta ao mundo em quebra-cabeças de pinguins",
-  "desc": "Toque em um pinguim e ele desliza até alguma coisa parar o bichinho. A viagem começa com 90 quebra-cabeças na Antártida; depois vem o resto do mundo.",
+  "desc": "Toque em um pinguim e ele desliza até alguma coisa fazê-lo parar. 180 quebra-cabeças de lógica em dois continentes: o gelo da Antártida e a areia do deserto.",
   "nav": [
     "Início",
     "Suporte",
@@ -17,10 +17,10 @@
   "tagline": "Deslize. Esbarre.<br>Volte para casa.",
   "lead": "Uma viagem aconchegante de quebra-cabeças que começa no gelo. Toque em um pinguim e ele desliza até alguma coisa fazê-lo parar. Leve todo mundo para casa e depois zarpe rumo ao próximo continente.",
   "facts": [
-    "90 quebra-cabeças",
+    "180 quebra-cabeças",
     "Desafio diário",
-    "Duelos para dois jogadores",
-    "Funciona offline",
+    "Dois continentes",
+    "Grátis",
     "Temas de dia e de noite",
     "Inglês &amp; turco"
   ],
@@ -39,7 +39,7 @@
     },
     "desert": {
       "name": "O Deserto",
-      "body": "Areia quente, oásis fresquinhos, uma pirâmide no horizonte. Os pinguins vão descer as dunas deslizando, sem tirar o cachecol."
+      "body": "Fases 91 a 180. Os iglus viram tendas e chegam três regras novas: areia movediça que para o deslize, vento que muda a direção e uma cobra que anda depois de cada jogada sua."
     },
     "europe": {
       "name": "Europa",
@@ -86,10 +86,10 @@
       "body": "Um pinguim dormindo é só um obstáculo até alguém esbarrar nele. Depois de acordar, ele também tem uma casa para onde voltar."
     },
     {
-      "shot": "07-duel",
-      "alt": "Um duelo contra o computador",
-      "title": "Duelos no mesmo celular",
-      "body": "Jogue cara a cara com um amigo no mesmo aparelho ou enfrente o computador em três níveis de dificuldade. Ganha quem vencer três partidas primeiro."
+      "shot": "11-desert",
+      "alt": "Uma fase do deserto com setas de vento e uma cobra",
+      "title": "Três regras novas no deserto",
+      "body": "A areia movediça para o pinguim que desliza, o vento o vira para onde a seta aponta e uma cobra avança uma casa a cada jogada sua."
     },
     {
       "shot": "08-profile",
@@ -119,6 +119,6 @@
     "Tela inicial com um pinguim de gorro e cachecol de arco-íris"
   ],
   "end_title": "Arrume as malas.",
-  "end_lead": "Primeira parada: Antártida. O resto está a caminho.",
+  "end_lead": "A Antártida e o deserto já estão abertos. O resto está a caminho.",
   "footer": "© 2026 Serhat Önal · Feito com carinho para pés gelados e iglus quentinhos."
 }

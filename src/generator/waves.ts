@@ -9,6 +9,7 @@
 import { characterForColor } from '@/data/characters';
 import { DIRECTIONS, stageLevel, type LevelDef, type PenguinColor, type PenguinDef } from '@/engine';
 
+import { placeDesert } from './generate';
 import { measure, type Metrics } from './metrics';
 import type { Rng } from './rng';
 
@@ -27,6 +28,8 @@ export interface WaveSpec {
   sleepers?: number;
   /** Bu dalgada çatlaklar bulmacayı değiştirmeli. */
   cracksMatter?: boolean;
+  /** Bu dalgada çöl parçaları (kum, rüzgâr, yılan) bulmacayı değiştirmeli. */
+  desertMatters?: boolean;
   /**
    * Rastgele dokunan oyuncunun bitirme oranı en çok bu kadar olsun (0–1). Alt sınır
    * bunun `RANDOM_BAND` katıdır: dalga hedeften çok daha zor da çıkmasın, eğri düzgün insin.
@@ -42,6 +45,10 @@ export interface WaveLevelParams {
   rocks: number;
   /** Çatlak buz hücresi sayısı. Her dalgada buz yeniden donar (tahta baştan kurulur). */
   cracked?: number;
+  /** Çöl parçaları: bataklık kum, rüzgâr karosu ve yılan sayısı (bölüm boyunca sabit). */
+  quicksand?: number;
+  wind?: number;
+  snakes?: number;
   /** Tahtadaki igloo (renk) sayısı. */
   colors: number;
   waves: readonly WaveSpec[];
@@ -111,11 +118,17 @@ export function generateWaveLevel(rng: Rng, params: WaveLevelParams): WaveLevel 
     grid[spot.y]![spot.x] = '+';
   }
 
+  // Çöl parçaları. Yılanın başlangıç hücresine penguen konmaz.
+  const snakes = placeDesert(rng, grid, (x, y) => grid[y]?.[x] === '.' && !taken.has(key(x, y)), params);
+  if (!snakes) return null;
+  for (const k of snakes) taken.add(key(k.x, k.y));
+
   const base: LevelDef = {
     id: 'candidate',
     grid: grid.map((row) => row.join('')),
     penguins: [],
     igloos,
+    ...(snakes.length > 0 ? { snakes } : {}),
     ...(params.rules ? { rules: params.rules } : {}),
   };
 
@@ -154,6 +167,7 @@ export function generateWaveLevel(rng: Rng, params: WaveLevelParams): WaveLevel 
       if (m.spins > (spec.maxSpins ?? 0)) continue;
       if (!spec.allowDeadEnds && m.deadEnds !== 0) continue;
       if (spec.cracksMatter && !m.cracksMatter) continue;
+      if (spec.desertMatters && !m.desertMatters) continue;
       if (m.randomSolve > (spec.maxRandomSolve ?? 1)) continue;
       if (spec.maxRandomSolve !== undefined && spec.maxRandomSolve < 1 && m.randomSolve < spec.maxRandomSolve * RANDOM_BAND) continue;
       if (m.optimalFirstRatio > (spec.maxOptimalFirst ?? 1)) continue;

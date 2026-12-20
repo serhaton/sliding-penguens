@@ -3,14 +3,14 @@ import { characters } from '@/data/characters';
 import { createGame, legalMoves, replay, stageLevel, waveCount } from '@/engine';
 import { analyzeLevel, solve } from '@/solver';
 
-import { antarctica } from '@/data/continents';
+import { continentOfWorld, continents, firstLevelNumber } from '@/data/continents';
 import { getMechanic, mechanics } from '@/data/mechanics';
 
 import { FORGIVING_LEVELS, levels, levelSections } from '../index';
 
-describe('Antarktika yapısı', () => {
-  it('90 bölüm: üç macera, her biri 10 bölümlük üç bölge', () => {
-    expect(levels).toHaveLength(90);
+describe('kıtaların yapısı', () => {
+  it('180 bölüm: iki kıta, altı macera, her biri 10 bölümlük üç bölge', () => {
+    expect(levels).toHaveLength(180);
     expect(levelSections.map((s) => [s.episode, s.key, s.first, s.levels.length])).toEqual([
       [1, 'A', 1, 10],
       [1, 'B', 11, 10],
@@ -21,17 +21,30 @@ describe('Antarktika yapısı', () => {
       [3, 'A', 61, 10],
       [3, 'B', 71, 10],
       [3, 'C', 81, 10],
+      [4, 'A', 91, 10],
+      [4, 'B', 101, 10],
+      [4, 'C', 111, 10],
+      [5, 'A', 121, 10],
+      [5, 'B', 131, 10],
+      [5, 'C', 141, 10],
+      [6, 'A', 151, 10],
+      [6, 'B', 161, 10],
+      [6, 'C', 171, 10],
     ]);
-    expect(levels.map((l) => l.id)).toEqual(Array.from({ length: 90 }, (_, i) => String(i + 1)));
+    expect(levels.map((l) => l.id)).toEqual(Array.from({ length: 180 }, (_, i) => String(i + 1)));
     for (const section of levelSections) {
       for (const level of section.levels) expect(level.world).toBe(section.episode);
     }
   });
 
   it('kıta tanımı katalogla uyumlu: her maceranın bölüm sayısı tutar', () => {
-    for (const episode of antarctica.episodes) {
-      expect(levels.filter((l) => l.world === episode.id)).toHaveLength(episode.levelCount);
+    for (const continent of continents) {
+      for (const episode of continent.episodes) {
+        expect(levels.filter((l) => l.world === episode.id)).toHaveLength(episode.levelCount);
+        expect(continentOfWorld(episode.id)).toBe(continent);
+      }
     }
+    expect(continents.map(firstLevelNumber)).toEqual([1, 91]);
   });
 
   it('kurallar: yalnızca Macera 1 A sabit yön, gerisi "çarpınca dön"', () => {
@@ -70,6 +83,25 @@ describe('Antarktika yapısı', () => {
     }
   });
 
+  it('çöl mekanikleri macerasında başlar: bataklık kum 91, rüzgâr 121, yılan 151', () => {
+    for (const level of levels) {
+      const number = Number(level.id);
+      const stages = Array.from({ length: waveCount(level) }, (_, i) => stageLevel(level, i));
+      const cells = stages.flatMap((stage) => stage.grid).join('');
+      const quicksand = cells.includes(':');
+      const wind = /[\^>v<]/.test(cells);
+      const snakes = stages.some((stage) => (stage.snakes?.length ?? 0) > 0);
+      // Antarktika'da çölün hiçbir parçası yok.
+      if (number <= 90) expect(quicksand || wind || snakes).toBe(false);
+      if (number <= 120) expect(wind).toBe(false);
+      if (number <= 150) expect(snakes).toBe(false);
+      // Her maceranın dalgasız bölümlerinde kendi mekaniği mutlaka var.
+      if (number > 90 && number <= 110) expect(quicksand).toBe(true);
+      if (number > 120 && number <= 140) expect(wind).toBe(true);
+      if (number > 150 && number <= 170) expect(snakes).toBe(true);
+    }
+  });
+
   it('uykucular: her aşamada en az bir uyanık penguen var', () => {
     for (const level of levels) {
       for (let i = 0; i < waveCount(level); i++) {
@@ -84,6 +116,9 @@ describe('Antarktika yapısı', () => {
       ['21', 'waves'],
       ['31', 'cracked'],
       ['61', 'sleep'],
+      ['91', 'quicksand'],
+      ['121', 'wind'],
+      ['151', 'snake'],
     ]);
     for (const level of levels) if (level.intro) expect(getMechanic(level.intro)).toBeDefined();
   });

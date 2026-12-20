@@ -61,7 +61,7 @@ interface Prize {
 
 export default function WheelScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, biome } = useTheme();
   const { width, height } = useWindowDimensions();
   const daily = useDaily();
   const { today } = daily;
@@ -125,7 +125,7 @@ export default function WheelScreen() {
     }
 
     const segment = pickSegment(Math.random());
-    const cosmetic = segment.id === 'item' ? pickWheelCosmetic(owned, Math.random()) : null;
+    const cosmetic = segment.id === 'item' ? pickWheelCosmetic(owned, Math.random(), biome === 'desert' ? 'desert' : undefined) : null;
     // Kostüm çıktı ama oyuncu hepsine sahip: yerine büyük bir coin ödülü.
     const fallback = segment.id === 'item' && !cosmetic;
     setHeldBalance(balance.display);

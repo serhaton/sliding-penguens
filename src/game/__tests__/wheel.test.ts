@@ -51,6 +51,13 @@ describe('çarktan çıkan kostüm', () => {
     }
   });
 
+  it('çölde önce çöl koleksiyonu çıkar; koleksiyon bitince kalanlara döner', () => {
+    for (let i = 0; i < 50; i++) expect(pickWheelCosmetic(new Set(), i / 50, 'desert')!.collection).toBe('desert');
+    const desertOwned = new Set(cosmetics.filter((c) => c.collection === 'desert').map((c) => c.id));
+    const rest = pickWheelCosmetic(desertOwned, 0.3, 'desert')!;
+    expect(rest.collection).toBeUndefined();
+  });
+
   it('hepsine sahipse null döner', () => {
     const all = new Set(cosmetics.filter((c) => !c.exclusive).map((c) => c.id));
     expect(pickWheelCosmetic(all, 0.4)).toBeNull();

@@ -25,11 +25,19 @@ export type Hat =
   | 'viking'
   | 'wizard'
   | 'crown'
-  | 'explorer';
+  | 'explorer'
+  // Çöl koleksiyonu
+  | 'fez'
+  | 'keffiyeh'
+  | 'pith'
+  | 'pharaoh'
+  | 'sunhat';
 export type Hair = 'tuft' | 'spiky' | 'mohawk' | 'curls' | 'pigtails' | 'pompadour';
-export type Glasses = 'round' | 'shades' | 'hearts' | 'monocle' | 'goggles';
+export type Glasses = 'round' | 'shades' | 'hearts' | 'monocle' | 'goggles' | 'aviator' | 'sandgoggles';
 /** Özel atkılar: takım/karakter renginin yerine renk geçişli atkı. */
-export type ScarfStyle = 'rainbow' | 'candy' | 'gold' | 'aurora';
+export type ScarfStyle = 'rainbow' | 'candy' | 'gold' | 'aurora' | 'sunset' | 'oasis';
+/** Gövdeye giyilen kıyafetler (atkının altında kalır; atkı bölüm rengini taşır). */
+export type Outfit = 'kaftan' | 'safari' | 'cape' | 'poncho' | 'royal';
 
 /** Kostüm katmanları. Her yuvada en fazla bir parça. */
 export interface Costume {
@@ -37,6 +45,7 @@ export interface Costume {
   hair?: Hair;
   glasses?: Glasses;
   scarf?: ScarfStyle;
+  outfit?: Outfit;
 }
 
 export interface PenguinLook {

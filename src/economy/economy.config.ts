@@ -83,6 +83,13 @@ export const economy = {
     'duel-wins-25': 100,
     'block-3': 40,
     'collector-5': 50,
+    // Çöl kıtası
+    'desert-arrival': 25,
+    'quicksand-master': 60,
+    'wind-master': 60,
+    'snake-charmer': 60,
+    'desert-stars': 150,
+    'desert-wardrobe': 75,
   },
 
   // --- Harcama ---

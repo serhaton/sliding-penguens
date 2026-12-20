@@ -25,6 +25,12 @@ export interface Slot {
   minCracks?: number;
   /** Çatlaklar bulmacayı değiştirmeli (süs çatlaklı adaylar elenir). */
   cracksMatter?: boolean;
+  /** Çöl parçaları (kum, rüzgâr, yılan) bulmacayı değiştirmeli. */
+  desertMatters?: boolean;
+  /** En iyi çözümde en az kaç kuma saplanma / rüzgârla dönme / yılana çarpma olsun. */
+  minSinks?: number;
+  minGusts?: number;
+  minSnakeBumps?: number;
   /**
    * İlk hamlelerin en fazla bu kadarı (0–1) en iyi çözüme götürsün: 1'in altı
    * "ilk hamlede gerçek bir seçim var" demektir.
@@ -111,6 +117,10 @@ export function selectLevels(
       if (metrics.spins > (slot.maxSpins ?? Infinity)) return false;
       if (metrics.cracks < (slot.minCracks ?? 0)) return false;
       if (slot.cracksMatter && !metrics.cracksMatter) return false;
+      if (slot.desertMatters && !metrics.desertMatters) return false;
+      if (metrics.sinks < (slot.minSinks ?? 0)) return false;
+      if (metrics.gusts < (slot.minGusts ?? 0)) return false;
+      if (metrics.snakeBumps < (slot.minSnakeBumps ?? 0)) return false;
       if (metrics.optimalFirstRatio > (slot.maxOptimalFirst ?? 1)) return false;
       if (slot.randomSolve && !within(metrics.randomSolve, slot.randomSolve)) return false;
       // Çıkmaz yasaksa, çıkmaz olmadığı kanıtlanmış olmalı (bilinmiyor = -1 de elenir).

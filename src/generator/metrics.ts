@@ -48,6 +48,15 @@ export interface Metrics {
   cracksMatter: boolean;
   /** En iyi çözümde uyandırılan penguen sayısı. */
   wakes: number;
+  /** En iyi çözümde bataklık kuma saplanma, rüzgârla dönme ve yılana çarpma sayıları (çöl). */
+  sinks: number;
+  gusts: number;
+  snakeBumps: number;
+  /**
+   * Çöl parçaları (kum, rüzgâr, yılan) bulmacayı değiştiriyor mu: aynı tahta
+   * onlarsız kurulunca en az hamle sayısı farklı çıkıyorsa (ya da çözülemiyorsa) evet.
+   */
+  desertMatters: boolean;
   /**
    * Rastgele dokunan bir oyuncunun bölümü "makul sürede" (par'ın iki katı hamlede)
    * bitirme oranı (0–1). Yüksekse bölüm düşünmeden de geçilir: par uzun olsa bile
@@ -70,7 +79,7 @@ const RANDOM_BUDGET = 2;
  */
 function randomSolveRate(level: LevelDef, start: GameState, par: number): number {
   let seed = 2166136261;
-  for (const ch of JSON.stringify([level.grid, level.penguins, level.igloos])) {
+  for (const ch of JSON.stringify(level.snakes ? [level.grid, level.penguins, level.igloos, level.snakes] : [level.grid, level.penguins, level.igloos])) {
     seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619);
   }
   const rng = createRng(seed >>> 0);
@@ -133,6 +142,18 @@ export function measure(level: LevelDef, maxStates: number = MEASURE_MAX_STATES)
     cracksMatter = plain.status !== 'solved' || plain.par !== solved.par;
   }
 
+  const sinks = flat.filter((e) => e.type === 'sink').length;
+  const gusts = flat.filter((e) => e.type === 'gust').length;
+  const snakeBumps = flat.filter((e) => e.type === 'bump' && e.obstacle.kind === 'snake').length;
+  let desertMatters = false;
+  if (level.snakes?.length || level.grid.some((row) => /[:^>v<]/.test(row))) {
+    const plain = solve(
+      createGame({ ...level, snakes: [], grid: level.grid.map((row) => row.replace(/[:^>v<]/g, '.')) }),
+      { maxStates: MAX_STATES },
+    );
+    desertMatters = plain.status !== 'solved' || plain.par !== solved.par;
+  }
+
   const randomSolve = randomSolveRate(level, start, solved.par);
 
   const penguins = start.penguins.length;
@@ -145,6 +166,7 @@ export function measure(level: LevelDef, maxStates: number = MEASURE_MAX_STATES)
     Math.log2(analysis.states) * 0.4 +
     cracks * 0.5 +
     wakes * 0.5 +
+    (sinks + gusts + snakeBumps) * 0.4 +
     (!analysis.truncated && analysis.deadEnds > 0 ? 2 + Math.min(3, analysis.losingFirstMoves) : 0) +
     // Düşünmeden geçilemeyen bölüm, aynı uzunluktaki bir bölümden belirgin biçimde zordur.
     (1 - randomSolve) * 8;
@@ -165,6 +187,10 @@ export function measure(level: LevelDef, maxStates: number = MEASURE_MAX_STATES)
     cracks,
     cracksMatter,
     wakes,
+    sinks,
+    gusts,
+    snakeBumps,
+    desertMatters,
     randomSolve,
     difficulty: Math.round(difficulty * 10) / 10,
   };

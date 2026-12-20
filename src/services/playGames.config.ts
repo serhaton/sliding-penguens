@@ -38,4 +38,12 @@ export const playGamesIds: Readonly<Record<string, string>> = {
   sp_ach_duel_wins_25: 'CgkI0Z3ioOIMEAIQEA',
   sp_ach_block_3: 'CgkI0Z3ioOIMEAIQEQ',
   sp_ach_collector_5: 'CgkI0Z3ioOIMEAIQEg',
+
+  // Çöl kıtası: Play Console'da henüz oluşturulmadı (boş kimlik bildirilmez).
+  sp_ach_desert_arrival: '',
+  sp_ach_quicksand_master: '',
+  sp_ach_wind_master: '',
+  sp_ach_snake_charmer: '',
+  sp_ach_desert_stars: '',
+  sp_ach_desert_wardrobe: '',
 };

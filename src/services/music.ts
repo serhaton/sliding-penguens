@@ -36,14 +36,25 @@ const TRACKS = {
   valley: require('../../assets/sounds/music-valley.wav'),
   snore: require('../../assets/sounds/music-snore.wav'),
   dream: require('../../assets/sounds/music-dream.wav'),
+  // Çöl kıtası: menü teması ve dokuz bölge ezgisi.
+  oasis: require('../../assets/sounds/music-oasis.wav'),
+  dunes: require('../../assets/sounds/music-dunes.wav'),
+  caravan: require('../../assets/sounds/music-caravan.wav'),
+  mirage: require('../../assets/sounds/music-mirage.wav'),
+  breeze: require('../../assets/sounds/music-breeze.wav'),
+  storm: require('../../assets/sounds/music-storm.wav'),
+  sandstorm: require('../../assets/sounds/music-sandstorm.wav'),
+  canyon: require('../../assets/sounds/music-canyon.wav'),
+  cobra: require('../../assets/sounds/music-cobra.wav'),
+  lostoasis: require('../../assets/sounds/music-lostoasis.wav'),
 } as const;
 
 export type MusicTrack = keyof typeof TRACKS;
 
-/** Menülerde çalan parça. */
-const HOME: MusicTrack = 'home';
+/** Menülerde çalan parça; oyuncunun bulunduğu kıtaya göre değişir (bkz. `music.setHome`). */
+let home: MusicTrack = 'home';
 
-/** Yüklü oynatıcılar: ana tema hep durur, bölge ezgilerinden yalnızca sonuncusu. */
+/** Yüklü oynatıcılar: menü teması hep durur, bölge ezgilerinden yalnızca sonuncusu. */
 const players = new Map<MusicTrack, AudioPlayer>();
 /** Şu an çalan (ya da duraklatılmış) parça. */
 let current: MusicTrack | null = null;
@@ -95,7 +106,7 @@ function playerFor(track: MusicTrack): AudioPlayer {
   if (!player) {
     // Eski bölge ezgisi bellekten atılır: aynı anda en fazla iki parça yüklü kalır.
     for (const [name, old] of players) {
-      if (name !== HOME && name !== track) {
+      if (name !== home && name !== track) {
         old.remove();
         players.delete(name);
       }
@@ -111,7 +122,7 @@ function playerFor(track: MusicTrack): AudioPlayer {
 /** İstenen duruma getirir: doğru parça çalıyor ya da susuyor. Asla hata fırlatmaz. */
 function apply(): void {
   try {
-    const wanted = level ?? HOME;
+    const wanted = level ?? home;
     const allowed = started && !held && AppState.currentState === 'active' && useSettings.getState().music;
     const should = allowed && !otherAudioPlaying();
     if (current && (!should || current !== wanted)) players.get(current)?.pause();
@@ -159,6 +170,24 @@ export const music = {
         apply();
       }, RELEASE_MS);
     };
+  },
+
+  /**
+   * Menü temasını değiştirir (kıtaya göre: Antarktika 'home', çöl 'oasis').
+   * Menüdeysek hemen yeni temaya geçilir; bölümdeysek bölge ezgisi sürer ve
+   * dönüşte yeni tema çalar. Aynı parça yeniden verilirse hiçbir şey olmaz.
+   * `start()`tan önce de çağrılabilir: yalnızca seçimi kaydeder.
+   */
+  setHome(track: MusicTrack): void {
+    if (home === track) return;
+    const old = home;
+    home = track;
+    // Eski menü teması artık kalıcı değil: çalmıyorsa bellekten atılır.
+    if (level !== old && current !== old) {
+      players.get(old)?.remove();
+      players.delete(old);
+    }
+    apply();
   },
 
   /** Reklam gibi kendi sesi olan bir şey gösterilirken müziği susturur. */

@@ -28,6 +28,26 @@ export const CELL_CHARS: Readonly<Record<CellType, string>> = {
   rock: '#',
   water: '~',
   cracked: '+',
+  quicksand: ':',
+  windUp: '^',
+  windRight: '>',
+  windDown: 'v',
+  windLeft: '<',
+};
+
+/** Rüzgâr karosunun estiği yön; rüzgâr karosu değilse undefined. */
+export const WIND_DIRS: Readonly<Partial<Record<CellType, Direction>>> = {
+  windUp: 'up',
+  windRight: 'right',
+  windDown: 'down',
+  windLeft: 'left',
+};
+
+export const OPPOSITE: Readonly<Record<Direction, Direction>> = {
+  up: 'down',
+  right: 'left',
+  down: 'up',
+  left: 'right',
 };
 
 const CHAR_CELLS: Readonly<Record<string, CellType>> = Object.fromEntries(

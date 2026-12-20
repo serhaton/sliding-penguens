@@ -9,7 +9,10 @@
  *
  * Bölüm numaraları burada değil, kataloğu kuran index.ts'te verilir.
  * `par` ve `solution` çözücüyle doğrulanır (bkz. __tests__/levels.test.ts).
- * Izgara:  .  buz   #  kaya   ~  su   +  çatlak buz
+ *   handmade4A → Macera 4, bölüm 91 (bataklık kum)
+ *   handmade5A → Macera 5, bölüm 121 (rüzgâr karosu)
+ *   handmade6A → Macera 6, bölüm 151 (yılan)
+ * Izgara:  .  buz   #  kaya   ~  su   +  çatlak buz   :  bataklık kum   ^ > v <  rüzgâr
  */
 import type { LevelDef } from '@/engine';
 
@@ -202,5 +205,76 @@ export const handmade3A: LevelDef[] = [
     ],
     par: 3,
     solution: ['piti', 'nar', 'piti'],
+  },
+];
+
+// ---------------------------------------------------------------------------
+// Çöl kıtası
+// ---------------------------------------------------------------------------
+
+export const handmade4A: LevelDef[] = [
+  // 91 — Bataklık kum: Pıtı kuma saplanıp durur; ikinci dokunuşta yuvasına varır.
+  {
+    id: '91',
+    world: 4,
+    rules: { turnOnBump: true },
+    grid: [
+      '.....',
+      '.....',
+      '..:..',
+      '.....',
+      '.....',
+    ],
+    penguins: [{ id: 'piti', character: 'piti', color: 'blue', dir: 'right', x: 0, y: 2 }],
+    igloos: [{ color: 'blue', x: 4, y: 2 }],
+    par: 2,
+    solution: ['piti', 'piti'],
+  },
+];
+
+export const handmade5A: LevelDef[] = [
+  // 121 — Rüzgâr: Pıtı rüzgâr karosunda aşağı döner ve durmadan yuvasına iner.
+  {
+    id: '121',
+    world: 5,
+    rules: { turnOnBump: true },
+    grid: [
+      '.....',
+      '...v.',
+      '.....',
+      '.....',
+      '.....',
+    ],
+    penguins: [{ id: 'piti', character: 'piti', color: 'blue', dir: 'right', x: 0, y: 1 }],
+    igloos: [{ color: 'blue', x: 3, y: 4 }],
+    par: 1,
+    solution: ['piti'],
+  },
+];
+
+export const handmade6A: LevelDef[] = [
+  // 151 — Yılan: Pıtı'nın yolunda. Önce Nar oynar; yılan çekilir, yol açılır.
+  {
+    id: '151',
+    world: 6,
+    rules: { turnOnBump: true },
+    grid: [
+      '.....',
+      '.....',
+      '.....',
+      '.....',
+      '.....',
+    ],
+    penguins: [
+      { id: 'piti', character: 'piti', color: 'blue', dir: 'right', x: 0, y: 2 },
+      { id: 'nar', character: 'nar', color: 'red', dir: 'right', x: 0, y: 4 },
+    ],
+    igloos: [
+      { color: 'blue', x: 4, y: 2 },
+      { color: 'red', x: 4, y: 4 },
+    ],
+    snakes: [{ id: 'yilan', x: 2, y: 2, dir: 'up' }],
+    par: 2,
+    solution: ['nar', 'piti'],
   },
 ];

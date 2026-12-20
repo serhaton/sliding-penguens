@@ -43,6 +43,10 @@ const GAIN = {
   star: 0.6,
   crack: 0.8,
   tick: 0.7,
+  // Çöl efektleri: yılan her hamlede tıslar, o yüzden çok kısık.
+  sink: 0.6,
+  gust: 0.35,
+  hiss: 0.12,
 };
 
 function wav(samples, gain = 1) {
@@ -132,7 +136,9 @@ const hz = (name, key = 0) => {
  *   bpm     tempo
  *   key     ton kaydırma (yarım ses)
  *   lead    melodi çalgısı: marimba | glock (çan) | musicbox (müzik kutusu) | flute (uzun, yumuşak)
+ *           çöl: oud (tok, telli) | ney (nefesli, titrek)
  *   rhythm  eşlik: bounce (bum-çak) | soft (bas + akor arpeji, davulsuz) | tiptoe (seyrek, parmak ucunda) | lazy (ağır, sallanan)
+ *           çöl: darbuka (düm–tek–tek–düm–tek) | caravan (ağır deve yürüyüşü) | drone (dem sesi, davulsuz)
  *   swing   vuruş arası notaların gecikmesi (0 = düz, 0.3 = belirgin sallanma)
  *   bars    her ölçü: { chord: [üç nota], bass: kök, lead: 8 sekizlik (null = sus) }
  *
@@ -166,6 +172,20 @@ function song({ bpm, key = 0, lead = 'marimba', rhythm = 'bounce', swing = 0, ba
         return (sine(f * vib, t) + 0.22 * sine(f * 2 * vib, t)) * env * 0.26;
       });
     },
+    // Ud: tok, çabuk sönen telli ses; tınısı tek ve çift armoniklerle dolu.
+    oud: (at, f) =>
+      add(at, 0.8, (t) =>
+        (sine(f, t) + 0.55 * sine(f * 2, t) * Math.exp(-t * 7) + 0.3 * sine(f * 3, t) * Math.exp(-t * 12) + 0.15 * sine(f * 5, t) * Math.exp(-t * 20)) *
+        Math.exp(-t * 4.6) * attack(t) * 0.34),
+    // Ney: flüt gibi sürer ama titreşimi geniş ve geç başlar, sesi biraz boğuk.
+    ney: (at, f, steps) => {
+      const length = Math.min(steps, 4) * step * 0.98;
+      add(at, length, (t, p) => {
+        const env = Math.min(1, t * 11) * Math.min(1, (1 - p) * 7);
+        const vib = 1 + 0.009 * Math.min(1, t * 3) * Math.sin(TAU * 5.8 * t);
+        return (sine(f * vib, t) + 0.34 * sine(f * 2 * vib, t) + 0.1 * sine(f * 3 * vib, t)) * env * 0.23;
+      });
+    },
   };
   const bass = (at, f, level) =>
     add(at, 0.42, (t) => (sine(f, t) + 0.5 * sine(f * 2, t) + 0.22 * sine(f * 3, t)) * Math.exp(-t * 6) * attack(t) * level);
@@ -180,6 +200,12 @@ function song({ bpm, key = 0, lead = 'marimba', rhythm = 'bounce', swing = 0, ba
       return high * Math.exp(-p * 6) * level;
     });
   };
+  // Darbukanın tiz kenar vuruşu.
+  const tek = (at, level) =>
+    add(at, 0.07, (t, p) => (sine(760 - 180 * p, t) + 0.5 * sine(1480, t)) * Math.exp(-p * 9) * attack(t) * level);
+  // Dem sesi: yavaş açılıp kapanan kök + beşli.
+  const pad = (at, f, length) =>
+    add(at, length * 1.05, (t, p) => (sine(f, t) + 0.6 * sine(f * 1.5, t) + 0.3 * sine(f * 2, t)) * Math.sin(Math.PI * p) ** 0.8 * 0.11);
   const drum = (at, level) => add(at, 0.16, (t, p) => sine(170 - 90 * p, t) * Math.exp(-p * 7) * attack(t) * level);
 
   bars.forEach((bar, b) => {
@@ -207,6 +233,27 @@ function song({ bpm, key = 0, lead = 'marimba', rhythm = 'bounce', swing = 0, ba
         if (!onBeat) shaker(at, 0.05);
         if (k === 0 || k === 4) bass(at, k === 0 ? root : root * 1.5, 0.26);
         if (k === 2 || k === 6) stab(at, chord, 0.05);
+      }
+
+      else if (rhythm === 'darbuka') {
+        // Maksum: düm · tek · | tek · düm · | tek · — vuruş aralarında hafif şıkırtı.
+        if (k === 0 || k === 4) drum(at, 0.34);
+        if (k === 1 || k === 3 || k === 6) tek(at, 0.22);
+        if (!onBeat) shaker(at, 0.06);
+        if (k === 0) bass(at, root, 0.3);
+        if (k === 4) bass(at, root * 1.5, 0.2);
+        if (k === 2 || k === 7) stab(at, chord, 0.045);
+      } else if (rhythm === 'caravan') {
+        // Deve yürüyüşü: ağır düm, ardından iki küçük tek; bas hep kökte.
+        if (k === 0 || k === 3) drum(at, 0.3);
+        if (k === 5 || k === 6) tek(at, 0.16);
+        if (onBeat) shaker(at, 0.05);
+        if (k === 0 || k === 4) bass(at, root, 0.3);
+        if (k === 2 || k === 6) stab(at, chord, 0.05);
+      } else if (rhythm === 'drone') {
+        // Davulsuz: ölçü boyu süren dem sesi (kök + beşli), seyrek tek akor notası.
+        if (k === 0) pad(at, root, 8 * step);
+        if (k === 3 || k === 6) stab(at, [chord[k % 3]], 0.08);
       }
 
       const note = bar.lead[k];
@@ -482,10 +529,319 @@ const tracks = {
     ],
   }),
 };
+
+// ---------------------------------------------------------------------------
+// Çöl kıtası: hicaz (frigyen dominant) ve armonik minör. Ezgiler Mi (E) ve La
+// (A) merkezlidir; artık ikili (F–G#) çöl rengini verir.
+// Mevcut parçalardan SONRA üretilir: gürültü tohumu sırayla ilerlediği için
+// araya eklenen parça eski dosyaların baytlarını değiştirirdi.
+// ---------------------------------------------------------------------------
+
+const E7 = { chord: ['E4', 'G#4', 'B4'], bass: 'E2' };
+const Fm7 = { chord: ['F4', 'A4', 'C5'], bass: 'F2' };
+const Dn = { chord: ['D4', 'F4', 'A4'], bass: 'D2' };
+const An = { chord: ['E4', 'A4', 'C5'], bass: 'A2' };
+const Gs = { chord: ['D4', 'G#4', 'B4'], bass: 'G#2' };
+const Cn = { chord: ['E4', 'G4', 'C5'], bass: 'C3' };
+
+Object.assign(tracks, {
+  // Çöl menü teması: sıcak, ağır başlı ud ezgisi, darbuka eşliğinde.
+  'music-oasis': song({
+    bpm: 96,
+    lead: 'oud',
+    rhythm: 'darbuka',
+    bars: [
+      { ...E7, lead: ['E5', _, 'F5', 'G#5', 'A5', _, 'G#5', _] },
+      { ...Fm7, lead: ['F5', _, 'A5', _, 'C6', _, 'A5', _] },
+      { ...E7, lead: ['B5', _, 'A5', 'G#5', 'F5', _, 'E5', _] },
+      { ...E7, lead: ['E5', _, _, _, 'B4', _, 'E5', _] },
+      { ...An, lead: ['A5', _, 'B5', 'C6', 'B5', _, 'A5', _] },
+      { ...Dn, lead: ['D6', _, 'C6', _, 'A5', _, 'F5', _] },
+      { ...Fm7, lead: ['F5', 'G#5', 'A5', _, 'C6', _, 'A5', _] },
+      { ...E7, lead: ['G#5', _, 'F5', _, 'E5', _, _, _] },
+      { ...An, lead: ['E6', _, 'D6', 'C6', 'B5', _, 'A5', _] },
+      { ...Dn, lead: ['F5', _, 'A5', _, 'D6', _, 'A5', _] },
+      { ...Fm7, lead: ['C6', _, 'A5', 'G#5', 'F5', _, 'A5', _] },
+      { ...E7, lead: ['G#5', _, 'B5', _, 'E6', _, _, _] },
+      { ...Dn, lead: ['D6', 'C6', 'B5', 'A5', 'G#5', _, 'F5', _] },
+      { ...Fm7, lead: ['F5', _, 'A5', _, 'G#5', _, 'F5', _] },
+      { ...E7, lead: ['E5', 'F5', 'G#5', 'A5', 'B5', _, 'G#5', _] },
+      { ...E7, lead: ['E5', _, _, _, _, _, 'B4', _] },
+    ],
+  }),
+
+  // 4A Kum Denizi: kum tepelerinde ağır ağır yükselip inen ud; yumuşak eşlik.
+  'music-dunes': song({
+    bpm: 92,
+    key: -2,
+    lead: 'oud',
+    rhythm: 'soft',
+    swing: 0.12,
+    bars: [
+      { ...E7, lead: ['E5', _, 'G#5', _, 'B5', _, 'G#5', _] },
+      { ...Fm7, lead: ['F5', _, 'A5', _, 'C6', _, 'A5', _] },
+      { ...E7, lead: ['E5', _, 'G#5', _, 'B5', _, 'E6', _] },
+      { ...Dn, lead: ['D6', _, 'A5', _, 'F5', _, _, _] },
+      { ...E7, lead: ['B5', _, 'G#5', _, 'E5', _, 'G#5', _] },
+      { ...Fm7, lead: ['C6', _, 'A5', _, 'F5', _, 'A5', _] },
+      { ...Dn, lead: ['A5', _, 'F5', _, 'D5', _, 'F5', _] },
+      { ...E7, lead: ['E5', _, _, _, 'G#5', _, _, _] },
+      { ...An, lead: ['A5', _, 'C6', _, 'E6', _, 'C6', _] },
+      { ...Fm7, lead: ['A5', _, 'C6', _, 'F6', _, 'C6', _] },
+      { ...Dn, lead: ['F5', _, 'A5', _, 'D6', _, 'A5', _] },
+      { ...E7, lead: ['G#5', _, 'B5', _, 'E6', _, _, _] },
+      { ...Fm7, lead: ['F5', 'A5', 'C6', _, 'A5', _, 'F5', _] },
+      { ...E7, lead: ['E5', 'G#5', 'B5', _, 'G#5', _, 'E5', _] },
+      { ...Dn, lead: ['F5', _, 'E5', _, 'D5', _, 'F5', _] },
+      { ...E7, lead: ['E5', _, _, _, _, _, _, _] },
+    ],
+  }),
+
+  // 4B Kervan Yolu: deve adımlarıyla yürüyen, tekrar eden marimba motifi.
+  'music-caravan': song({
+    bpm: 104,
+    key: 1,
+    lead: 'marimba',
+    rhythm: 'caravan',
+    swing: 0.22,
+    bars: [
+      { ...E7, lead: ['E5', 'E5', _, 'F5', 'G#5', _, 'F5', _] },
+      { ...E7, lead: ['E5', 'E5', _, 'F5', 'G#5', _, 'A5', _] },
+      { ...Fm7, lead: ['A5', 'A5', _, 'G#5', 'F5', _, 'G#5', _] },
+      { ...E7, lead: ['E5', _, _, _, 'B4', _, _, _] },
+      { ...An, lead: ['A5', 'A5', _, 'B5', 'C6', _, 'B5', _] },
+      { ...An, lead: ['A5', 'A5', _, 'B5', 'C6', _, 'E6', _] },
+      { ...Dn, lead: ['D6', 'D6', _, 'C6', 'A5', _, 'F5', _] },
+      { ...E7, lead: ['G#5', _, _, _, 'E5', _, _, _] },
+      { ...Fm7, lead: ['F5', _, 'A5', 'C6', _, 'A5', 'F5', _] },
+      { ...E7, lead: ['E5', _, 'G#5', 'B5', _, 'G#5', 'E5', _] },
+      { ...Fm7, lead: ['F5', _, 'A5', 'C6', _, 'F6', 'C6', _] },
+      { ...E7, lead: ['B5', _, 'G#5', _, 'E5', _, _, _] },
+      { ...Dn, lead: ['D5', 'F5', _, 'A5', 'D6', _, 'A5', _] },
+      { ...Fm7, lead: ['C6', 'A5', _, 'G#5', 'F5', _, 'A5', _] },
+      { ...E7, lead: ['G#5', 'F5', _, 'E5', 'F5', _, 'G#5', _] },
+      { ...E7, lead: ['E5', _, _, _, 'E5', 'E5', _, _] },
+    ],
+  }),
+
+  // 4C Serap Vadisi: titreyen sıcak hava; uzun ney notaları, dem sesi üstünde.
+  'music-mirage': song({
+    bpm: 84,
+    key: -3,
+    lead: 'ney',
+    rhythm: 'drone',
+    bars: [
+      { ...E7, lead: ['B5', _, _, _, 'G#5', _, _, _] },
+      { ...E7, lead: ['A5', _, 'G#5', _, 'F5', _, _, _] },
+      { ...Fm7, lead: ['A5', _, _, _, 'C6', _, _, _] },
+      { ...E7, lead: ['B5', _, _, _, _, _, 'G#5', _] },
+      { ...Dn, lead: ['A5', _, _, _, 'F5', _, _, _] },
+      { ...Dn, lead: ['D5', _, 'F5', _, 'A5', _, _, _] },
+      { ...Fm7, lead: ['C6', _, _, _, 'A5', _, 'G#5', _] },
+      { ...E7, lead: ['E5', _, _, _, _, _, _, _] },
+      { ...An, lead: ['E6', _, _, _, 'C6', _, _, _] },
+      { ...An, lead: ['B5', _, 'C6', _, 'A5', _, _, _] },
+      { ...Dn, lead: ['D6', _, _, _, 'A5', _, _, _] },
+      { ...E7, lead: ['G#5', _, _, _, 'B5', _, _, _] },
+      { ...Fm7, lead: ['F5', _, 'A5', _, 'C6', _, _, _] },
+      { ...E7, lead: ['B5', _, 'G#5', _, 'E5', _, _, _] },
+      { ...Fm7, lead: ['F5', _, _, _, 'G#5', _, 'F5', _] },
+      { ...E7, lead: ['E5', _, _, _, _, _, _, _] },
+    ],
+  }),
+
+  // 5A Rüzgâr Geçidi: esintiyle savrulan hafif çanlar, parmak ucunda eşlik.
+  'music-breeze': song({
+    bpm: 108,
+    key: 3,
+    lead: 'glock',
+    rhythm: 'tiptoe',
+    bars: [
+      { ...An, lead: ['A5', 'B5', 'C6', _, 'E6', _, 'C6', _] },
+      { ...E7, lead: ['G#5', 'B5', 'D6', _, 'E6', _, 'B5', _] },
+      { ...An, lead: ['A5', 'C6', 'E6', _, 'A6', _, 'E6', _] },
+      { ...E7, lead: ['G#6', _, 'E6', _, 'B5', _, _, _] },
+      { ...Dn, lead: ['D6', 'F6', 'A6', _, 'F6', _, 'D6', _] },
+      { ...An, lead: ['C6', 'E6', 'A6', _, 'E6', _, 'C6', _] },
+      { ...Fm7, lead: ['A5', 'C6', 'F6', _, 'C6', _, 'A5', _] },
+      { ...E7, lead: ['G#5', _, 'B5', _, 'E6', _, _, _] },
+      { ...An, lead: ['E6', _, 'D6', 'C6', _, 'B5', 'A5', _] },
+      { ...Dn, lead: ['F6', _, 'E6', 'D6', _, 'C6', 'A5', _] },
+      { ...Gs, lead: ['G#5', _, 'B5', 'D6', _, 'F6', 'D6', _] },
+      { ...An, lead: ['E6', _, 'C6', _, 'A5', _, _, _] },
+      { ...Dn, lead: ['D6', 'A5', 'F5', 'A5', 'D6', _, 'F6', _] },
+      { ...E7, lead: ['E6', 'B5', 'G#5', 'B5', 'E6', _, 'G#6', _] },
+      { ...An, lead: ['A6', _, 'E6', _, 'C6', _, 'E6', _] },
+      { ...An, lead: ['A5', _, _, _, _, _, 'E5', _] },
+    ],
+  }),
+
+  // 5B Fırtına Tepesi: hızlı darbuka, koşturan ud; gerilimli ama oyunbaz.
+  'music-storm': song({
+    bpm: 128,
+    key: -1,
+    lead: 'oud',
+    rhythm: 'darbuka',
+    bars: [
+      { ...An, lead: ['A5', 'A5', 'C6', 'B5', 'A5', _, 'E5', _] },
+      { ...An, lead: ['A5', 'A5', 'C6', 'B5', 'A5', _, 'E6', _] },
+      { ...Dn, lead: ['D6', 'D6', 'F6', 'E6', 'D6', _, 'A5', _] },
+      { ...E7, lead: ['E6', 'D6', 'C6', 'B5', 'G#5', _, _, _] },
+      { ...Fm7, lead: ['F5', 'A5', 'C6', 'A5', 'F5', _, 'C6', _] },
+      { ...E7, lead: ['E5', 'G#5', 'B5', 'G#5', 'E5', _, 'B5', _] },
+      { ...Dn, lead: ['D5', 'F5', 'A5', 'D6', 'A5', _, 'F5', _] },
+      { ...E7, lead: ['E5', _, 'G#5', _, 'B5', _, _, _] },
+      { ...An, lead: ['E6', _, _, 'C6', 'E6', _, _, 'C6'] },
+      { ...Dn, lead: ['F6', _, _, 'D6', 'F6', _, _, 'D6'] },
+      { ...Gs, lead: ['D6', _, _, 'B5', 'G#5', _, 'B5', _] },
+      { ...An, lead: ['C6', _, 'B5', _, 'A5', _, _, _] },
+      { ...Fm7, lead: ['A5', 'C6', 'F6', 'C6', 'A5', 'C6', 'F6', _] },
+      { ...E7, lead: ['G#5', 'B5', 'E6', 'B5', 'G#5', 'B5', 'E6', _] },
+      { ...Dn, lead: ['D6', 'C6', 'B5', 'A5', 'G#5', 'F5', 'E5', _] },
+      { ...An, lead: ['A5', _, _, _, 'A5', 'A5', _, _] },
+    ],
+  }),
+
+  // 5C Kum Fırtınası: dönüp duran müzik kutusu girdabı, sallanan ağır eşlik.
+  'music-sandstorm': song({
+    bpm: 116,
+    key: -4,
+    lead: 'musicbox',
+    rhythm: 'lazy',
+    swing: 0.2,
+    bars: [
+      { ...E7, lead: ['E6', 'F6', 'E6', 'D6', 'B5', _, 'G#5', _] },
+      { ...Fm7, lead: ['F6', 'G#6', 'F6', 'E6', 'C6', _, 'A5', _] },
+      { ...E7, lead: ['E6', 'F6', 'E6', 'D6', 'B5', _, 'E6', _] },
+      { ...Dn, lead: ['D6', 'E6', 'D6', 'C6', 'A5', _, _, _] },
+      { ...An, lead: ['C6', 'B5', 'A5', 'B5', 'C6', _, 'E6', _] },
+      { ...Dn, lead: ['D6', 'C6', 'B5', 'C6', 'D6', _, 'F6', _] },
+      { ...Fm7, lead: ['F6', 'E6', 'D6', 'C6', 'A5', _, 'C6', _] },
+      { ...E7, lead: ['B5', _, 'G#5', _, 'E5', _, _, _] },
+      { ...E7, lead: ['G#5', _, 'B5', 'E6', _, 'B5', 'G#5', _] },
+      { ...Fm7, lead: ['A5', _, 'C6', 'F6', _, 'C6', 'A5', _] },
+      { ...Gs, lead: ['B5', _, 'D6', 'F6', _, 'D6', 'B5', _] },
+      { ...An, lead: ['C6', _, 'E6', 'A6', _, 'E6', 'C6', _] },
+      { ...Dn, lead: ['D6', 'F6', 'A6', 'F6', 'D6', _, 'A5', _] },
+      { ...Fm7, lead: ['C6', 'F6', 'A6', 'F6', 'C6', _, 'A5', _] },
+      { ...E7, lead: ['B5', 'E6', 'G#6', 'E6', 'B5', _, 'G#5', _] },
+      { ...E7, lead: ['E6', _, _, _, _, _, 'E5', _] },
+    ],
+  }),
+
+  // 6A Yılan Kanyonu: kıvrıla kıvrıla sürünen ney; yarım seslerle süzülür.
+  'music-canyon': song({
+    bpm: 90,
+    key: 2,
+    lead: 'ney',
+    rhythm: 'tiptoe',
+    bars: [
+      { ...E7, lead: ['E5', _, 'F5', _, 'G#5', _, 'F5', _] },
+      { ...E7, lead: ['E5', _, 'F5', _, 'G#5', _, 'A5', _] },
+      { ...Fm7, lead: ['A5', _, 'G#5', _, 'F5', _, 'G#5', _] },
+      { ...E7, lead: ['E5', _, _, _, 'D5', _, 'E5', _] },
+      { ...Dn, lead: ['F5', _, 'A5', _, 'G#5', _, 'F5', _] },
+      { ...E7, lead: ['G#5', _, 'B5', _, 'A5', _, 'G#5', _] },
+      { ...Fm7, lead: ['A5', _, 'C6', _, 'B5', _, 'A5', _] },
+      { ...E7, lead: ['G#5', _, _, _, 'E5', _, _, _] },
+      { ...An, lead: ['C6', _, 'B5', _, 'A5', _, 'B5', _] },
+      { ...Dn, lead: ['D6', _, 'C6', _, 'B5', _, 'A5', _] },
+      { ...Gs, lead: ['G#5', _, 'B5', _, 'D6', _, 'B5', _] },
+      { ...An, lead: ['A5', _, _, _, 'E5', _, _, _] },
+      { ...Fm7, lead: ['F5', _, 'G#5', _, 'A5', _, 'C6', _] },
+      { ...E7, lead: ['B5', _, 'A5', _, 'G#5', _, 'F5', _] },
+      { ...Fm7, lead: ['F5', _, 'E5', _, 'F5', _, 'G#5', _] },
+      { ...E7, lead: ['E5', _, _, _, _, _, _, _] },
+    ],
+  }),
+
+  // 6B Kobra Geçidi: yılan oynatıcısının ezgisi; ud, sallanan darbuka, sürprizli aksaklar.
+  'music-cobra': song({
+    bpm: 112,
+    key: 4,
+    lead: 'oud',
+    rhythm: 'darbuka',
+    swing: 0.25,
+    bars: [
+      { ...E7, lead: ['B5', _, 'A5', 'G#5', _, 'F5', 'E5', _] },
+      { ...E7, lead: [_, 'E5', 'F5', 'G#5', _, 'A5', 'B5', _] },
+      { ...Fm7, lead: ['C6', _, 'B5', 'A5', _, 'G#5', 'F5', _] },
+      { ...E7, lead: [_, 'E5', _, 'G#5', 'E5', _, _, _] },
+      { ...An, lead: ['E6', _, 'D6', 'C6', _, 'B5', 'A5', _] },
+      { ...Dn, lead: [_, 'A5', 'B5', 'C6', _, 'D6', 'F6', _] },
+      { ...Gs, lead: ['F6', _, 'D6', 'B5', _, 'G#5', 'B5', _] },
+      { ...An, lead: [_, 'A5', _, 'C6', 'A5', _, _, _] },
+      { ...Fm7, lead: ['F5', 'F5', _, 'A5', 'A5', _, 'C6', _] },
+      { ...E7, lead: ['E5', 'E5', _, 'G#5', 'G#5', _, 'B5', _] },
+      { ...Dn, lead: ['D5', 'D5', _, 'F5', 'F5', _, 'A5', _] },
+      { ...E7, lead: ['G#5', _, 'B5', _, 'E6', _, _, _] },
+      { ...An, lead: ['E6', 'D6', 'C6', _, 'B5', 'A5', 'G#5', _] },
+      { ...Fm7, lead: ['A5', 'G#5', 'F5', _, 'A5', 'C6', 'A5', _] },
+      { ...E7, lead: ['B5', _, 'A5', 'G#5', _, 'F5', 'E5', _] },
+      { ...E7, lead: ['E5', _, _, _, 'B4', _, 'E5', _] },
+    ],
+  }),
+
+  // 6C Kayıp Vaha: kıta finali; serinlik ve ferahlık, ışıltılı çanlar, minörden majöre açılır.
+  'music-lostoasis': song({
+    bpm: 100,
+    key: -1,
+    lead: 'glock',
+    rhythm: 'soft',
+    bars: [
+      { ...An, lead: ['A5', _, 'C6', _, 'E6', _, 'A6', _] },
+      { ...Fm7, lead: ['A6', _, 'F6', _, 'C6', _, 'A5', _] },
+      { ...Cn, lead: ['G5', _, 'C6', _, 'E6', _, 'G6', _] },
+      { ...E7, lead: ['G#6', _, 'E6', _, 'B5', _, _, _] },
+      { ...An, lead: ['A5', _, 'C6', _, 'E6', _, 'C6', _] },
+      { ...Dn, lead: ['D6', _, 'F6', _, 'A6', _, 'F6', _] },
+      { ...Cn, lead: ['E6', _, 'G6', _, 'E6', _, 'C6', _] },
+      { ...E7, lead: ['B5', _, 'G#5', _, 'E5', _, _, _] },
+      { ...Fm7, lead: ['F5', 'A5', 'C6', 'F6', _, 'C6', 'A5', _] },
+      { ...Cn, lead: ['E5', 'G5', 'C6', 'E6', _, 'C6', 'G5', _] },
+      { ...Dn, lead: ['D5', 'F5', 'A5', 'D6', _, 'A5', 'F5', _] },
+      { ...E7, lead: ['E5', 'G#5', 'B5', 'E6', _, 'B5', 'G#5', _] },
+      { ...An, lead: ['C6', _, 'E6', _, 'A6', _, 'E6', _] },
+      { ...Fm7, lead: ['C6', _, 'F6', _, 'A6', _, 'F6', _] },
+      { ...E7, lead: ['B5', _, 'E6', _, 'G#6', _, 'E6', _] },
+      { ...An, lead: ['A5', _, _, _, _, _, _, _] },
+    ],
+  }),
+});
+
+// Çöl efektleri: müzikten de sonra üretilir (aynı gerekçe: tohum sırası).
+let low = 0;
+let band = 0;
+Object.assign(sounds, {
+  // Bataklık kuma saplanma: boğuk, alçalan "fşş" ve sonunda küçük bir "lup".
+  sink: render(0.3, (t, p) => {
+    low += (noise() - low) * (0.22 - 0.16 * p);
+    const hush = low * 2.2 * Math.sin(Math.PI * Math.min(1, p * 1.4)) ** 0.8 * (1 - p * 0.5);
+    const q = (p - 0.62) / 0.38;
+    const plop = q > 0 ? sine(190 - 90 * q, t) * Math.min(1, q * 12) * Math.exp(-q * 5) * 0.9 : 0;
+    return hush + plop;
+  }),
+  // Rüzgâr: süzgeci açılıp kapanan gürültü, "vuuş".
+  gust: render(0.35, (_t, p) => {
+    const open = 0.08 + 0.5 * Math.sin(Math.PI * p) ** 2;
+    band += (noise() - band) * open;
+    return band * Math.sin(Math.PI * p) ** 1.3;
+  }),
+  // Yılan: çok kısa, tiz ve kısık "ssst".
+  hiss: (() => {
+    let prev = 0;
+    return render(0.18, (_t, p) => {
+      const x = noise();
+      const high = x - prev;
+      prev = x;
+      return high * Math.min(1, p * 12) * Math.exp(-p * 3.5);
+    });
+  })(),
+});
 /** Fon müziği efektlerin altında kalmalı: düzeyi dosyaya yazılır. */
 const MUSIC_GAIN = 0.26;
 /** Uzun notalı parçalar aynı tepe düzeyinde daha yüksek duyulur: onlar ayrıca kısılır. */
-const TRACK_GAIN = { 'music-lake': 0.5 };
+const TRACK_GAIN = { 'music-lake': 0.5, 'music-mirage': 0.5, 'music-canyon': 0.6 };
 
 mkdirSync(OUT, { recursive: true });
 for (const [name, samples] of Object.entries(tracks)) {

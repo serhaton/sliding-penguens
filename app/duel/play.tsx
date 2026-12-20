@@ -38,6 +38,8 @@ import {
   type SeriesScore,
 } from '@/game/duel';
 import { useDuelSession } from '@/game/useDuelSession';
+import { playerContinent } from '@/game/biome';
+import { useProgress } from '@/game/progress';
 import { useTranslation } from '@/i18n';
 import { audio } from '@/services/audio';
 import { todayKey } from '@/services/clock';
@@ -57,7 +59,12 @@ function newMatchId(): string {
   return `${Date.now()}-${matchCounter}`;
 }
 
+/** Düello oyuncunun bulunduğu kıtanın görünümünde oynanır (çöldeyse kum tahta). */
 export default function DuelPlayRoute() {
+  return <DuelPlay />;
+}
+
+function DuelPlay() {
   const { mode, difficulty, demo, rival } = useLocalSearchParams<{
     mode?: string;
     difficulty?: string;
@@ -80,6 +87,10 @@ export default function DuelPlayRoute() {
     () => [mine, rivalColor === mine ? randomRivalColor(mine, () => 0) : rivalColor],
     [mine, rivalColor],
   );
+  // Çöl kıtasına geçen oyuncu çöl tahtalarında oynar; henüz görmediği kural çıkmaz.
+  const progress = useProgress();
+  const desert = playerContinent(progress).biome === 'desert';
+  const reached = progress.currentNumber;
   /** Ekran açılırken sıradaki tahtanın numarası: her maçta farklı tahta gelir. */
   const [firstBoard] = useState(() => useSettings.getState().duelMatches);
   const countDuelMatch = useSettings((s) => s.countDuelMatch);
@@ -92,7 +103,7 @@ export default function DuelPlayRoute() {
     <DuelMatch
       // key: yeni maçta oturum (durum, zamanlayıcılar) sıfırdan kurulsun.
       key={match.n}
-      board={recolorDuelBoard(duelBoardAt(firstBoard + match.n), teamColors)}
+      board={recolorDuelBoard(duelBoardAt(firstBoard + match.n, desert, reached), teamColors)}
       teamColors={teamColors}
       cpu={cpu}
       starter={match.starter}
@@ -124,7 +135,7 @@ function DuelMatch({
   onNext: (score: SeriesScore) => void;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, biome } = useTheme();
   const largeSymbols = useSettings((s) => s.largeSymbols);
   // Düelloda atkı takım rengini (oyuncunun kendi rengini) taşır: özel atkı takılmaz, gerisi (şapka, saç, gözlük) kalır.
   const profile = useAvatar();
@@ -239,6 +250,7 @@ function DuelMatch({
         {area.width > 0 && (
           <Board
             level={board}
+            biome={biome}
             state={state}
             signal={session.signal}
             maxWidth={area.width}

@@ -8,12 +8,15 @@
  *
  * Tarihler oyuncunun yerel günüdür ('YYYY-AA-GG', bkz. services/clock.ts).
  */
+import desertPuzzles from '@/data/daily/desert.json';
 import puzzles from '@/data/daily/puzzles.json';
 import { economy } from '@/economy/economy.config';
 import { dailyPuzzleKey } from '@/economy/rewards';
 import type { LevelDef } from '@/engine';
 
 const POOL = puzzles as LevelDef[];
+/** Çöl kıtasındaki oyuncuların havuzu: bataklık kum, rüzgâr ve yılan sırayla döner. */
+export const DESERT_DAILY_POOL = desertPuzzles as LevelDef[];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Tarihin gün numarası (1970-01-01 = 0). Saat dilimi ve yaz saati etkilemez. */
@@ -29,6 +32,9 @@ export function addDays(date: string, days: number): string {
 
 /** Bulmacanın getirdiği mekanik: oyuncu henüz görmediyse önce tanıtımı oynar. */
 function mechanicOf(level: LevelDef): string {
+  if (level.snakes?.length) return 'snake';
+  if (level.grid.some((row) => /[\^>v<]/.test(row))) return 'wind';
+  if (level.grid.some((row) => row.includes(':'))) return 'quicksand';
   if (level.penguins.some((p) => p.asleep)) return 'sleep';
   if (level.grid.some((row) => row.includes('+'))) return 'cracked';
   return 'turn';
@@ -37,6 +43,16 @@ function mechanicOf(level: LevelDef): string {
 /** Bu bölümlere ulaşan oyuncu ilgili mekaniği macerada görmüştür. */
 const CRACKED_FROM = 31;
 const SLEEP_FROM = 61;
+const WIND_FROM = 121;
+const SNAKE_FROM = 151;
+
+/** Mekaniğin macerada tanıtıldığı bölüm; burada olmayanlar baştan beri bilinir. */
+const KNOWN_FROM: Record<string, number> = {
+  cracked: CRACKED_FROM,
+  sleep: SLEEP_FROM,
+  wind: WIND_FROM,
+  snake: SNAKE_FROM,
+};
 
 /**
  * O günün bulmacası. Havuz tarihe göre sırayla gezilir ve bitince baştan döner;
@@ -44,15 +60,14 @@ const SLEEP_FROM = 61;
  *
  * Oyuncu macerada henüz görmediği bir mekanikle karşılaşmaz: sıradaki bulmaca
  * çatlak buz ya da uyuyan penguen içeriyorsa ve oyuncu o maceraya gelmediyse,
- * aynı üçlünün daha erken (bildiği) bulmacası verilir. `reached`: oyuncunun
+ * aynı üçlünün daha erken (bildiği) bulmacası verilir. Çöl kıtasına geçen oyuncu
+ * için `pool` olarak `DESERT_DAILY_POOL` verilir; orada da aynı kural işler (rüzgâr
+ * 121'den, yılan 151'den önce çıkmaz). `reached`: oyuncunun
  * sıradaki bölüm numarası. Kimlik tarihi taşır: o güne ait harcamalar karışmasın.
  */
 export function dailyPuzzleFor(date: string, reached = Infinity, pool: readonly LevelDef[] = POOL): LevelDef {
   let index = ((dayIndex(date) % pool.length) + pool.length) % pool.length;
-  const known = (level: LevelDef) => {
-    const mechanic = mechanicOf(level);
-    return mechanic === 'turn' || (mechanic === 'cracked' ? reached >= CRACKED_FROM : reached >= SLEEP_FROM);
-  };
+  const known = (level: LevelDef) => reached >= (KNOWN_FROM[mechanicOf(level)] ?? 0);
   while (index > 0 && !known(pool[index]!)) index--;
   const level = pool[index]!;
   return { ...level, id: `daily-${date}`, intro: mechanicOf(level) };

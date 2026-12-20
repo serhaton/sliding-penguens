@@ -17,7 +17,7 @@ import { CoinCounter, CoinIcon } from '@/components/hud/CoinCounter';
 import { Penguin } from '@/components/penguin';
 import type { Costume } from '@/components/penguin/types';
 import { AppText, IconButton, PressableScale, Screen } from '@/components/ui';
-import { cosmetics } from '@/data/cosmetics';
+import { cosmetics, type Cosmetic } from '@/data/cosmetics';
 import { exclusivesOf, products, STARTER_WINDOW_MS, type Product, type ProductId } from '@/data/products';
 import { dayIndex } from '@/game/daily';
 import { useAvatar, useOwnedCosmetics } from '@/game/useAvatar';
@@ -92,9 +92,42 @@ export default function ShopScreen() {
   const start = pool.length > 0 ? (dayIndex(today) * SHOWCASE) % pool.length : 0;
   const showcase = pool.length <= SHOWCASE ? pool : Array.from({ length: SHOWCASE }, (_, i) => pool[(start + i) % pool.length]!);
 
+  // Çöl koleksiyonu: henüz alınmamış çöl parçaları (vitrindekiler burada yinelenmez).
+  const desertItems = cosmetics.filter(
+    (item) => item.collection === 'desert' && !item.exclusive && !owned.has(item.id) && !showcase.includes(item),
+  );
+
   /** Paketin içinden çıkan kostümü takmış penguen. */
   const wearing = (id: ProductId): Costume =>
     Object.fromEntries(exclusivesOf(id).map((item) => [item.slot, item.look])) as Costume;
+
+  /** Coinle alınan bir kostümün kartı; dokununca gardıropta denenir. */
+  const costumeTile = (item: Cosmetic) => (
+    <PressableScale
+      key={item.id}
+      accessibilityLabel={`${t(item.nameKey)}, ${item.price} ${t('home.coins')}`}
+      onPress={() => router.push({ pathname: '/profile', params: { try: item.id } })}
+      style={[styles.showcase, shadows.soft(colors.shadow), { backgroundColor: colors.costumeTile }]}
+    >
+      <View pointerEvents="none">
+        <Penguin
+          character={avatar.character}
+          costume={{ [item.slot]: item.look }}
+          size={s(58)}
+          interactive={false}
+        />
+      </View>
+      <AppText variant="caption" numberOfLines={1}>
+        {t(item.nameKey)}
+      </AppText>
+      <View style={styles.price}>
+        <CoinIcon size={s(14)} />
+        <AppText variant="caption" muted>
+          {item.price}
+        </AppText>
+      </View>
+    </PressableScale>
+  );
 
   const card = (product: Product, art: ReactNode, wide = false, half = false) => (
     <ProductCard
@@ -170,37 +203,14 @@ export default function ShopScreen() {
         {/* Günün vitrini: coinle alınan kostümler; dokununca gardıropta denenir. */}
         {showcase.length > 0 && (
           <Section title={t('shop.showcase')}>
-            {showcase.map((item) => (
-              <PressableScale
-                key={item.id}
-                accessibilityLabel={`${t(item.nameKey)}, ${item.price} ${t('home.coins')}`}
-                onPress={() => router.push({ pathname: '/profile', params: { try: item.id } })}
-                style={[styles.showcase, shadows.soft(colors.shadow), { backgroundColor: colors.costumeTile }]}
-              >
-                <View pointerEvents="none">
-                  <Penguin
-                    character={avatar.character}
-                    costume={{ [item.slot]: item.look }}
-                    size={s(58)}
-                    interactive={false}
-                  />
-                </View>
-                <AppText variant="caption" numberOfLines={1}>
-                  {t(item.nameKey)}
-                </AppText>
-                <View style={styles.price}>
-                  <CoinIcon size={s(14)} />
-                  <AppText variant="caption" muted>
-                    {item.price}
-                  </AppText>
-                </View>
-              </PressableScale>
-            ))}
+            {showcase.map(costumeTile)}
           </Section>
         )}
         <AppText variant="caption" muted center>
           {t('shop.showcaseHint')}
         </AppText>
+        {/* Çöl koleksiyonu: çöl temalı şapka, gözlük, atkı ve kıyafetler. */}
+        {desertItems.length > 0 && <Section title={t('shop.desertCollection')}>{desertItems.map(costumeTile)}</Section>}
         {/* Gardırop ve geri yükleme: telefonda alt alta, iPad'de yan yana. */}
         <View style={styles.links}>
           <PressableScale

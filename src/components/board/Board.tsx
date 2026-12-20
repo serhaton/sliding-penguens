@@ -30,17 +30,20 @@ import type { Costume } from '@/components/penguin/types';
 import type { CharacterId } from '@/data/characters';
 import type { Avatar } from '@/game/avatar';
 import { duelTeamColors } from '@/data/duel';
-import type { CellType, GameState, Igloo, LevelDef, PenguinColor, Vec } from '@/engine';
+import { stepSnakes, type CellType, type Direction, type GameEvent, type GameState, type Igloo, type LevelDef, type PenguinColor, type Vec } from '@/engine';
 import type { BoardSignal } from '@/game/useLevelSession';
 import { audio, type SoundName } from '@/services/audio';
 import { haptics } from '@/services/haptics';
 import { useSettings } from '@/store/settings';
 import { isTablet, s } from '@/theme';
+import type { Biome } from '@/theme/biome';
 
 import { BoardEffects, EFFECT_MS, type BoardEffect } from './BoardEffects';
 import { BoardPenguin, type PenguinMover, type PenguinView } from './BoardPenguin';
 import { IglooSprite } from './IglooSprite';
+import { boardPalette } from './palette';
 import { RockSprite } from './RockSprite';
+import { SnakeSprite, type SnakeView } from './SnakeSprite';
 import { SnowTrail } from './SnowTrail';
 import { Tile } from './Tile';
 
@@ -82,6 +85,8 @@ export interface BoardProps {
    * verdiği gibi kalır (renk, penguenin hangi yuvaya gideceğini söyler).
    */
   costume?: Costume;
+  /** Görünüm: buz (varsayılan) ya da çöl — karolar, engeller ve yuvalar buna göre çizilir. */
+  biome?: Biome;
   onTapPenguin: (penguinId: string) => void;
   /** Bölüm bitti ve son animasyon tamamlandı. */
   onFinished?: () => void;
@@ -90,6 +95,8 @@ export interface BoardProps {
 /** Kayma süresi: kısa mesafede bile hissedilir, uzun mesafede sıkmaz. */
 const slideMs = (distance: number) => 120 + 85 * distance;
 const WAVE_MS = 520;
+/** Yılanın bir hücre ilerleme süresi (penguenin kayması bittikten sonra). */
+const SNAKE_MS = 240;
 const OOPS_MS = 750;
 const MAX_CELL = isTablet ? s(118) : 88;
 /** Bölüm sonu dansının süresi: bitiş kartı bundan sonra açılır. */
@@ -123,6 +130,35 @@ function viewsFromState(state: GameState): Record<string, PenguinView> {
   return views;
 }
 
+function snakeViewsFromState(state: GameState): Record<string, SnakeView> {
+  const views: Record<string, SnakeView> = {};
+  for (const k of state.snakes) views[k.id] = { x: k.x, y: k.y, dir: k.dir, moveMs: 0 };
+  return views;
+}
+
+/**
+ * Kaymanın düz parçaları: rüzgâr karosu yolu kırdıysa her köşede yeni bir parça
+ * başlar. `at`: parçanın bittiği hücrenin `path` içindeki sırası (1'den başlar).
+ */
+function slideLegs(
+  slide: Extract<GameEvent, { type: 'slide' }>,
+  events: readonly GameEvent[],
+): { to: Vec; dir: Direction; cells: number; at: number }[] {
+  const legs: { to: Vec; dir: Direction; cells: number; at: number }[] = [];
+  let start = 0;
+  let dir = slide.dir;
+  for (const event of events) {
+    if (event.type !== 'gust' || event.penguinId !== slide.penguinId) continue;
+    if (event.step > start) legs.push({ to: slide.path[event.step - 1]!, dir, cells: event.step - start, at: event.step });
+    start = event.step;
+    dir = event.to;
+  }
+  if (slide.path.length > start) {
+    legs.push({ to: slide.to, dir, cells: slide.path.length - start, at: slide.path.length });
+  }
+  return legs;
+}
+
 export function Board({
   level,
   state,
@@ -137,9 +173,11 @@ export function Board({
   flipped = false,
   teamLooks,
   costume,
+  biome = 'ice',
   onTapPenguin,
   onFinished,
 }: BoardProps) {
+  const palette = boardPalette(biome);
   const focused = useContext(SceneFocus);
   const cols = state.width;
   const rows = state.height;
@@ -150,6 +188,7 @@ export function Board({
   const padBottom = cell * 0.35;
 
   const [views, setViews] = useState(() => viewsFromState(state));
+  const [snakeViews, setSnakeViews] = useState(() => snakeViewsFromState(state));
   const [cells, setCells] = useState<readonly CellType[]>(state.cells);
   const [smoking, setSmoking] = useState<Record<string, boolean>>({});
   const [trail, setTrail] = useState<Trail | null>(null);
@@ -259,6 +298,7 @@ export function Board({
         busyUntil.current = Date.now() + 380;
         sfx('wake');
       }
+      setSnakeViews(snakeViewsFromState(now));
       setCells(now.cells);
       setSmoking({});
       setTrail(null);
@@ -311,6 +351,21 @@ export function Board({
       later(at + 150 + PARTY_MS, () => onFinishedRef.current?.());
     };
 
+    /** Yılanlar: penguenin hareketi bittikten (`at` ms) sonra bir hücre ilerler. */
+    const moveSnakes = (at: number) => {
+      const moves = signal.events.filter((e) => e.type === 'snakeMove');
+      if (moves.length === 0) return;
+      later(at, () => {
+        for (const move of moves) movers.current.get(move.snakeId)?.(move.to.x, move.to.y, SNAKE_MS);
+        setSnakeViews((all) => {
+          const next = { ...all };
+          for (const move of moves) next[move.snakeId] = { x: move.to.x, y: move.to.y, dir: move.dir, moveMs: SNAKE_MS };
+          return next;
+        });
+        sfx('hiss');
+      });
+    };
+
     const slide = signal.events.find((e) => e.type === 'slide');
     if (!slide) {
       // Kayma yok: önü kapalı penguen yerinde döndü ("çarpınca dön" kuralı).
@@ -331,6 +386,7 @@ export function Board({
         buzz('bump');
         busyUntil.current = Date.now() + 120;
       }
+      moveSnakes(120);
       // Maçın son hamlesi yerinde dönme olabilir (hamle sınırı): oyun sonu
       // burada da işlenmeli, yoksa sonuç kartı hiç açılmaz.
       if (signal.events.some((e) => e.type === 'gameOver')) finishGame(250);
@@ -340,10 +396,30 @@ export function Board({
     const ms = slideMs(slide.distance);
     busyUntil.current = Date.now() + ms;
 
-    // 1) Kayma başlar: animasyon hemen, yeniden çizim beklenmeden.
-    movers.current.get(id)?.(slide.to.x, slide.to.y, ms);
-    patch(id, { x: slide.to.x, y: slide.to.y, moveMs: ms, pose: 'slide', mood: 'excited' });
-    setTrail({ id: signal.id, from: slide.from, to: slide.to, ms });
+    // 1) Kayma başlar: animasyon hemen, yeniden çizim beklenmeden. Rüzgâr yolu
+    //    kırdıysa kayma düz parçalara bölünür; her köşede yön değişir.
+    const legs = slideLegs(slide, signal.events);
+    let legFrom = slide.from;
+    let legStart = 0;
+    legs.forEach((leg, index) => {
+      const legMs = (ms * leg.cells) / slide.distance;
+      const from = legFrom;
+      const go = () => {
+        movers.current.get(id)?.(leg.to.x, leg.to.y, legMs);
+        patch(id, { x: leg.to.x, y: leg.to.y, moveMs: legMs, dir: leg.dir, pose: 'slide', mood: 'excited' });
+        setTrail({ id: signal.id * 16 + index, from, to: leg.to, ms: legMs });
+      };
+      if (index === 0) go();
+      else {
+        later(legStart, () => {
+          go();
+          flash('gust', from);
+          sfx('gust');
+        });
+      }
+      legFrom = leg.to;
+      legStart += legMs;
+    });
     sfx('tap');
     sfx('slide');
     buzz('tap');
@@ -391,7 +467,7 @@ export function Board({
         // Çarpınca döner: yön oku çarpma anında yeni yönü gösterir.
         // Başının üstünde kısa bir ↻: dönüşün saat yönünde olduğu görülsün.
         case 'turn':
-          later(ms, () => {
+          later(ms + 1, () => {
             patch(id, { dir: event.to });
             cueTurn(slide.to);
           });
@@ -425,14 +501,43 @@ export function Board({
           endsAt = Math.max(endsAt, ms + WAVE_MS + 350);
           break;
 
+        // Bataklık kum: çarpmadan, yumuşakça saplanır.
+        case 'sink':
+          later(ms, () => {
+            setViews((all) => {
+              const me = all[id];
+              return me
+                ? { ...all, [id]: { ...me, moveMs: 0, pose: 'idle', mood: 'surprised', squashTick: me.squashTick + 1 } }
+                : all;
+            });
+            flash('sink', event.at);
+            sfx('sink');
+            buzz('bump');
+          });
+          later(ms + OOPS_MS, () => patch(id, { mood: 'happy' }));
+          endsAt = Math.max(endsAt, ms + 200);
+          break;
+
         // Bölüm bitti: önce küçük bir dans, sonra bitiş kartı.
         case 'gameOver':
           finishGame(endsAt);
           break;
       }
     }
+    // Engelsiz duruş (rüzgâr halkası): penguen kayma pozunda kalmasın.
+    if (!signal.events.some((e) => e.type === 'bump' || e.type === 'sink' || e.type === 'enterIgloo')) {
+      later(ms, () => patch(id, { moveMs: 0, pose: 'idle', mood: 'happy' }));
+    }
+    moveSnakes(ms);
     // Yalnızca yeni sinyalde çalışır; durum ve geri çağrılar ref'ten okunur.
   }, [signal, cols, patch, flash, cueTurn, later, clearTimers, sfx, buzz]);
+
+  // Yılanların mantıksal durumu görünümle uyuşmuyorsa (ör. tahta başka bir
+  // bölümle yeniden kullanıldı) görünüm durumdan kurulur.
+  const snakeIds = state.snakes.map((k) => k.id).join();
+  useEffect(() => {
+    setSnakeViews((all) => (Object.keys(all).join() === snakeIds ? all : snakeViewsFromState(stateRef.current)));
+  }, [snakeIds]);
 
   const handlePress = (e: GestureResponderEvent) => {
     if (Date.now() < busyUntil.current) return;
@@ -446,6 +551,8 @@ export function Board({
   // Alttaki satır üsttekinin önünde: çizim sırası y'ye göre.
   const ordered = [...state.penguins].sort((a, b) => (views[a.id]?.y ?? a.y) - (views[b.id]?.y ?? b.y));
   const hinted = hintPenguinId ? views[hintPenguinId] : undefined;
+  // Yılanların bir sonraki adımı (oyun bittiyse kıpırdamazlar).
+  const upcoming = state.snakes.length > 0 && !state.result ? stepSnakes(state) : [];
 
   return (
     <Pressable
@@ -463,7 +570,7 @@ export function Board({
           width={cols * cell + cell * 0.2}
           height={rows * cell + cell * 0.2}
           r={cell * 0.26}
-          color="#A9CFEF"
+          color={palette.frame}
         />
         {cells.map((type, i) => {
           const x = i % cols;
@@ -476,12 +583,20 @@ export function Board({
               size={cell}
               type={type === 'rock' ? 'ice' : type}
               alt={(x + y) % 2 === 1}
+              biome={biome}
             />
           );
         })}
         {cells.map((type, i) =>
           type === 'rock' ? (
-            <RockSprite key={`r${i}`} x={padX + (i % cols) * cell} y={padTop + Math.floor(i / cols) * cell} size={cell} />
+            <RockSprite
+              key={`r${i}`}
+              x={padX + (i % cols) * cell}
+              y={padTop + Math.floor(i / cols) * cell}
+              size={cell}
+              biome={biome}
+              variant={i}
+            />
           ) : null,
         )}
         {state.igloos.map((g) => (
@@ -493,6 +608,7 @@ export function Board({
               color={iglooColor(g)}
               largeSymbol={largeSymbols}
               smoking={!!smoking[g.id]}
+              biome={biome}
             />
           </Flip>
         ))}
@@ -537,7 +653,25 @@ export function Board({
           ))}
         {/* Penguenler ve kar zerreleri: tahtanın sol üst köşesine göre konumlanır */}
         <BoardLayer x={padX} y={padTop}>
-          {trail && <SnowTrail key={trail.id} from={trail.from} to={trail.to} ms={trail.ms} cell={cell} />}
+          {trail && (
+            <SnowTrail key={trail.id} from={trail.from} to={trail.to} ms={trail.ms} cell={cell} color={palette.trail} />
+          )}
+          {/* Yılanlar penguenlerin altında çizilir; okları sıradaki adımı gösterir. */}
+          {state.snakes.map((snake, i) => {
+            const view = snakeViews[snake.id];
+            if (!view) return null;
+            const step = upcoming[i];
+            return (
+              <SnakeSprite
+                key={snake.id}
+                id={snake.id}
+                movers={movers}
+                view={view}
+                cell={cell}
+                next={step?.moved ? step.snake.dir : null}
+              />
+            );
+          })}
           {ordered.map((p) => {
             const view = views[p.id];
             if (!view) return null;
@@ -562,7 +696,7 @@ export function Board({
         </SceneFocus.Provider>
       </Canvas>
 
-      {effects.length > 0 && <BoardEffects effects={effects} cell={cell} left={padX} top={padTop} />}
+      {effects.length > 0 && <BoardEffects effects={effects} cell={cell} left={padX} top={padTop} tint={palette} />}
 
       {showHand && hinted && !hinted.gone && (
         <TapHand left={padX + (hinted.x + 0.5) * cell} top={padTop + (hinted.y + 0.55) * cell} size={cell * 0.6} />

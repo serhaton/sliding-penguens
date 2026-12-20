@@ -25,6 +25,19 @@ hangisinin çalacağı `src/game/music.ts` içinde, oynatma `src/services/music.
 | `music-valley.wav` | 3A Uykucu Vadi | ağır tempolu ninni, müzik kutusu |
 | `music-snore.wav` | 3B Horultu Tepesi | tembel, sallanan, biraz komik yürüyüş |
 | `music-dream.wav` | 3C Rüya Koyu | ışıltılı, rüya gibi çan ezgisi |
+| `music-oasis.wav` | Çöl: ana ekran ve menüler (`music.setHome('oasis')`) | sıcak, ağır başlı ud ezgisi, darbuka |
+| `music-dunes.wav` | 4A Kum Denizi | tepelerde yükselip inen ud, yumuşak eşlik |
+| `music-caravan.wav` | 4B Kervan Yolu | deve adımıyla yürüyen, tekrar eden marimba motifi |
+| `music-mirage.wav` | 4C Serap Vadisi | dem sesi üstünde uzun, titrek ney notaları; davulsuz |
+| `music-breeze.wav` | 5A Rüzgâr Geçidi | esintiyle savrulan hafif çanlar, parmak ucunda |
+| `music-storm.wav` | 5B Fırtına Tepesi | hızlı darbuka, koşturan ud |
+| `music-sandstorm.wav` | 5C Kum Fırtınası | dönüp duran müzik kutusu girdabı, sallanan eşlik |
+| `music-canyon.wav` | 6A Yılan Kanyonu | yarım seslerle kıvrılan ney |
+| `music-cobra.wav` | 6B Kobra Geçidi | yılan oynatıcısı ezgisi: aksak ud, sallanan darbuka |
+| `music-lostoasis.wav` | 6C Kayıp Vaha | kıta finali; ferah, ışıltılı çanlar |
+
+Çöl parçaları hicaz (frigyen dominant) ve armonik minör dizilerindedir; ud ve ney tınıları ile
+darbuka / kervan / dem eşlikleri aynı betikte sentezlenir.
 
 ## Efektler
 
@@ -39,6 +52,9 @@ hangisinin çalacağı `src/game/music.ts` içinde, oynatma `src/services/music.
 | `nope.wav` | yer tutucu | Hareket edemeyen penguene dokunma | iki alçak, sevimli "ı-ıh" |
 | `crack.wav` | yer tutucu | Çatlak buz kırılırken | buz çıtırtısı + küçük "şlop" |
 | `wake.wav` | yer tutucu | Uyuyan penguen uyanırken | yükselen, şaşkın bir cıvıltı |
+| `sink.wav` | yer tutucu | Penguen bataklık kuma saplanınca (çöl) | yumuşak, boğuk "fşşlup" (~300 ms) |
+| `gust.wav` | yer tutucu | Rüzgâr karosu pengueni çevirince (çöl) | kısa "vuuş" (~350 ms) |
+| `hiss.wav` | yer tutucu | Yılan kıpırdayınca (çöl; her hamlede) | çok kısa, kısık "ssst" (~180 ms); rahatsız etmemeli |
 | `tick.wav` | yer tutucu | Şans çarkı dönerken ibre her dilimi geçtiğinde | kısa, tahta gibi bir "tık" (≤ 50 ms); art arda hızlı çalınır |
 | `coin.wav` | eksik | Coin sayacı dolarken | hafif şıngırtı; hızlı tekrar edilebilir olmalı |
 | `button.wav` | eksik | Arayüz butonları | `tap`ten daha sessiz, nötr bir tık |

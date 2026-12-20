@@ -161,3 +161,39 @@ def _cpu_sprites():
 
 
 CPU_SPRITES = _cpu_sprites()
+
+
+# ───────────── Çöl videoları ("desert-*") ─────────────
+# Çöl koleksiyonuyla giyinmiş altı penguen: kapanışta piramitlerin önünde dans ederler.
+DESERT_LOOKS = {
+    'pharaoh': {'character': 'piti', 'costume': {'hat': 'pharaoh', 'glasses': 'sandgoggles', 'outfit': 'royal'}},
+    'sheikh': {'character': 'erik', 'costume': {'hat': 'keffiyeh', 'glasses': 'aviator', 'outfit': 'kaftan'}},
+    'sunny': {'character': 'nar', 'costume': {'hat': 'sunhat', 'scarf': 'sunset', 'outfit': 'poncho'}},
+    'safari': {'character': 'mandi', 'costume': {'hat': 'pith', 'glasses': 'sandgoggles', 'outfit': 'safari'}},
+    'fez': {'character': 'limon', 'costume': {'hat': 'fez', 'scarf': 'oasis', 'outfit': 'cape'}},
+    'nomad': {'character': 'nane', 'costume': {'hat': 'keffiyeh', 'glasses': 'aviator', 'scarf': 'oasis', 'outfit': 'poncho'}},
+}
+
+
+def _desert_sprites():
+    out = []
+    for look, base in DESERT_LOOKS.items():
+        for mood in ('happy', 'excited', 'surprised', 'proud'):
+            out.append({'name': f'd-{look}-idle-{mood}', **base, 'mood': mood, 'pose': 'idle', 't': 1300})
+        for i in range(DANCE_FRAMES):
+            out.append({'name': f'd-{look}-dance-{i:02d}', **base, 'mood': 'excited', 'pose': 'dance', 't': i * STEP})
+    # Kahraman (firavun Piti): kayma ve "eyvah" kareleri.
+    hero = DESERT_LOOKS['pharaoh']
+    for direction in ('down', 'right', 'left'):
+        for i in range(SLIDE_FRAMES):
+            out.append({'name': f'd-pharaoh-slide-{direction}-{i:02d}', **hero, 'mood': 'excited', 'pose': 'slide',
+                        'direction': direction, 't': 1000 + i * STEP})
+    for i in range(OOPS_FRAMES):
+        out.append({'name': f'd-pharaoh-oops-{i:02d}', **hero, 'mood': 'oops', 'pose': 'idle', 't': 1000 + i * STEP})
+    # Kostümsüz Piti: buzdan çöle geçişte "nereye geldik?" şaşkınlığı.
+    for mood in ('surprised', 'happy'):
+        out.append({'name': f'plain-{mood}', 'character': 'piti', 'mood': mood, 'pose': 'idle', 't': 1300})
+    return out
+
+
+DESERT_SPRITES = _desert_sprites()

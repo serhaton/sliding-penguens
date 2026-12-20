@@ -74,6 +74,7 @@ function DemoRun({ mechanic, onLoop }: { mechanic: MechanicIntro; onLoop: () => 
       signal={session.signal}
       maxWidth={DEMO_SIZE}
       maxHeight={DEMO_SIZE}
+      biome={mechanic.biome}
       silent
       onTapPenguin={() => {}}
       onFinished={() => {

@@ -4,6 +4,11 @@
  *
  *   pengolo://dev/seed?lang=tr
  *
+ *   pengolo://dev/seed?cleared=100   → bitirilmiş bölüm sayısı (90'dan büyükse oyuncu çöldedir)
+ *
+ *   pengolo://dev/seed?desert=1  → çöl tanıtım kayıtları: çöl kıyafetleri giyili, çöl tanıtım
+ *   kartları ve karşılama penceresi görülmüş (kayıtta açılmasın)
+ *
  *   pengolo://dev/seed?gate=1   → yıldız kapısını göstermek için: ilerlemenin
  *   kaldığı bölgenin kalanını 1 yıldızla bitirir, kapıyı açık sayar ve haritayı açar.
  *
@@ -35,12 +40,20 @@ const COSMETICS: [string, number][] = [
   ['glasses.shades', 600],
   ['scarf.rainbow', 3000],
 ];
+/** ?desert=1: tanıtım kayıtlarında Piti'nin çöl kombini. */
+const DESERT_LOOK: [string, number][] = [
+  ['hat.pharaoh', 1400],
+  ['glasses.sandgoggles', 900],
+  ['outfit.royal', 2200],
+];
 
 async function seed(
   lang: string | undefined,
   theme: string | undefined,
   symbols: string | undefined,
   quiet: string | undefined,
+  cleared: number,
+  desert: boolean,
 ) {
   // ?quiet=0: sessiz mod kapalı kalır (açılış animasyonu ve sistem pencereleri görünür).
   devFlags.setQuiet(quiet !== '0');
@@ -48,17 +61,30 @@ async function seed(
   settings.markFirstRunDone();
   // Tanıtım görülmüş sayılır: ekran görüntülerinde ana ekranın üstüne açılmasın.
   settings.markTourDone();
-  for (const id of Object.keys(mechanics)) settings.markIntroSeen(id);
+  // Çöl tanıtımları görülmemiş kalır: çöl bölümleri denenirken kartlar çıksın.
+  const desertIntros = ['quicksand', 'wind', 'snake'];
+  for (const id of Object.keys(mechanics)) if (!desertIntros.includes(id)) settings.markIntroSeen(id);
+  if (desert) {
+    for (const id of desertIntros) settings.markIntroSeen(id);
+    settings.markDesertWelcomed();
+  } else {
+    useSettings.setState((state) => ({ seenIntros: state.seenIntros.filter((id) => !desertIntros.includes(id)) }));
+  }
   settings.setTheme(theme === 'night' ? 'night' : 'day');
   // Büyük semboller: ?symbols=1 açar, yoksa kapalı.
   if (useSettings.getState().largeSymbols !== (symbols === '1')) settings.toggle('largeSymbols');
   settings.setLanguage(lang === 'tr' || lang === 'en' ? lang : 'system');
 
   const w = wallet();
-  for (let i = 1; i <= CLEARED; i++) await w.recordLevelResult(String(i), STARS[i % STARS.length]!);
+  for (let i = 1; i <= cleared; i++) await w.recordLevelResult(String(i), STARS[i % STARS.length]!);
   await w.addPurchase('seed-coins', 9000);
   for (const [id, price] of COSMETICS) await w.buyCosmetic(id, price);
-  await w.setEquipped({ character: 'piti', hat: 'hat.beanie', scarf: 'scarf.rainbow' });
+  if (desert) {
+    for (const [id, price] of DESERT_LOOK) await w.buyCosmetic(id, price);
+    await w.setEquipped({ character: 'piti', ...Object.fromEntries(DESERT_LOOK.map(([id]) => [id.split('.')[0]!, id])) });
+  } else {
+    await w.setEquipped({ character: 'piti', hat: 'hat.beanie', scarf: 'scarf.rainbow' });
+  }
   // Dört günlük seri (bugün hariç: günlük bulmaca oynanabilir kalsın) ve bugünün hediyesi alınmış.
   const today = todayKey();
   for (let d = 4; d >= 1; d--) await w.claimDailyPuzzle(addDays(today, -d));
@@ -78,12 +104,14 @@ async function seedGate() {
 }
 
 export default function SeedScreen() {
-  const { lang, theme, symbols, quiet, gate } = useLocalSearchParams<{
+  const { lang, theme, symbols, quiet, gate, cleared, desert } = useLocalSearchParams<{
     lang?: string;
     theme?: string;
     symbols?: string;
     quiet?: string;
     gate?: string;
+    cleared?: string;
+    desert?: string;
   }>();
   const [done, setDone] = useState(false);
 
@@ -97,11 +125,11 @@ export default function SeedScreen() {
       });
       return;
     }
-    void seed(lang, theme, symbols, quiet).then(() => {
+    void seed(lang, theme, symbols, quiet, Number(cleared) || CLEARED, desert === '1').then(() => {
       setDone(true);
       router.dismissTo('/');
     });
-  }, [lang, theme, symbols, quiet, gate]);
+  }, [lang, theme, symbols, quiet, gate, cleared, desert]);
 
   return (
     <Screen>

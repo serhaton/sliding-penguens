@@ -19,7 +19,7 @@ import { characterForColor, characters, type SymbolKind } from '@/data/character
 import type { Direction } from '@/engine/types';
 import { penguinColors } from '@/theme/colors';
 
-import { HairLayer, HatLayer, SCARF_GRADIENTS } from './costumes';
+import { HairLayer, HatLayer, OutfitBack, OutfitFront, OutfitSlide, SCARF_GRADIENTS } from './costumes';
 import { Face } from './Face';
 import { computeMotion, restMotion, type Motion } from './motion';
 import { INK } from './palette';
@@ -193,6 +193,9 @@ function StandingBody({
           <Oval x={52} y={86} width={19} height={9} color={INK.beak} />
         </Group>
 
+        {/* Pelerin gibi gövdenin arkasında kalan kıyafet parçası */}
+        <OutfitBack outfit={costume?.outfit} />
+
         {/* Minik kanatlar (gövdenin arkasında) */}
         <Group transform={leftWing} origin={vec(26, 58)}>
           <Oval x={17} y={56} width={13} height={25} color={INK.featherDark} />
@@ -207,6 +210,9 @@ function StandingBody({
 
         {/* Krem karın */}
         <Oval x={31} y={54} width={38} height={35} color={INK.cream} />
+
+        {/* Kıyafet: gövdenin üstünde, atkının ve yüzün altında */}
+        <OutfitFront outfit={costume?.outfit} />
 
         <Face mood={mood} pose={pose} motion={motion} lookX={look.x} lookY={look.y} costume={costume} />
 
@@ -286,6 +292,7 @@ function SlideBody({ direction, mood, motion, clock, scarf, costume }: BodyProps
           <Oval x={24} y={cy + 14} width={30} height={12} color={INK.featherDark} />
         </Group>
         <Oval x={19} y={cy - 19} width={52} height={38} color={INK.feather} />
+        <OutfitSlide outfit={costume?.outfit} cy={cy} />
         {/* Atkı: boyunda bant, arkada dalgalanan uç */}
         <Group transform={scarfTail} origin={vec(42, cy - 15)}>
           <RoundedRect x={18} y={cy - 20} width={26} height={8} r={4} color={scarf.dark}>

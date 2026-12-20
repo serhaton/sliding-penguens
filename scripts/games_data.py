@@ -37,11 +37,25 @@ ACHIEVEMENTS = [
     ('block-3', 35, "Block your rival's path 3 times", "In duels, make your rival's penguin bump into yours and stop 3 times.",
      'Rakibin yolunu 3 kez kes', 'Düelloda rakibinin pengueni 3 kez seninkine çarpıp dursun.'),
     ('collector-5', 45, 'Collector: 5 outfits', 'Own 5 outfits.', 'Koleksiyoncu: 5 kostüm', '5 kostüme sahip ol.'),
+    # Çöl kıtası (mağazalarda henüz oluşturulmadı). Eski başarımların puanı değiştirilemediği için
+    # kalan 40 puan bunlara paylaştırıldı.
+    ('desert-arrival', 5, 'Desert arrival', 'Complete the first level in the desert (level 91).',
+     'Çöle varış', 'Çöldeki ilk bölümü bitir (91. bölüm).'),
+    ('quicksand-master', 5, 'Sand master', 'Complete every level of the first desert episode (levels 91 to 120).',
+     'Kum ustası', 'İlk çöl macerasının bütün bölümlerini bitir (91-120. bölümler).'),
+    ('wind-master', 5, 'Dancing with the wind', 'Complete every level of the second desert episode (levels 121 to 150).',
+     'Rüzgârla dans', 'İkinci çöl macerasının bütün bölümlerini bitir (121-150. bölümler).'),
+    ('snake-charmer', 10, 'Snake charmer', 'Complete every level of the third desert episode (levels 151 to 180).',
+     'Yılan terbiyecisi', 'Üçüncü çöl macerasının bütün bölümlerini bitir (151-180. bölümler).'),
+    ('desert-stars', 10, 'Desert star', 'Earn 3 stars on all 90 desert levels.',
+     'Çöl yıldızı', 'Çöldeki 90 bölümün hepsinde 3 yıldız al.'),
+    ('desert-wardrobe', 5, 'Desert wardrobe', 'Own every item of the desert collection.',
+     'Çöl gardırobu', 'Çöl koleksiyonunun bütün parçalarına sahip ol.'),
 ]
 
 # (oyundaki kimlik, en yüksek skor, İngilizce ad, Türkçe ad)
 LEADERBOARDS = [
-    ('sp_lb_total_stars', 270, 'Total stars', 'Toplam yıldız'),
+    ('sp_lb_total_stars', 540, 'Total stars', 'Toplam yıldız'),
     ('sp_lb_daily_streak', 100000, 'Daily streak', 'Günlük seri'),
     ('sp_lb_hard_cpu_wins', 1000000, 'Hard computer wins', 'Zor bilgisayar galibiyetleri'),
 ]

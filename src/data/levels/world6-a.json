@@ -1,0 +1,544 @@
+[
+  {
+    "id": "152",
+    "grid": [
+      ".....",
+      ".#...",
+      ".....",
+      ".....",
+      ".....",
+      "...#."
+    ],
+    "penguins": [
+      {
+        "id": "erik",
+        "character": "erik",
+        "color": "purple",
+        "dir": "right",
+        "x": 1,
+        "y": 0
+      },
+      {
+        "id": "nar",
+        "character": "nar",
+        "color": "red",
+        "dir": "down",
+        "x": 1,
+        "y": 3
+      }
+    ],
+    "igloos": [
+      {
+        "color": "purple",
+        "x": 1,
+        "y": 2
+      },
+      {
+        "color": "red",
+        "x": 1,
+        "y": 5
+      }
+    ],
+    "snakes": [
+      {
+        "x": 2,
+        "y": 3,
+        "dir": "left"
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "par": 4,
+    "solution": [
+      "erik",
+      "nar",
+      "erik",
+      "erik"
+    ]
+  },
+  {
+    "id": "153",
+    "grid": [
+      ".....",
+      ".....",
+      "...#.",
+      ".....",
+      "....#",
+      "....."
+    ],
+    "penguins": [
+      {
+        "id": "nar",
+        "character": "nar",
+        "color": "red",
+        "dir": "left",
+        "x": 0,
+        "y": 4
+      },
+      {
+        "id": "erik",
+        "character": "erik",
+        "color": "purple",
+        "dir": "down",
+        "x": 4,
+        "y": 0
+      }
+    ],
+    "igloos": [
+      {
+        "color": "red",
+        "x": 0,
+        "y": 1
+      },
+      {
+        "color": "purple",
+        "x": 2,
+        "y": 0
+      }
+    ],
+    "snakes": [
+      {
+        "x": 4,
+        "y": 3,
+        "dir": "left"
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "par": 5,
+    "solution": [
+      "nar",
+      "nar",
+      "erik",
+      "erik",
+      "erik"
+    ]
+  },
+  {
+    "id": "154",
+    "grid": [
+      ".#...",
+      ".....",
+      ".....",
+      ".....",
+      ".....",
+      "....."
+    ],
+    "penguins": [
+      {
+        "id": "erik",
+        "character": "erik",
+        "color": "purple",
+        "dir": "up",
+        "x": 0,
+        "y": 5
+      },
+      {
+        "id": "nane",
+        "character": "nane",
+        "color": "green",
+        "dir": "left",
+        "x": 4,
+        "y": 4
+      }
+    ],
+    "igloos": [
+      {
+        "color": "purple",
+        "x": 1,
+        "y": 5
+      },
+      {
+        "color": "green",
+        "x": 3,
+        "y": 3
+      }
+    ],
+    "snakes": [
+      {
+        "x": 0,
+        "y": 0,
+        "dir": "up"
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "par": 5,
+    "solution": [
+      "nane",
+      "erik",
+      "nane",
+      "erik",
+      "nane"
+    ]
+  },
+  {
+    "id": "155",
+    "grid": [
+      "....#",
+      ".....",
+      ".....",
+      ".....",
+      ".....",
+      "....."
+    ],
+    "penguins": [
+      {
+        "id": "limon",
+        "character": "limon",
+        "color": "yellow",
+        "dir": "right",
+        "x": 2,
+        "y": 1
+      },
+      {
+        "id": "mandi",
+        "character": "mandi",
+        "color": "orange",
+        "dir": "left",
+        "x": 1,
+        "y": 1
+      }
+    ],
+    "igloos": [
+      {
+        "color": "yellow",
+        "x": 3,
+        "y": 4
+      },
+      {
+        "color": "orange",
+        "x": 4,
+        "y": 1
+      }
+    ],
+    "snakes": [
+      {
+        "x": 0,
+        "y": 1,
+        "dir": "up"
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "par": 5,
+    "solution": [
+      "limon",
+      "mandi",
+      "limon",
+      "mandi",
+      "mandi"
+    ]
+  },
+  {
+    "id": "156",
+    "grid": [
+      ".....",
+      ".....",
+      ".....",
+      "..#..",
+      ".....",
+      ".#..."
+    ],
+    "penguins": [
+      {
+        "id": "nane",
+        "character": "nane",
+        "color": "green",
+        "dir": "left",
+        "x": 3,
+        "y": 4
+      },
+      {
+        "id": "mandi",
+        "character": "mandi",
+        "color": "orange",
+        "dir": "left",
+        "x": 1,
+        "y": 3
+      }
+    ],
+    "igloos": [
+      {
+        "color": "green",
+        "x": 3,
+        "y": 3
+      },
+      {
+        "color": "orange",
+        "x": 0,
+        "y": 1
+      }
+    ],
+    "snakes": [
+      {
+        "x": 4,
+        "y": 5,
+        "dir": "up"
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "par": 6,
+    "solution": [
+      "nane",
+      "nane",
+      "mandi",
+      "nane",
+      "nane",
+      "mandi"
+    ]
+  },
+  {
+    "id": "157",
+    "grid": [
+      ".....",
+      ".#...",
+      ".....",
+      "#....",
+      ".....",
+      "....."
+    ],
+    "penguins": [
+      {
+        "id": "erik",
+        "character": "erik",
+        "color": "purple",
+        "dir": "down",
+        "x": 4,
+        "y": 0
+      },
+      {
+        "id": "nar",
+        "character": "nar",
+        "color": "red",
+        "dir": "up",
+        "x": 3,
+        "y": 5
+      }
+    ],
+    "igloos": [
+      {
+        "color": "purple",
+        "x": 1,
+        "y": 3
+      },
+      {
+        "color": "red",
+        "x": 1,
+        "y": 5
+      }
+    ],
+    "snakes": [
+      {
+        "x": 4,
+        "y": 2,
+        "dir": "up"
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "par": 6,
+    "solution": [
+      "nar",
+      "nar",
+      "nar",
+      "nar",
+      "erik",
+      "erik"
+    ]
+  },
+  {
+    "id": "158",
+    "grid": [
+      ".....",
+      ".....",
+      "..#..",
+      ".....",
+      "..#..",
+      "....."
+    ],
+    "penguins": [
+      {
+        "id": "erik",
+        "character": "erik",
+        "color": "purple",
+        "dir": "up",
+        "x": 4,
+        "y": 5
+      },
+      {
+        "id": "nar",
+        "character": "nar",
+        "color": "red",
+        "dir": "up",
+        "x": 0,
+        "y": 5
+      }
+    ],
+    "igloos": [
+      {
+        "color": "purple",
+        "x": 4,
+        "y": 1
+      },
+      {
+        "color": "red",
+        "x": 1,
+        "y": 3
+      }
+    ],
+    "snakes": [
+      {
+        "x": 3,
+        "y": 0,
+        "dir": "right"
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "par": 8,
+    "solution": [
+      "nar",
+      "nar",
+      "nar",
+      "erik",
+      "nar",
+      "nar",
+      "nar",
+      "nar"
+    ]
+  },
+  {
+    "id": "159",
+    "grid": [
+      ".....",
+      ".....",
+      ".....",
+      ".....",
+      "#....",
+      "#...."
+    ],
+    "penguins": [
+      {
+        "id": "nar",
+        "character": "nar",
+        "color": "red",
+        "dir": "right",
+        "x": 1,
+        "y": 2
+      },
+      {
+        "id": "nane",
+        "character": "nane",
+        "color": "green",
+        "dir": "down",
+        "x": 2,
+        "y": 0
+      }
+    ],
+    "igloos": [
+      {
+        "color": "red",
+        "x": 3,
+        "y": 3
+      },
+      {
+        "color": "green",
+        "x": 3,
+        "y": 4
+      }
+    ],
+    "snakes": [
+      {
+        "x": 4,
+        "y": 0,
+        "dir": "down"
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "par": 8,
+    "solution": [
+      "nane",
+      "nane",
+      "nar",
+      "nane",
+      "nane",
+      "nane",
+      "nar",
+      "nane"
+    ]
+  },
+  {
+    "id": "160",
+    "grid": [
+      "..#..",
+      "#....",
+      ".....",
+      ".....",
+      ".....",
+      "....."
+    ],
+    "penguins": [
+      {
+        "id": "limon",
+        "character": "limon",
+        "color": "yellow",
+        "dir": "down",
+        "x": 2,
+        "y": 2
+      },
+      {
+        "id": "nane",
+        "character": "nane",
+        "color": "green",
+        "dir": "right",
+        "x": 0,
+        "y": 3
+      }
+    ],
+    "igloos": [
+      {
+        "color": "yellow",
+        "x": 0,
+        "y": 5
+      },
+      {
+        "color": "green",
+        "x": 1,
+        "y": 4
+      }
+    ],
+    "snakes": [
+      {
+        "x": 2,
+        "y": 5,
+        "dir": "left"
+      }
+    ],
+    "rules": {
+      "turnOnBump": true
+    },
+    "par": 9,
+    "solution": [
+      "nane",
+      "nane",
+      "nane",
+      "nane",
+      "nane",
+      "limon",
+      "nane",
+      "limon",
+      "nane"
+    ]
+  }
+]

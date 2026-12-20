@@ -13,6 +13,7 @@ import type {
   Penguin,
   PenguinColor,
   Rules,
+  Snake,
   TeamId,
 } from './types';
 
@@ -44,6 +45,15 @@ export interface IglooDef {
   capacity?: number | null;
 }
 
+export interface SnakeDef {
+  /** Verilmezse sıraya göre s0, s1, ... */
+  id?: string;
+  x: number;
+  y: number;
+  /** İlk hamleden sonra ilerleyeceği yön. */
+  dir: Direction;
+}
+
 export interface LevelDef {
   id: string;
   /** Verilmezse 'solo'. */
@@ -51,11 +61,15 @@ export interface LevelDef {
   /**
    * Zemin, satır satır. Her karakter bir hücre:
    *   .  buz      #  kaya      ~  su      +  çatlak buz
+   *   :  bataklık kum      ^ > v <  rüzgâr karosu
    * Penguenler ve igloolar ayrı listelerde durur (zeminleri buz olmalı).
+   * Çöl bölümlerinde aynı karakterler kum, kaktüs ve vaha olarak çizilir.
    */
   grid: string[];
   penguins: PenguinDef[];
   igloos: IglooDef[];
+  /** Yılanlar: her hamleden sonra bir hücre ilerleyen engeller (çöl). */
+  snakes?: SnakeDef[];
   /** Varsayılan kuralların üstüne yazılacak ayarlar. */
   rules?: Partial<Rules>;
   /**
@@ -206,6 +220,13 @@ export function createGame(def: LevelDef): GameState {
   });
   if (penguins.length === 0) fail('hiç penguen yok');
 
+  const snakes: Snake[] = (def.snakes ?? []).map((k, i) => {
+    const id = k.id ?? `s${i}`;
+    claim(id, k.x, k.y);
+    if (cellOf(k.x, k.y) !== 'ice') fail(`yılan '${id}' düz zemin olmayan bir hücrede`);
+    return { id, x: k.x, y: k.y, dir: k.dir };
+  });
+
   // --- Takımlar ---
   const teams = [...new Set(penguins.map((p) => p.team))].sort((a, b) => a - b);
   if (mode === 'solo' && teams.length !== 1) fail('tek oyunculu bölümde tek takım olmalı');
@@ -239,6 +260,7 @@ export function createGame(def: LevelDef): GameState {
     cells,
     penguins,
     igloos,
+    snakes,
     teams,
     turn: teams[0]!,
     turnNumber: 0,

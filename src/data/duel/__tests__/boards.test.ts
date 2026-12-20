@@ -1,8 +1,8 @@
-import { playGame } from '@/ai/simulate';
+import { playGame, simulateFairness } from '@/ai/simulate';
 import { createGame, DUEL_RULES } from '@/engine';
-import { createRng, DUEL_TEAM_COLORS, duelLayoutKey, isRotationSymmetric } from '@/generator';
+import { createRng, DUEL_CRITERIA, DUEL_TEAM_COLORS, duelLayoutKey, isRotationSymmetric, soloPar } from '@/generator';
 
-import { duelBoardAt, duelBoards, duelTeamColors, getDuelBoard } from '../index';
+import { desertDuelBoards, desertDuelPool, duelBoardAt, duelBoards, duelTeamColors, getDuelBoard } from '../index';
 
 describe('düello tahtaları', () => {
   it('ilk sürümde 30 tahta var', () => {
@@ -33,22 +33,40 @@ describe('düello tahtaları', () => {
       expect(state.igloos.filter((g) => g.team === team)).toHaveLength(3);
     }
 
-    // Adalet: tahta 180° döndürülünce iki takım yer değiştirir.
-    expect(isRotationSymmetric(board)).toBe(true);
+    // Tahta simetrik değil; adalet ölçümle sağlanır. Ucuz denetim: iki takımın
+    // tek başına en kısa yolu aşağı yukarı aynı uzunlukta.
+    expect(isRotationSymmetric(board)).toBe(false);
+    const solo = [soloPar(board, 0), soloPar(board, 1)];
+    expect(solo[0]).not.toBeNull();
+    expect(solo[1]).not.toBeNull();
+    expect(Math.abs(solo[0]! - solo[1]!)).toBeLessThanOrEqual(DUEL_CRITERIA.maxSoloGap);
+  });
+
+  it.each([
+    ['buz', duelBoards],
+    ['çöl', desertDuelBoards],
+  ] as const)('%s havuzu adil: iki taraf da, ilk oynayan da %%50 dolayında kazanır', (_name, pool) => {
+    // Her tahtada dört maç (ikisini alttaki, ikisini üstteki başlatır); havuzun toplamına bakılır.
+    const rng = createRng(11);
+    let bottom = 0;
+    let top = 0;
+    let first = 0;
+    for (const board of pool) {
+      const stats = simulateFairness(board, rng, 4, { players: ['hard', 'hard'], randomOpening: 2 });
+      bottom += stats.teamWins[0];
+      top += stats.teamWins[1];
+      first += stats.firstWinShare * (stats.teamWins[0] + stats.teamWins[1]);
+    }
+    const decided = bottom + top;
+    expect(bottom / decided).toBeGreaterThan(0.38);
+    expect(bottom / decided).toBeLessThan(0.62);
+    expect(first / decided).toBeGreaterThan(0.38);
+    expect(first / decided).toBeLessThan(0.62);
   });
 
   it('takım renkleri üreticiyle aynı', () => {
     expect(duelTeamColors).toEqual(DUEL_TEAM_COLORS);
     for (const p of duelBoards[0]!.penguins) expect(p.color).toBe(duelTeamColors[p.team ?? 0]);
-  });
-
-  it('bozuk simetri yakalanır', () => {
-    const board = duelBoards[0]!;
-    const moved = {
-      ...board,
-      penguins: board.penguins.map((p, i) => (i === 0 ? { ...p, dir: p.dir === 'up' ? ('down' as const) : ('up' as const) } : p)),
-    };
-    expect(isRotationSymmetric(moved)).toBe(false);
   });
 
   it('her tahtada bir maç sonuna kadar oynanabiliyor', () => {
@@ -92,5 +110,56 @@ describe('takım renkleri', () => {
     }
     // Asıl tahta bozulmaz.
     expect(board.penguins[0]!.color).toBe('blue');
+  });
+});
+
+describe('çöl düello tahtaları', () => {
+  const hasWind = (board: (typeof desertDuelBoards)[number]) => board.grid.some((row) => /[\^>v<]/.test(row));
+  const hasSand = (board: (typeof desertDuelBoards)[number]) => board.grid.some((row) => row.includes(':'));
+  const hasSnake = (board: (typeof desertDuelBoards)[number]) => (board.snakes?.length ?? 0) > 0;
+
+  it('30 tahta; kimlikler ve düzenler benzersiz, buz tahtalarıyla çakışmaz', () => {
+    expect(desertDuelBoards).toHaveLength(30);
+    expect(new Set(desertDuelBoards.map((b) => b.id)).size).toBe(30);
+    expect(new Set(desertDuelBoards.map(duelLayoutKey)).size).toBe(30);
+    for (const board of desertDuelBoards) expect(duelBoards.some((b) => b.id === board.id)).toBe(false);
+  });
+
+  it.each(desertDuelBoards.map((board) => [board.id, board] as const))('%s geçerli ve çöle özgü', (_id, board) => {
+    const state = createGame(board);
+    expect(state.rules).toEqual(DUEL_RULES);
+    expect(state.teams).toEqual([0, 1]);
+    expect(isRotationSymmetric(board)).toBe(false);
+    // Her tahtada en az bir çöl kuralı var.
+    expect(hasSand(board) || hasWind(board) || hasSnake(board)).toBe(true);
+  });
+
+  it('her tahtada bir maç sonuna kadar oynanabiliyor', () => {
+    const rng = createRng(1);
+    for (const board of desertDuelBoards) {
+      const record = playGame(board, rng, { players: ['medium', 'medium'] });
+      expect(record.moves).toBeGreaterThan(0);
+      expect(record.moves).toBeLessThanOrEqual(DUEL_RULES.moveLimit!);
+    }
+  });
+
+  it('oyuncu macerada görmediği kuralla karşılaşmaz', () => {
+    // Macera 4: yalnızca bataklık kum.
+    const early = desertDuelPool(95);
+    expect(early.length).toBeGreaterThanOrEqual(3);
+    for (const board of early) expect(hasWind(board) || hasSnake(board)).toBe(false);
+    // Macera 5: rüzgâr da gelir, yılan gelmez.
+    const mid = desertDuelPool(130);
+    expect(mid.some(hasWind)).toBe(true);
+    for (const board of mid) expect(hasSnake(board)).toBe(false);
+    // Macera 6: hepsi.
+    expect(desertDuelPool(160)).toHaveLength(30);
+    expect(desertDuelPool(160).some(hasSnake)).toBe(true);
+  });
+
+  it('çölde sıra çöl havuzunda döner; getDuelBoard iki havuzu da bulur', () => {
+    expect(duelBoardAt(0, true).id).toBe(desertDuelBoards[0]!.id);
+    expect(duelBoardAt(0).id).toBe(duelBoards[0]!.id);
+    expect(getDuelBoard(desertDuelBoards[3]!.id)).toBe(desertDuelBoards[3]);
   });
 });

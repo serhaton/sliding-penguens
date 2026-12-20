@@ -33,6 +33,64 @@ export interface GenParams {
   cracked?: number;
   /** Uyuyarak başlayan penguen sayısı (en az bir penguen uyanık kalır). */
   sleepers?: number;
+  /** Bataklık kum hücresi sayısı (çöl). */
+  quicksand?: number;
+  /** Rüzgâr karosu sayısı (çöl); yönü rastgele, kenara ya da kayaya üflemez. */
+  wind?: number;
+  /** Yılan sayısı (çöl): en az iki hücrelik boş bir şeride konur. */
+  snakes?: number;
+}
+
+const WIND_CHARS: Readonly<Record<Direction, string>> = { up: '^', right: '>', down: 'v', left: '<' };
+
+/**
+ * Çöl parçalarını tahtaya serper: bataklık kum, rüzgâr karoları ve yılanlar.
+ * `free`: hücre boş düz zemin mi (penguen, yuva ve başka parça yok).
+ * Yerleşemezse null döner. Dalgasız ve dalgalı üretici ortak kullanır.
+ */
+export function placeDesert(
+  rng: Rng,
+  grid: string[][],
+  free: (x: number, y: number) => boolean,
+  params: Pick<GenParams, 'quicksand' | 'wind' | 'snakes'>,
+): NonNullable<LevelDef['snakes']> | null {
+  const height = grid.length;
+  const width = grid[0]!.length;
+  const spot = (ok: (x: number, y: number) => boolean) => {
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const x = rng.int(0, width - 1);
+      const y = rng.int(0, height - 1);
+      if (free(x, y) && ok(x, y)) return { x, y };
+    }
+    return null;
+  };
+  const open = (x: number, y: number) => x >= 0 && y >= 0 && x < width && y < height && grid[y]![x] !== '#' && grid[y]![x] !== '~';
+
+  for (let i = 0; i < (params.quicksand ?? 0); i++) {
+    const at = spot(() => true);
+    if (!at) return null;
+    grid[at.y]![at.x] = ':';
+  }
+  for (let i = 0; i < (params.wind ?? 0); i++) {
+    const dir = rng.pick(DIRECTIONS);
+    const v = DIR_VECTORS[dir];
+    // Rüzgâr açık bir hücreye üflemeli, yoksa yalnızca "dur ve dön" karosu olur.
+    const at = spot((x, y) => open(x + v.x, y + v.y));
+    if (!at) return null;
+    grid[at.y]![at.x] = WIND_CHARS[dir];
+  }
+  const snakes: NonNullable<LevelDef['snakes']> = [];
+  const snakeAt = (x: number, y: number) => snakes.some((k) => k.x === x && k.y === y);
+  for (let i = 0; i < (params.snakes ?? 0); i++) {
+    const dir = rng.pick(DIRECTIONS);
+    const v = DIR_VECTORS[dir];
+    // Şerit: ileri ya da geri en az bir boş düz hücre (yoksa yılan kıpırdayamaz).
+    const lane = (x: number, y: number) => free(x, y) && !snakeAt(x, y);
+    const at = spot((x, y) => !snakeAt(x, y) && (lane(x + v.x, y + v.y) || lane(x - v.x, y - v.y)));
+    if (!at) return null;
+    snakes.push({ x: at.x, y: at.y, dir });
+  }
+  return snakes;
 }
 
 const COLORS: readonly PenguinColor[] = ['blue', 'red', 'yellow', 'green', 'orange', 'purple'];
@@ -148,6 +206,10 @@ export function generateCandidate(rng: Rng, params: GenParams): LevelDef | null 
     if (!placed) return null;
   }
 
+  // Çöl parçaları: kum, rüzgâr, yılan. Yılanın hücresi de doludur.
+  const snakes = placeDesert(rng, grid, free, params);
+  if (!snakes) return null;
+
   // Uyuyanlar: listenin sonundaki penguenler uyuyarak başlar.
   const sleepers = Math.min(params.sleepers ?? 0, penguins.length - 1);
   for (let i = penguins.length - sleepers; i < penguins.length; i++) penguins[i] = { ...penguins[i]!, asleep: true };
@@ -157,6 +219,7 @@ export function generateCandidate(rng: Rng, params: GenParams): LevelDef | null 
     grid: grid.map((row) => row.join('')),
     penguins,
     igloos,
+    ...(snakes.length > 0 ? { snakes } : {}),
     ...(params.rules ? { rules: params.rules } : {}),
   };
 }

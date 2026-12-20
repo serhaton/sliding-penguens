@@ -5,7 +5,7 @@
 
   Adres parametreleri:
     lang     en | tr
-    video    world (varsayılan) | style | daily | duel | cpu | *-hook (oyunla açılan kısa sürümler)
+    video    world (varsayılan) | style | daily | duel | cpu | *-hook (oyunla açılan kısa sürümler) | desert-*
     stores   apple | soon | both: kapanıştaki mağaza satırı
     assets   çalışma klasörü (file://…): sprites/, sprites/meta.json, land.js, clips/
 -->
@@ -36,7 +36,9 @@
     'daily-hook': ['timeline-daily-hook.js', 'daily.js'],
     'duel-hook': ['timeline-duel-hook.js', 'duel.js'],
   };
-  const files = FILES[new URLSearchParams(location.search).get('video')] || FILES.world;
+  // video=desert-<ad>: çöl videoları (timeline-desert.js adresten hangisi olduğunu okur).
+  const chosen = new URLSearchParams(location.search).get('video') || '';
+  const files = chosen.startsWith('desert-') ? ['timeline-desert.js', 'desert.js'] : FILES[chosen] || FILES.world;
   for (const f of files) document.write(`<script src="${f}"><\/script>`);
 </script>
 </body>

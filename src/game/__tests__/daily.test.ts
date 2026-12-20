@@ -10,7 +10,7 @@ import { solve } from '@/solver';
 import { cosmetics, getCosmetic } from '@/data/cosmetics';
 
 import { avatarFrom, ownedCosmetics, withoutScarf } from '../avatar';
-import { addDays, dailyPuzzleFor, dayIndex, loginStatus, puzzleStreak } from '../daily';
+import { addDays, dailyPuzzleFor, DESERT_DAILY_POOL, dayIndex, loginStatus, puzzleStreak } from '../daily';
 
 const pool = puzzles as LevelDef[];
 
@@ -68,6 +68,35 @@ describe('günlük bulmaca havuzu', () => {
     for (let i = 0; i < pool.length; i++) {
       expect(getMechanic(dailyPuzzleFor(addDays('2026-11-17', i)).intro)).toBeDefined();
     }
+  });
+});
+
+describe('çöl günlük bulmacaları', () => {
+  const desert = DESERT_DAILY_POOL;
+
+  it('42 bulmaca: bataklık kum, rüzgâr ve yılan sırayla döner', () => {
+    expect(desert).toHaveLength(42);
+    const kinds = desert.map((level) => dailyPuzzleFor('2026-01-01', Infinity, [level]).intro);
+    for (let i = 0; i < kinds.length; i++) expect(kinds[i]).toBe(['quicksand', 'wind', 'snake'][i % 3]);
+  });
+
+  it('her bulmaca çözülebilir ve kayıtlı par en kısa çözümle aynı', () => {
+    for (const level of desert) {
+      const result = solve(createGame(level));
+      expect(result.status).toBe('solved');
+      if (result.status === 'solved') expect(level.par).toBe(result.par);
+    }
+  });
+
+  it('oyuncu çölde henüz görmediği kuralla karşılaşmaz', () => {
+    for (let i = 0; i < desert.length; i++) {
+      const date = addDays('2026-11-17', i);
+      expect(dailyPuzzleFor(date, 95, desert).intro).toBe('quicksand');
+      expect(dailyPuzzleFor(date, 130, desert).intro).not.toBe('snake');
+      expect(getMechanic(dailyPuzzleFor(date, 160, desert).intro)).toBeDefined();
+    }
+    const kinds = new Set(desert.map((_, i) => dailyPuzzleFor(addDays('2026-11-17', i), 151, desert).intro));
+    expect([...kinds].sort()).toEqual(['quicksand', 'snake', 'wind']);
   });
 });
 

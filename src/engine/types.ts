@@ -20,8 +20,34 @@ export type TeamId = number;
 /**
  * Zemin tipleri. Igloolar zemin değil, hücrenin üstünde duran ayrı nesnelerdir.
  * - cracked: çatlak buz. Üstünden ayrılan ilk penguenden sonra suya döner.
+ * - quicksand: bataklık kum (çöl). Üstüne gelen penguen kaymayı keser ve orada
+ *   durur; çarpma sayılmaz, penguen dönmez. Sonraki dokunuşta yoluna devam eder.
+ * - windUp/Right/Down/Left: rüzgâr karosu (çöl). Üstüne giren pengueni okun
+ *   yönüne çevirir; penguen durmadan yeni yönde kaymayı sürdürür.
  */
-export type CellType = 'ice' | 'rock' | 'water' | 'cracked';
+export type CellType =
+  | 'ice'
+  | 'rock'
+  | 'water'
+  | 'cracked'
+  | 'quicksand'
+  | 'windUp'
+  | 'windRight'
+  | 'windDown'
+  | 'windLeft';
+
+/**
+ * Yılan (çöl): hareketli engel. Kabul edilen her hamleden sonra baktığı yönde
+ * bir hücre ilerler; önü kapalıysa (kenar, düz zemin olmayan hücre, penguen,
+ * yuva, başka yılan) geri döner ve ters yönde ilerler. İki yanı da kapalıysa
+ * yerinde kalır. Penguenler için kaya gibidir: çarpan durur.
+ */
+export interface Snake {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly dir: Direction;
+}
 
 /**
  * - active: tahtada, oynanabilir.
@@ -108,6 +134,8 @@ export interface GameState {
   readonly cells: readonly CellType[];
   readonly penguins: readonly Penguin[];
   readonly igloos: readonly Igloo[];
+  /** Yılanlar (yalnızca çöl bölümlerinde; yoksa boş). */
+  readonly snakes: readonly Snake[];
   /** Oynama sırasına göre takımlar. Tek oyunculuda [0]. */
   readonly teams: readonly TeamId[];
   /** Sırası gelen takım. */
@@ -136,7 +164,8 @@ export type Obstacle =
   | { readonly kind: 'rock' }
   | { readonly kind: 'water' }
   | { readonly kind: 'penguin'; readonly penguinId: string }
-  | { readonly kind: 'igloo'; readonly iglooId: string };
+  | { readonly kind: 'igloo'; readonly iglooId: string }
+  | { readonly kind: 'snake'; readonly snakeId: string };
 
 export type RejectReason =
   /** Oyun bitmiş. */
@@ -161,7 +190,11 @@ export type GameEvent =
       readonly reason: RejectReason;
       readonly obstacle?: Obstacle;
     }
-  /** Penguen `from` hücresinden `to` hücresine kaydı (igloya girdiyse `to` igloo hücresi). */
+  /**
+   * Penguen `from` hücresinden `to` hücresine kaydı (igloya girdiyse `to` igloo hücresi).
+   * `dir` kaymanın başladığı yöndür; rüzgâr karosu yolu kırdıysa `path` (sırayla
+   * girilen hücreler) düz bir çizgi değildir ve köşeler `gust` olaylarıyla bildirilir.
+   */
   | {
       readonly type: 'slide';
       readonly penguinId: string;
@@ -169,6 +202,33 @@ export type GameEvent =
       readonly from: Vec;
       readonly to: Vec;
       readonly distance: number;
+      readonly path: readonly Vec[];
+    }
+  /**
+   * Rüzgâr karosu pengueni çevirdi. `step`: penguen kaymanın kaçıncı adımında bu
+   * hücreye girdi (1 = ilk girdiği hücre) — animasyon zamanlaması için.
+   */
+  | {
+      readonly type: 'gust';
+      readonly penguinId: string;
+      readonly at: Vec;
+      readonly from: Direction;
+      readonly to: Direction;
+      readonly step: number;
+    }
+  /** Penguen bataklık kuma saplanıp `at` hücresinde durdu. */
+  | { readonly type: 'sink'; readonly penguinId: string; readonly at: Vec }
+  /**
+   * Yılan hamleden sonra bir hücre ilerledi. `reversed`: önü kapalı olduğu için
+   * geri döndü. Kıpırdayamadıysa olay üretilmez.
+   */
+  | {
+      readonly type: 'snakeMove';
+      readonly snakeId: string;
+      readonly from: Vec;
+      readonly to: Vec;
+      readonly dir: Direction;
+      readonly reversed: boolean;
     }
   /**
    * Çatlak buz kırılıp suya döndü. `step`: penguen kaymanın kaçıncı adımında bu

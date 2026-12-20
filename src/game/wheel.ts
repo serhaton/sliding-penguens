@@ -27,9 +27,18 @@ export function pickSegment(roll: number): WheelSegment {
 /**
  * Çarktan çıkabilecek kostüm: coinle satılan ve oyuncunun henüz sahip olmadığı
  * kostümlerden rastgele biri. Pakete özel kostümler çıkmaz. Hepsine sahipse `null`.
+ *
+ * `collection` verilirse (oyuncu çöldeyken 'desert') önce o koleksiyonun parçaları
+ * çıkar; koleksiyon tamamlanınca kalan kostümlere dönülür.
  */
-export function pickWheelCosmetic(owned: ReadonlySet<string>, roll: number): Cosmetic | null {
-  const pool = cosmetics.filter((item) => !item.exclusive && !owned.has(item.id));
+export function pickWheelCosmetic(
+  owned: ReadonlySet<string>,
+  roll: number,
+  collection?: Cosmetic['collection'],
+): Cosmetic | null {
+  const all = cosmetics.filter((item) => !item.exclusive && !owned.has(item.id));
+  const themed = collection ? all.filter((item) => item.collection === collection) : [];
+  const pool = themed.length > 0 ? themed : all;
   if (pool.length === 0) return null;
   return pool[Math.min(pool.length - 1, Math.floor(Math.max(roll, 0) * pool.length))]!;
 }

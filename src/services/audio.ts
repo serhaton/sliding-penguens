@@ -20,6 +20,10 @@ const SOURCES = {
   crack: require('../../assets/sounds/crack.wav'),
   wake: require('../../assets/sounds/wake.wav'),
   tick: require('../../assets/sounds/tick.wav'),
+  // Çöl: bataklık kuma saplanma, rüzgâr karosu, yılanın kıpırdaması.
+  sink: require('../../assets/sounds/sink.wav'),
+  gust: require('../../assets/sounds/gust.wav'),
+  hiss: require('../../assets/sounds/hiss.wav'),
 } as const;
 
 export type SoundName = keyof typeof SOURCES;

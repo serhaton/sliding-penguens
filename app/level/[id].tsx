@@ -8,6 +8,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { LevelPlay } from '@/components/level/LevelPlay';
 import { AppText, IconButton, Screen } from '@/components/ui';
+import { continentOfWorld } from '@/data/continents';
 import { getLevel, levelNumber, nextLevel } from '@/data/levels';
 import { wallet } from '@/economy/wallet';
 import { progressOf } from '@/game/progress';
@@ -18,6 +19,7 @@ import { devFlags } from '@/services/devFlags';
 import { review } from '@/services/review';
 import { useSettings } from '@/store/settings';
 import { goBack } from '@/services/navigation';
+import { BiomeProvider } from '@/theme';
 
 export default function LevelRoute() {
   const { id, auto, autoNext, autoShare, offer } = useLocalSearchParams<{
@@ -46,6 +48,9 @@ export default function LevelRoute() {
   const number = levelNumber(level.id);
   const nextId = nextLevel(level.id)?.id;
   return (
+    // Bölüm kendi kıtasının görünümünde oynanır: çöle geçmiş oyuncu eski bir
+    // Antarktika bölümünü yine buzda, çöl bölümünü kumda görür.
+    <BiomeProvider biome={continentOfWorld(level.world).biome}>
     <LevelPlay
       key={level.id}
       level={level}
@@ -84,6 +89,7 @@ export default function LevelRoute() {
       autoShare={__DEV__ && autoShare === '1'}
       initialOffer={__DEV__ && (offer === 'hint' || offer === 'undo') ? offer : null}
     />
+    </BiomeProvider>
   );
 }
 

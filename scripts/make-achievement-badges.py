@@ -43,6 +43,12 @@ BADGES = {
     'duel-wins-25': (0xE71A, '25'),
     'block-3': (0xE14B, '3'),              # block
     'collector-5': (0xEF7B, '5'),          # apparel
+    'desert-arrival': (0xE518, None),      # wb_sunny
+    'quicksand-master': (0xEA5B, None),    # hourglass_bottom
+    'wind-master': (0xEFD8, None),         # air
+    'snake-charmer': (0xE155, None),       # gesture (kıvrımlı çizgi)
+    'desert-stars': (0xE838, '90'),        # star
+    'desert-wardrobe': (0xEF7B, None),     # apparel
 }
 
 
